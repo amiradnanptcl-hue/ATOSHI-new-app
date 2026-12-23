@@ -8,7 +8,7 @@
   const query=new URLSearchParams(location.search);
   if(query.has('game')){
     const cover=document.createElement('link');
-    cover.rel='preload';cover.as='image';cover.href='/game/farm-sky.webp?v=hd1';
+    cover.rel='preload';cover.as='image';cover.href='./game/farm-sky.webp?v=hd1';
     document.head.appendChild(cover);
   }
   if(!['game','rights','life','rewards','profile','invite','gift','offers','wallet','team','walk','circle','chats','wish','mining'].some(k=>query.has(k))){
@@ -18,16 +18,16 @@
     const viewport=innerWidth;
     const clip=viewport<=600&&innerHeight/viewport<1.995?'c':'t';
     const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!!navigator.connection?.saveData;
-    poster.href=still?'/intro/atos.webp':'/intro/sky-'+clip+variant+'.webp';
+    poster.href=still?'./intro/atos.webp':'./intro/sky-'+clip+variant+'.webp';
     const labelFont=document.createElement('link');
-    labelFont.rel='preload';labelFont.as='font';labelFont.type='font/woff2';labelFont.crossOrigin='anonymous';labelFont.href='/intro/satoshi.woff2';
+    labelFont.rel='preload';labelFont.as='font';labelFont.type='font/woff2';labelFont.crossOrigin='anonymous';labelFont.href='./intro/satoshi.woff2';
     document.head.appendChild(labelFont);
     poster.fetchPriority='high';
     document.head.appendChild(poster);
   }
 }
 </script>
-<link rel="prefetch" href="/a/451ae6b232d5.wav">
+<link rel="prefetch" href="./a/451ae6b232d5.wav">
 <title>ATOSHI App: Mine ATOS on your phone</title>
 <meta name="description" content="The ATOSHI mining and rewards app. Tap once to start mining.">
 <meta name="robots" content="noindex">
@@ -46,17 +46,17 @@
 <meta name="twitter:title" content="ATOSHI App: Mine ATOS on your phone">
 <meta name="twitter:description" content="The ATOSHI mining and rewards app. Tap once to start mining.">
 <meta name="twitter:image" content="https://atoshi-app.vercel.app/og.jpg">
-<link rel="icon" type="image/png" href="/icon.png">
-<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
 <meta name="theme-color" content="#2F5BF0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ATOSHI">
 <style>
-@font-face{font-family:"Clash Display";src:url(/intro/clash.woff2) format("woff2");font-weight:500 600;font-display:swap}
-@font-face{font-family:Satoshi;src:url(/intro/satoshi.woff2) format("woff2");font-weight:400 500;font-display:swap}
-@font-face{font-family:Satoshi;src:url(/intro/satoshi.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:Satoshi;src:url(/intro/satoshi.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Clash Display";src:url(./intro/clash.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:Satoshi;src:url(./intro/satoshi.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:Satoshi;src:url(./intro/satoshi.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Satoshi;src:url(./intro/satoshi.woff2) format("woff2");font-weight:900;font-display:swap}
 </style>
 <style>
 :root{--font-text:system-ui,sans-serif}
@@ -97,8 +97,8 @@ body.is-bare .island, body.is-bare .statusbar { display: none; }
 </style>
 <style>
 /* ATOSHI website sky and sea. The logo and copy are independent of media loading. */
-@font-face{font-family:AtoshiOpening;src:url(/intro/clash.woff2) format("woff2");font-weight:200 700;font-display:swap}
-@font-face{font-family:AtoshiText;src:url(/intro/satoshi.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:AtoshiOpening;src:url(./intro/clash.woff2) format("woff2");font-weight:200 700;font-display:swap}
+@font-face{font-family:AtoshiText;src:url(./intro/satoshi.woff2) format("woff2");font-weight:300 900;font-display:swap}
 .screen.is-splash{container:launch / size;isolation:isolate;cursor:pointer;background:#1088c6}
 .is-splash .ore-view,.ore-stage,.ore-stage canvas,.ore-haze,.ore-silk{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .ore-stage{
@@ -258,7 +258,7 @@ html.is-zh .ore-script{display:none}
  poster.onload=()=>visual.classList.add('has-emblem');
  poster.onerror=()=>{poster.hidden=true;visual.classList.add('has-emblem');visual.querySelector('.ore-emblem svg').style.visibility='visible'};
  if(still||!clip.canPlayType('video/mp4; codecs="avc1.4D401F"')){
-   poster.src='/intro/atos.webp';ready();return;
+   poster.src='./intro/atos.webp';ready();return;
  }
  const cover=new Image();
  cover.className='ore-film ore-still';cover.alt='';cover.fetchPriority='high';
@@ -270,7 +270,7 @@ html.is-zh .ore-script{display:none}
    document.fonts.load('586 22px AtoshiText').then(revealText,revealText);
    setTimeout(revealText,360);
  }
- const path='/intro/sky-'+(mobile&&h/w<1.995?'c':'t')+variant;
+ const path='./intro/sky-'+(mobile&&h/w<1.995?'c':'t')+variant;
  cover.onload=()=>{if(!launch.closed&&!launch.native)cover.classList.add('decoded')};
  cover.src=path+'.webp';
  launch.media=true;
@@ -3039,8 +3039,8 @@ body.is-bare .hm-foot { padding-bottom: calc(93px + env(safe-area-inset-bottom))
   -webkit-mask:var(--scene-sky) var(--summit-pos)/var(--summit-size) no-repeat;
   mask:var(--scene-sky) var(--summit-pos)/var(--summit-size) no-repeat;
 }
-.hm-atmos i{position:absolute;display:block;background-repeat:repeat-x;background-size:50% 100%;width:320%;height:18%;pointer-events:none;top:21%;left:-42%;opacity:.72;background-image:url(/mine/altus.webp)}
-.hm-atmos i+i{top:9.5%;left:-52%;opacity:.36;height:18%;width:386%;background-image:url(/mine/summit.webp)}
+.hm-atmos i{position:absolute;display:block;background-repeat:repeat-x;background-size:50% 100%;width:320%;height:18%;pointer-events:none;top:21%;left:-42%;opacity:.72;background-image:url(./mine/altus.webp)}
+.hm-atmos i+i{top:9.5%;left:-52%;opacity:.36;height:18%;width:386%;background-image:url(./mine/summit.webp)}
 .hm-atmos i+i+i{top:27%;left:-10%;height:12%;opacity:.65;width:256%}
 .hm-atmos:after{position:absolute;content:'';inset:0 0 72%;background:linear-gradient(180deg,#1144b786,#1759bd63 61%,transparent)}
 @media (prefers-reduced-motion:no-preference) {
@@ -3062,12 +3062,12 @@ body.is-bare .hm-foot { padding-bottom: calc(93px + env(safe-area-inset-bottom))
    Keep the central part of the snowcap and the dial unobscured. */
 .hm-atmos:before,.hm-foothill:before{
  content:"";position:absolute;pointer-events:none;left:-20%;width:264%;height:16%;
- background:url(/mine/summit.webp) 0 50%/50% 100% repeat-x;top:-4%;opacity:.19
+ background:url(./mine/summit.webp) 0 50%/50% 100% repeat-x;top:-4%;opacity:.19
 }
 .hm-foothill{position:absolute;inset:0;overflow:hidden;pointer-events:none;
  mask-image:linear-gradient(90deg,black,transparent 34% 66%,black);
  -webkit-mask-image:linear-gradient(90deg,black,transparent 34% 66%,black)}
-.hm-foothill:before{top:38%;opacity:.22;height:15%;width:334%;background-image:url(/mine/altus.webp)}
+.hm-foothill:before{top:38%;opacity:.22;height:15%;width:334%;background-image:url(./mine/altus.webp)}
 @media(prefers-reduced-motion:no-preference){
  .is-active .hm-atmos:before{animation:highWind 119s linear infinite -35s}
  .is-active .hm-foothill:before{animation:highWind 64s linear infinite -47s}
@@ -4392,7 +4392,7 @@ html.is-zh .studio-copy p{line-height:1.55}
 .studio-perks ul{margin-top:3px}
 .studio-perks li{display:flex;align-items:center;gap:13px;position:relative;padding:14px 0}
 .studio-perks li+li::before{content:"";position:absolute;height:1px;background:var(--studio-line);inset:0 0 auto 67px}
-.studio-pic{flex:none;width:54px;aspect-ratio:1;background:url(/game/benefits.webp) no-repeat;background-size:300% 100%;filter:drop-shadow(0 4px 3px #1a45ad19)}
+.studio-pic{flex:none;width:54px;aspect-ratio:1;background:url(./game/benefits.webp) no-repeat;background-size:300% 100%;filter:drop-shadow(0 4px 3px #1a45ad19)}
 .studio-process{margin-top:14px}
 .studio-block .studio-fit{margin:9px 0 19px}
 .studio-process li{display:flex;gap:13px;position:relative}
@@ -5541,8 +5541,8 @@ body.is-bare .air .titlebar{padding-top:calc(env(safe-area-inset-top) + 12px)}
 .air button:focus-visible,.air input:focus-visible{outline:3px solid #ffad32;outline-offset:3px}
 .air-sky{position:absolute;pointer-events:none;inset:0 0 auto;height:clamp(284px,81cqw,374px);background:linear-gradient(180deg,#235be1 0%,#0f69ee 29%,#38b5ff 55%,#b4e5ff 76%,#eff5ff 99%);z-index:-1;overflow:hidden}
 .air-sky:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 63% 54% at 95% 50%,#58f3ff96,transparent),radial-gradient(ellipse 66% 62% at -5% 44%,#2355d7ad,transparent)}
-.air-sky i{position:absolute;inset:37% -68% 20% -53%;background:url(/mine/altus.webp) center/100% 100%;transform:rotate(-5deg);opacity:.5}
-.air-sky i+i{inset:52% -40% 20% -80%;background-image:url(/mine/summit.webp);opacity:.92}
+.air-sky i{position:absolute;inset:37% -68% 20% -53%;background:url(./mine/altus.webp) center/100% 100%;transform:rotate(-5deg);opacity:.5}
+.air-sky i+i{inset:52% -40% 20% -80%;background-image:url(./mine/summit.webp);opacity:.92}
 .air-route{width:100%;height:65%;position:absolute;top:0;left:0}
 .air-hero{height:clamp(187px,54cqw,246px);position:relative;display:flex;align-items:center;padding:0 0 4cqw 2cqw}
 .air-heading{color:white;text-shadow:0 2px 8px #0346ae47;max-width:53%;position:relative;z-index:2;pointer-events:none}
@@ -7237,7 +7237,7 @@ body.is-bare .screen.pr{--pr-safe:calc(10px + env(safe-area-inset-top))}
 .screen.pr>.scroll .sec:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#cbd9f6,#cbd9f600)}
 .screen.pr>.scroll .rows{box-shadow:0 5px 20px #153b850b,0 1px 2px #153b850c;border-radius:24px;background:#fff;padding:5px 0;overflow:hidden}
 .screen.pr>.scroll .stat .pf-si{background:none;width:25px;height:27px}
-.screen.pr.pr-ready :is(.pf-si,.rows .sq):after{content:"";width:100%;aspect-ratio:1;display:block;background:url('/profile/icons.webp') var(--facet-x) var(--facet-y)/600% 300% no-repeat;filter:drop-shadow(0 2px 2px #0b317426)}
+.screen.pr.pr-ready :is(.pf-si,.rows .sq):after{content:"";width:100%;aspect-ratio:1;display:block;background:url('./profile/icons.webp') var(--facet-x) var(--facet-y)/600% 300% no-repeat;filter:drop-shadow(0 2px 2px #0b317426)}
 .screen.pr[data-screen=profile]>.scroll .rows .row{min-height:66px;gap:13px;padding:10px 15px;background:none;transition:background-color .16s}
 .screen.pr[data-screen=profile]>.scroll .rows .row .sq{flex:none;width:39px;height:39px;border-radius:14px;display:grid;place-items:center;box-shadow:none;background:none;overflow:visible}
 .screen.pr[data-screen=profile]>.scroll .rows .row+.row:before{left:68px;right:15px;background:#e9eff9}
@@ -7898,22 +7898,22 @@ background:radial-gradient(ellipse 74% 80% at 90% 16%,#58e0f3,transparent),radia
           <path d="M75 138C156 85 309 49 348 69M325 133C280 170 165 204 103 207" stroke="#eaffff" stroke-width="2" stroke-linecap="round"/>
         </svg>
         <i class="entry-spark"></i><i class="entry-spark"></i><i class="entry-spark"></i><i class="entry-spark"></i>
-        <img class="entry-rim entry-west" src="/intro/rim.webp" alt=""><img class="entry-rim entry-east" src="/intro/atos.webp" alt="">
+        <img class="entry-rim entry-west" src="./intro/rim.webp" alt=""><img class="entry-rim entry-east" src="./intro/atos.webp" alt="">
         <div class="entry-subject">
           <div class="entry-piece entry-coin on">
             <div class="entry-mint">
-              <img class="entry-still" src="/intro/hero.webp" width="360" height="360" alt="">
+              <img class="entry-still" src="./intro/hero.webp" width="360" height="360" alt="">
               <span class="entry-reel entry-turn" data-strip="turn"></span>
             </div>
             <span class="entry-reel entry-strike" data-strip="strike"></span>
             <i class="entry-hit"></i>
           </div>
           <div class="entry-piece entry-calendar">
-            <img class="entry-still" src="/intro/daily.webp" width="208" height="208" alt="">
+            <img class="entry-still" src="./intro/daily.webp" width="208" height="208" alt="">
             <span class="entry-reel entry-streak" data-strip="streak"></span>
           </div>
           <div class="entry-piece entry-pocket">
-             <span></span><img src="/intro/hero.webp" alt=""><img src="/intro/atos.webp" alt=""><b></b><i></i>
+             <span></span><img src="./intro/hero.webp" alt=""><img src="./intro/atos.webp" alt=""><b></b><i></i>
           </div>
         </div>
       </div>
@@ -7945,7 +7945,7 @@ background:radial-gradient(ellipse 74% 80% at 90% 16%,#58e0f3,transparent),radia
     <button class="entry-back" aria-label="Back" data-act="back"><svg viewBox="0 0 24 24"><path d="M14.5 5 7.5 12 14.5 19"/></svg></button>
     <button class="entry-lang" data-act="lang"><i data-ic="globe"></i><span data-b="lang">English</span><svg class="entry-arr" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg></button>
   </header>
-  <div class="entry-signet" aria-hidden="true"><img src="/intro/hero.webp" width="360" height="360" alt=""><svg viewBox="0 0 606 106" fill="white" fill-rule="evenodd"><use href="#ore-letters"/></svg></div>
+  <div class="entry-signet" aria-hidden="true"><img src="./intro/hero.webp" width="360" height="360" alt=""><svg viewBox="0 0 606 106" fill="white" fill-rule="evenodd"><use href="#ore-letters"/></svg></div>
   <div class="entry-card">
     <h2 data-zh="歡迎回來">Welcome back</h2>
     <p class="entry-demo" data-zh="使用 Mei Lin 的示範帳號登入。">Sign in with Mei Lin’s demo account.</p>
@@ -9473,14 +9473,14 @@ async function startAtoshi() {
       visual.dataset.sky=day%3;visual.toggleAttribute('data-still',quiet);
       if(!scr.launch?.native&&!poster.hasAttribute('src')){
         poster.onload=()=>visual.classList.add('has-emblem');
-        poster.src='/intro/atos.webp';
+        poster.src='./intro/atos.webp';
       }
       if(!quiet&&!scr.launch?.native)for(const k of ['medal','check','play','shop','gift','mine','trophy','ami','kai','sol']){
         if(assets[k])continue;
         const image=assets[k]=new Image();
         image.decoding='async';
         image.fetchPriority=k==='medal'||k==='check'?'high':['ami','kai','sol'].includes(k)?'low':'auto';
-        if(k==='trophy')image.src='/hall/trophy-orbit.webp';else image.src='/intro/'+k+'.webp';
+        if(k==='trophy')image.src='./hall/trophy-orbit.webp';else image.src='./intro/'+k+'.webp';
         if(image.decode)image.decode().catch(()=>{});
       }
     }
@@ -10770,7 +10770,7 @@ async function startAtoshi() {
       const title=el.querySelector('.entry-options h2 span');
       title.dataset.zh='加入';
       title.textContent='Join';
-      el.querySelector('.entry-proof').innerHTML=`<img src="/intro/atos.webp" width="27" height="27" alt="">
+      el.querySelector('.entry-proof').innerHTML=`<img src="./intro/atos.webp" width="27" height="27" alt="">
         <span class="entry-audience"><strong data-zh="每人 23,000 ATOS">23,000 ATOS each</strong> <span data-zh="（通過 KYC2 後）">after KYC2</span></span>`;
       const google=el.querySelector('.entry-primary'),link=el.querySelector('.entry-create');
       const signup=link.querySelector('button');
@@ -10797,7 +10797,7 @@ async function startAtoshi() {
       qsa('[data-strip]',el).forEach(async host=>{
         const image=new Image();
         image.alt='';image.decoding='async';image.fetchPriority='low';
-        image.src='/intro/'+host.dataset.strip+'.webp';
+        image.src='./intro/'+host.dataset.strip+'.webp';
         try{
           await image.decode();
           host.appendChild(image);
@@ -11447,7 +11447,7 @@ async function startAtoshi() {
       (year?date.getFullYear()+'年':'')+(date.getMonth()+1)+'月'+date.getDate()+'日':
       date.toLocaleDateString('en-GB',{month:'short',day:'numeric',...(year?{year:'numeric'}:{})});
     const glyph=path=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg>`;
-    const coin=`<img class="mx-atos" src="/intro/atos.webp" alt="">`;
+    const coin=`<img class="mx-atos" src="./intro/atos.webp" alt="">`;
     let days=30,table=false,lang,at=-1;
     bar.setAttribute('data-notr','');
     body.setAttribute('data-notr','');
@@ -11747,7 +11747,7 @@ async function startAtoshi() {
     bar.innerHTML = '<svg class="tb-shade" aria-hidden="true"><path/></svg><span class="tb-glass" aria-hidden="true"></span><svg class="tb-shape" aria-hidden="true"><path class="tb-hair"/><path class="tb-rim"/></svg><span class="tb-bead" aria-hidden="true"></span>' +
       TABS.map(([k,name])=>
       `<button class="tab" data-k="${k}" ${k==='invite'?'aria-label="Invite friends"':''} data-act="tab:${k}">
-        <span class="tab-ic" aria-hidden="true">${icons[k]?`<img src="/${icons[k]}.webp" draggable="false" alt="">`:''}</span>
+        <span class="tab-ic" aria-hidden="true">${icons[k]?`<img src="./${icons[k]}.webp" draggable="false" alt="">`:''}</span>
         <span class="tab-t">${name}</span></button>`).join('');
     paint(bar);
     bar.tbI = i;
@@ -11806,7 +11806,7 @@ async function startAtoshi() {
   (function (a, b) { var k; for (k in a) PH[k] = a[k]; for (k in b) PF[k] = b[k]; })({'browser':'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V88H40V56Zm0,144H40V104H216v96Z"/>','caret-down':'<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>','code':'<path d="M69.12,94.15,28.5,128l40.62,33.85a8,8,0,1,1-10.24,12.29l-48-40a8,8,0,0,1,0-12.29l48-40a8,8,0,0,1,10.24,12.3Zm176,27.7-48-40a8,8,0,1,0-10.24,12.3L227.5,128l-40.62,33.85a8,8,0,1,0,10.24,12.29l48-40a8,8,0,0,0,0-12.29ZM162.73,32.48a8,8,0,0,0-10.25,4.79l-64,176a8,8,0,0,0,4.79,10.26A8.14,8.14,0,0,0,96,224a8,8,0,0,0,7.52-5.27l64-176A8,8,0,0,0,162.73,32.48Z"/>','credit-card':'<path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,16V88H32V64Zm0,128H32V104H224v88Zm-16-24a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h32A8,8,0,0,1,208,168Zm-64,0a8,8,0,0,1-8,8H120a8,8,0,0,1,0-16h16A8,8,0,0,1,144,168Z"/>','desktop':'<path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24h72v16H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V200h72a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40ZM48,56H208a8,8,0,0,1,8,8v80H40V64A8,8,0,0,1,48,56ZM208,184H48a8,8,0,0,1-8-8V160H216v16A8,8,0,0,1,208,184Z"/>','file-text':'<path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/>','flower':'<path d="M210.35,129.36c-.81-.47-1.7-.92-2.62-1.36.92-.44,1.81-.89,2.62-1.36a40,40,0,1,0-40-69.28c-.81.47-1.65,1-2.48,1.59.08-1,.13-2,.13-3a40,40,0,0,0-80,0c0,.94,0,1.94.13,3-.83-.57-1.67-1.12-2.48-1.59a40,40,0,1,0-40,69.28c.81.47,1.7.92,2.62,1.36-.92.44-1.81.89-2.62,1.36a40,40,0,1,0,40,69.28c.81-.47,1.65-1,2.48-1.59-.08,1-.13,2-.13,2.95a40,40,0,0,0,80,0c0-.94-.05-1.94-.13-2.95.83.57,1.67,1.12,2.48,1.59A39.79,39.79,0,0,0,190.29,204a40.43,40.43,0,0,0,10.42-1.38,40,40,0,0,0,9.64-73.28ZM104,128a24,24,0,1,1,24,24A24,24,0,0,1,104,128Zm74.35-56.79a24,24,0,1,1,24,41.57c-6.27,3.63-18.61,6.13-35.16,7.19A40,40,0,0,0,154.53,98.1C163.73,84.28,172.08,74.84,178.35,71.21ZM128,32a24,24,0,0,1,24,24c0,7.24-4,19.19-11.36,34.06a39.81,39.81,0,0,0-25.28,0C108,75.19,104,63.24,104,56A24,24,0,0,1,128,32ZM44.86,80a24,24,0,0,1,32.79-8.79c6.27,3.63,14.62,13.07,23.82,26.89A40,40,0,0,0,88.81,120c-16.55-1.06-28.89-3.56-35.16-7.18A24,24,0,0,1,44.86,80ZM77.65,184.79a24,24,0,1,1-24-41.57c6.27-3.63,18.61-6.13,35.16-7.19a40,40,0,0,0,12.66,21.87C92.27,171.72,83.92,181.16,77.65,184.79ZM128,224a24,24,0,0,1-24-24c0-7.24,4-19.19,11.36-34.06a39.81,39.81,0,0,0,25.28,0C148,180.81,152,192.76,152,200A24,24,0,0,1,128,224Zm83.14-48a24,24,0,0,1-32.79,8.79c-6.27-3.63-14.62-13.07-23.82-26.89A40,40,0,0,0,167.19,136c16.55,1.06,28.89,3.56,35.16,7.18A24,24,0,0,1,211.14,176Z"/>','fork-knife':'<path d="M72,88V40a8,8,0,0,1,16,0V88a8,8,0,0,1-16,0ZM216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40ZM200,53.9c-32.17,24.57-38.47,84.42-39.7,106.1H200ZM119.89,38.69a8,8,0,1,0-15.78,2.63L112,88.63a32,32,0,0,1-64,0l7.88-47.31a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/>','gear-six':'<path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/>','github-logo':'<path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/>','handshake':'<path d="M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l55.07-55.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41ZM41.53,64,62,74.22,36.43,125.27,16,115.06Zm116,119.13L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm62-57.87-25.52-51L214.47,64,240,115.06Zm-87.75,92.67a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z"/>','list':'<path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/>','map-pin':'<path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/>','paint-brush-broad':'<path d="M216,24H72A40,40,0,0,0,32,64v72a24,24,0,0,0,24,24h48l-7.89,46.67A8.42,8.42,0,0,0,96,208a32,32,0,0,0,64,0,8.42,8.42,0,0,0-.11-1.33L152,160h48a24,24,0,0,0,24-24V32A8,8,0,0,0,216,24ZM72,40H176V80a8,8,0,0,0,16,0V40h16v64H48V64A24,24,0,0,1,72,40ZM200,144H152a16,16,0,0,0-15.84,18.26l0,.2L144,208.6a16,16,0,0,1-32,0l7.8-46.14,0-.2A16,16,0,0,0,104,144H56a8,8,0,0,1-8-8V120H208v16A8,8,0,0,1,200,144Z"/>','pencil-ruler':'<path d="M208,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H160V176h24a8,8,0,0,0,0-16H160V136h24a8,8,0,0,0,0-16H160V96h24a8,8,0,0,0,0-16H160V48h48V208ZM77.66,26.34a8,8,0,0,0-11.32,0l-32,32A8,8,0,0,0,32,64V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V64a8,8,0,0,0-2.34-5.66ZM48,176V80H64v96ZM80,80H96v96H80ZM72,43.31,92.69,64H51.31ZM48,208V192H96v16Z"/>','percent':'<path d="M205.66,61.64l-144,144a8,8,0,0,1-11.32-11.32l144-144a8,8,0,0,1,11.32,11.31ZM50.54,101.44a36,36,0,0,1,50.92-50.91h0a36,36,0,0,1-50.92,50.91ZM56,76A20,20,0,1,0,90.14,61.84h0A20,20,0,0,0,56,76ZM216,180a36,36,0,1,1-10.54-25.46h0A35.76,35.76,0,0,1,216,180Zm-16,0a20,20,0,1,0-5.86,14.14A19.87,19.87,0,0,0,200,180Z"/>','shield-warning':'<path d="M120,136V96a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,48a12,12,0,1,0-12-12A12,12,0,0,0,128,184ZM224,56v56c0,52.72-25.52,84.67-46.93,102.19-23.06,18.86-46,25.27-47,25.53a8,8,0,0,1-4.2,0c-1-.26-23.91-6.67-47-25.53C57.52,196.67,32,164.72,32,112V56A16,16,0,0,1,48,40H208A16,16,0,0,1,224,56Zm-16,0L48,56l0,56c0,37.3,13.82,67.51,41.07,89.81A128.25,128.25,0,0,0,128,223.62a129.3,129.3,0,0,0,39.41-22.2C194.34,179.16,208,149.07,208,112Z"/>','shopping-cart':'<path d="M230.14,58.87A8,8,0,0,0,224,56H62.68L56.6,22.57A8,8,0,0,0,48.73,16H24a8,8,0,0,0,0,16h18L67.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,160,204a28,28,0,1,0,28-28H91.17a8,8,0,0,1-7.87-6.57L80.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,230.14,58.87ZM104,204a12,12,0,1,1-12-12A12,12,0,0,1,104,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,200,204Zm4-74.57A8,8,0,0,1,196.1,136H77.22L65.59,72H214.41Z"/>','sign-out':'<path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/>','soccer-ball':'<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm76.52,147.42H170.9l-9.26-12.76,12.63-36.78,15-4.89,26.24,20.13A87.38,87.38,0,0,1,204.52,171.42Zm-164-34.3L66.71,117l15,4.89,12.63,36.78L85.1,171.42H51.48A87.38,87.38,0,0,1,40.47,137.12Zm10-50.64,5.51,18.6L40.71,116.77A87.33,87.33,0,0,1,50.43,86.48ZM109,152,97.54,118.65,128,97.71l30.46,20.94L147,152Zm91.07-46.92,5.51-18.6a87.33,87.33,0,0,1,9.72,30.29Zm-6.2-35.38-9.51,32.08-15.07,4.89L136,83.79V68.21l29.09-20A88.58,88.58,0,0,1,193.86,69.7ZM146.07,41.87,128,54.29,109.93,41.87a88.24,88.24,0,0,1,36.14,0ZM90.91,48.21l29.09,20V83.79L86.72,106.67l-15.07-4.89L62.14,69.7A88.58,88.58,0,0,1,90.91,48.21ZM63.15,187.42H83.52l7.17,20.27A88.4,88.4,0,0,1,63.15,187.42ZM110,214.13,98.12,180.71,107.35,168h41.3l9.23,12.71-11.83,33.42a88,88,0,0,1-36.1,0Zm55.36-6.44,7.17-20.27h20.37A88.4,88.4,0,0,1,165.31,207.69Z"/>','star':'<path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/>','storefront':'<path d="M232,96a7.89,7.89,0,0,0-.3-2.2L217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.8A7.89,7.89,0,0,0,24,96h0v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96ZM54,48H202l11.42,40H42.61Zm50,56h48v8a24,24,0,0,1-48,0Zm-16,0v8a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8ZM200,208H56V151.2a40.57,40.57,0,0,0,8,.8,40,40,0,0,0,32-16,40,40,0,0,0,64,0,40,40,0,0,0,32,16,40.57,40.57,0,0,0,8-.8Zm4.93-75.8a8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48v8A24,24,0,0,1,204.93,132.2Z"/>','t-shirt':'<path d="M247.59,61.22,195.83,33A8,8,0,0,0,192,32H160a8,8,0,0,0-8,8,24,24,0,0,1-48,0,8,8,0,0,0-8-8H64a8,8,0,0,0-3.84,1L8.41,61.22A15.76,15.76,0,0,0,1.82,82.48l19.27,36.81A16.37,16.37,0,0,0,35.67,128H56v80a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V128h20.34a16.37,16.37,0,0,0,14.58-8.71l19.27-36.81A15.76,15.76,0,0,0,247.59,61.22ZM35.67,112a.62.62,0,0,1-.41-.13L16.09,75.26,56,53.48V112ZM184,208H72V48h16.8a40,40,0,0,0,78.38,0H184Zm36.75-96.14a.55.55,0,0,1-.41.14H200V53.48l39.92,21.78Z"/>','tag':'<path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/>','telegram-logo':'<path d="M228.88,26.19a9,9,0,0,0-9.16-1.57L17.06,103.93a14.22,14.22,0,0,0,2.43,27.21L72,141.45V200a15.92,15.92,0,0,0,10,14.83,15.91,15.91,0,0,0,17.51-3.73l25.32-26.26L165,220a15.88,15.88,0,0,0,10.51,4,16.3,16.3,0,0,0,5-.79,15.85,15.85,0,0,0,10.67-11.63L231.77,35A9,9,0,0,0,228.88,26.19Zm-61.14,36L78.15,126.35l-49.6-9.73ZM88,200V152.52l24.79,21.74Zm87.53,8L92.85,135.5l119-85.29Z"/>','translate':'<path d="M247.15,212.42l-56-112a8,8,0,0,0-14.31,0l-21.71,43.43A88,88,0,0,1,108,126.93,103.65,103.65,0,0,0,135.69,64H160a8,8,0,0,0,0-16H104V32a8,8,0,0,0-16,0V48H32a8,8,0,0,0,0,16h87.63A87.76,87.76,0,0,1,96,116.35a87.74,87.74,0,0,1-19-31,8,8,0,1,0-15.08,5.34A103.63,103.63,0,0,0,84,127a87.55,87.55,0,0,1-52,17,8,8,0,0,0,0,16,103.46,103.46,0,0,0,64-22.08,104.18,104.18,0,0,0,51.44,21.31l-26.6,53.19a8,8,0,0,0,14.31,7.16L148.94,192h70.11l13.79,27.58A8,8,0,0,0,240,224a8,8,0,0,0,7.15-11.58ZM156.94,176,184,121.89,211.05,176Z"/>','trash':'<path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/>','washing-machine':'<path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,176H48V48H208V208ZM128,64a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64Zm0,112a48,48,0,1,1,48-48A48.05,48.05,0,0,1,128,176ZM200,68a12,12,0,1,1-12-12A12,12,0,0,1,200,68Zm-74.34,49.66-16,16a8,8,0,0,1-11.32-11.32l16-16a8,8,0,0,1,11.32,11.32Zm32-3.32a8,8,0,0,1,0,11.32l-32,32a8,8,0,0,1-11.32-11.32l32-32A8,8,0,0,1,157.66,114.34Z"/>','wrench':'<path d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z"/>','youtube-logo':'<path d="M164.44,121.34l-48-32A8,8,0,0,0,104,96v64a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM120,145.05V111l25.58,17ZM234.33,69.52a24,24,0,0,0-14.49-16.4C185.56,39.88,131,40,128,40s-57.56-.12-91.84,13.12a24,24,0,0,0-14.49,16.4C19.08,79.5,16,97.74,16,128s3.08,48.5,5.67,58.48a24,24,0,0,0,14.49,16.41C69,215.56,120.4,216,127.34,216h1.32c6.94,0,58.37-.44,91.18-13.11a24,24,0,0,0,14.49-16.41c2.59-10,5.67-28.22,5.67-58.48S236.92,79.5,234.33,69.52Zm-15.49,113a8,8,0,0,1-4.77,5.49c-31.65,12.22-85.48,12-86,12H128c-.54,0-54.33.2-86-12a8,8,0,0,1-4.77-5.49C34.8,173.39,32,156.57,32,128s2.8-45.39,5.16-54.47A8,8,0,0,1,41.93,68c30.52-11.79,81.66-12,85.85-12h.27c.54,0,54.38-.18,86,12a8,8,0,0,1,4.77,5.49C221.2,82.61,224,99.43,224,128S221.2,173.39,218.84,182.47Z"/>'}, {'browser':'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V88H40V56Z"/>','caret-down':'<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,48,88H208a8,8,0,0,1,5.66,13.66Z"/>','code':'<path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM92.8,145.6a8,8,0,1,1-9.6,12.8l-32-24a8,8,0,0,1,0-12.8l32-24a8,8,0,0,1,9.6,12.8L69.33,128Zm58.89-71.4-32,112a8,8,0,1,1-15.38-4.4l32-112a8,8,0,0,1,15.38,4.4Zm53.11,60.2-32,24a8,8,0,0,1-9.6-12.8L186.67,128,163.2,110.4a8,8,0,1,1,9.6-12.8l32,24a8,8,0,0,1,0,12.8Z"/>','credit-card':'<path d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM136,176H120a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm64,0H168a8,8,0,0,1,0-16h32a8,8,0,0,1,0,16ZM32,88V64H224V88Z"/>','desktop':'<path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24h72v16H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V200h72a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm0,144H48a8,8,0,0,1-8-8V160H216v16A8,8,0,0,1,208,184Z"/>','file-text':'<path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,176H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm-8-56V44l44,44Z"/>','flower':'<path d="M210.35,129.36c-.81-.47-1.7-.92-2.62-1.36.92-.44,1.81-.89,2.62-1.36a40,40,0,1,0-40-69.28c-.81.47-1.65,1-2.48,1.59.08-1,.13-2,.13-3a40,40,0,0,0-80,0c0,.94,0,1.94.13,3-.83-.57-1.67-1.12-2.48-1.59a40,40,0,1,0-40,69.28c.81.47,1.7.92,2.62,1.36-.92.44-1.81.89-2.62,1.36a40,40,0,1,0,40,69.28c.81-.47,1.65-1,2.48-1.59-.08,1-.13,2-.13,2.95a40,40,0,0,0,80,0c0-.94-.05-1.94-.13-2.95.83.57,1.67,1.12,2.48,1.59A39.79,39.79,0,0,0,190.29,204a40.43,40.43,0,0,0,10.42-1.38,40,40,0,0,0,9.64-73.28ZM128,156a28,28,0,1,1,28-28A28,28,0,0,1,128,156Z"/>','fork-knife':'<path d="M216,40V224a8,8,0,0,1-16,0V176H152a8,8,0,0,1-8-8,268.75,268.75,0,0,1,7.22-56.88c9.78-40.49,28.32-67.63,53.63-78.47A8,8,0,0,1,216,40Zm-96.11-1.31a8,8,0,1,0-15.78,2.63L111.89,88H88V40a8,8,0,0,0-16,0V88H48.11l7.78-46.68a8,8,0,1,0-15.78-2.63l-8,48A8.17,8.17,0,0,0,32,88a48.07,48.07,0,0,0,40,47.32V224a8,8,0,0,0,16,0V135.32A48.07,48.07,0,0,0,128,88a8.17,8.17,0,0,0-.11-1.31Z"/>','gear-six':'<path d="M237.94,107.21a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/>','github-logo':'<path d="M216,104v8a56.06,56.06,0,0,1-48.44,55.47A39.8,39.8,0,0,1,176,192v40a8,8,0,0,1-8,8H104a8,8,0,0,1-8-8V216H72a40,40,0,0,1-40-40A24,24,0,0,0,8,152a8,8,0,0,1,0-16,40,40,0,0,1,40,40,24,24,0,0,0,24,24H96v-8a39.8,39.8,0,0,1,8.44-24.53A56.06,56.06,0,0,1,56,112v-8a58.14,58.14,0,0,1,7.69-28.32A59.78,59.78,0,0,1,69.07,28,8,8,0,0,1,76,24a59.75,59.75,0,0,1,48,24h24a59.75,59.75,0,0,1,48-24,8,8,0,0,1,6.93,4,59.74,59.74,0,0,1,5.37,47.68A58,58,0,0,1,216,104Z"/>','handshake':'<path d="M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l40-40,15.08-15.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41Zm-41.87,41.86L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm-25.72,34.8a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z"/>','list':'<path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM192,184H64a8,8,0,0,1,0-16H192a8,8,0,0,1,0,16Zm0-48H64a8,8,0,0,1,0-16H192a8,8,0,0,1,0,16Zm0-48H64a8,8,0,0,1,0-16H192a8,8,0,0,1,0,16Z"/>','map-pin':'<path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"/>','paint-brush-broad':'<path d="M216,24H72A40,40,0,0,0,32,64v72a24,24,0,0,0,24,24h48l-7.89,46.67A8.42,8.42,0,0,0,96,208a32,32,0,0,0,64,0,8.42,8.42,0,0,0-.11-1.33L152,160h48a24,24,0,0,0,24-24V32A8,8,0,0,0,216,24ZM72,40H176V80a8,8,0,0,0,16,0V40h16v72H48V64A24,24,0,0,1,72,40Z"/>','pencil-ruler':'<path d="M224,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V180a4,4,0,0,1,4-4h36a8,8,0,0,0,8-8.53,8.18,8.18,0,0,0-8.25-7.47H148a4,4,0,0,1-4-4V140a4,4,0,0,1,4-4h36a8,8,0,0,0,8-8.53,8.18,8.18,0,0,0-8.25-7.47H148a4,4,0,0,1-4-4V100a4,4,0,0,1,4-4h36a8,8,0,0,0,8-8.53A8.18,8.18,0,0,0,183.73,80H148a4,4,0,0,1-4-4V48a16,16,0,0,1,16-16h48A16,16,0,0,1,224,48ZM109.66,58.34A8,8,0,0,1,112,64V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V64a8,8,0,0,1,2.34-5.66l32-32a8,8,0,0,1,11.32,0ZM48,80V184H64V80Zm32,0V184H96V80ZM51.31,64H92.69L72,43.31Z"/>','percent':'<path d="M176,172a12,12,0,1,1-12-12A12,12,0,0,1,176,172ZM92,96A12,12,0,1,0,80,84,12,12,0,0,0,92,96ZM224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM64,84A28,28,0,1,0,92,56,28,28,0,0,0,64,84Zm128,88a28,28,0,1,0-28,28A28,28,0,0,0,192,172ZM189.66,66.34a8,8,0,0,0-11.32,0l-112,112a8,8,0,0,0,11.32,11.32l112-112A8,8,0,0,0,189.66,66.34Z"/>','shield-warning':'<path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.27,47,25.53a8,8,0,0,0,4.2,0c1-.26,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40ZM120,96a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z"/>','shopping-cart':'<path d="M230.14,58.87A8,8,0,0,0,224,56H62.68L56.6,22.57A8,8,0,0,0,48.73,16H24a8,8,0,0,0,0,16h18L67.56,172.29a24,24,0,0,0,5.33,11.27,28,28,0,1,0,44.4,8.44h45.42A27.75,27.75,0,0,0,160,204a28,28,0,1,0,28-28H91.17a8,8,0,0,1-7.87-6.57L80.13,152h116a24,24,0,0,0,23.61-19.71l12.16-66.86A8,8,0,0,0,230.14,58.87ZM104,204a12,12,0,1,1-12-12A12,12,0,0,1,104,204Zm96,0a12,12,0,1,1-12-12A12,12,0,0,1,200,204Z"/>','sign-out':'<path d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40A8,8,0,0,0,176,88v32H112a8,8,0,0,0,0,16h64v32a8,8,0,0,0,13.66,5.66l40-40A8,8,0,0,0,229.66,122.34Z"/>','soccer-ball':'<path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,39.38,24.79-17.05a88.41,88.41,0,0,1,36.18,27l-8,26.94c-.2,0-.41.1-.61.17l-22.82,7.41a7.59,7.59,0,0,0-1,.4L136,88.62c0-.2,0-.41,0-.62V64C136,63.79,136,63.58,136,63.38ZM95.24,46.33,120,63.38c0,.2,0,.41,0,.62V88c0,.21,0,.42,0,.62L91.44,108.29a7.59,7.59,0,0,0-1-.4l-22.82-7.41c-.2-.07-.41-.12-.61-.17l-8-26.94A88.41,88.41,0,0,1,95.24,46.33Zm-13,129.09H53.9a87.4,87.4,0,0,1-13.79-43.07l22-16.88a5.77,5.77,0,0,0,.58.22l22.83,7.42a7.83,7.83,0,0,0,.93.22l10.79,31.42c-.15.18-.3.36-.44.55L82.7,174.71A7.8,7.8,0,0,0,82.24,175.42ZM150.69,213a88.16,88.16,0,0,1-45.38,0L95.25,184.6c.13-.16.27-.31.39-.48l14.11-19.42a7.66,7.66,0,0,0,.46-.7h35.58a7.66,7.66,0,0,0,.46.7l14.11,19.42c.12.17.26.32.39.48Zm23.07-37.61a7.8,7.8,0,0,0-.46-.71L159.19,155.3c-.14-.19-.29-.37-.44-.55l10.79-31.42a7.83,7.83,0,0,0,.93-.22l22.83-7.42a5.77,5.77,0,0,0,.58-.22l22,16.88a87.4,87.4,0,0,1-13.79,43.07Z"/>','star':'<path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/>','storefront':'<path d="M231.69,93.81,217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.81A7.94,7.94,0,0,0,24,96v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96A7.94,7.94,0,0,0,231.69,93.81ZM88,112a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8H88Zm64,0a24,24,0,0,1-48,0v-8h48Zm64,0a24,24,0,0,1-11.07,20.2,8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48Z"/>','t-shirt':'<path d="M247.59,61.22,195.83,33A8,8,0,0,0,192,32H160a8,8,0,0,0-8,8,24,24,0,0,1-48,0,8,8,0,0,0-8-8H64a8,8,0,0,0-3.84,1L8.41,61.22A15.76,15.76,0,0,0,1.82,82.48l19.27,36.81A16.37,16.37,0,0,0,35.67,128H56v80a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V128h20.34a16.37,16.37,0,0,0,14.58-8.71l19.27-36.81A15.76,15.76,0,0,0,247.59,61.22ZM35.67,112a.62.62,0,0,1-.41-.13L16.09,75.26,56,53.48V112Zm185.07-.14a.55.55,0,0,1-.41.14H200V53.48l39.92,21.78Z"/>','tag':'<path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63ZM84,96A12,12,0,1,1,96,84,12,12,0,0,1,84,96Z"/>','telegram-logo':'<path d="M228.88,26.19a9,9,0,0,0-9.16-1.57L17.06,103.93a14.22,14.22,0,0,0,2.43,27.21L72,141.45V200a15.92,15.92,0,0,0,10,14.83,15.91,15.91,0,0,0,17.51-3.73l25.32-26.26L165,220a15.88,15.88,0,0,0,10.51,4,16.3,16.3,0,0,0,5-.79,15.85,15.85,0,0,0,10.67-11.63L231.77,35A9,9,0,0,0,228.88,26.19ZM175.53,208,92.85,135.5l119-85.29Z"/>','translate':'<path d="M160,129.89,175.06,160H144.94l6.36-12.7v0ZM224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM207.16,188.42l-40-80a8,8,0,0,0-14.32,0L139.66,134.8a62.31,62.31,0,0,1-23.61-10A79.61,79.61,0,0,0,135.6,80H152a8,8,0,0,0,0-16H112V56a8,8,0,0,0-16,0v8H56a8,8,0,0,0,0,16h63.48a63.73,63.73,0,0,1-15.3,34.05,65.93,65.93,0,0,1-9-13.61,8,8,0,0,0-14.32,7.12,81.75,81.75,0,0,0,11.4,17.15A63.62,63.62,0,0,1,56,136a8,8,0,0,0,0,16,79.56,79.56,0,0,0,48.11-16.13,78.33,78.33,0,0,0,28.18,13.66l-19.45,38.89a8,8,0,0,0,14.32,7.16L136.94,176h46.12l9.78,19.58a8,8,0,1,0,14.32-7.16Z"/>','trash':'<path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z"/>','washing-machine':'<path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM128,184a56,56,0,1,1,56-56A56,56,0,0,1,128,184ZM188,80a12,12,0,1,1,12-12A12,12,0,0,1,188,80Zm-54.34,29.66-32,32a8,8,0,0,1-11.32-11.32l32-32a8,8,0,0,1,11.32,11.32Zm32-3.32a8,8,0,0,1,0,11.32l-48,48a8,8,0,0,1-11.32-11.32l48-48A8,8,0,0,1,165.66,106.34Z"/>','wrench':'<path d="M232,96a72,72,0,0,1-100.94,66L79,222.22c-.12.14-.26.29-.39.42a32,32,0,0,1-45.26-45.26c.14-.13.28-.27.43-.39L94,124.94a72.07,72.07,0,0,1,83.54-98.78,8,8,0,0,1,3.93,13.19L144,80l5.66,26.35L176,112l40.65-37.52a8,8,0,0,1,13.19,3.93A72.6,72.6,0,0,1,232,96Z"/>','youtube-logo':'<path d="M234.33,69.52a24,24,0,0,0-14.49-16.4C185.56,39.88,131,40,128,40s-57.56-.12-91.84,13.12a24,24,0,0,0-14.49,16.4C19.08,79.5,16,97.74,16,128s3.08,48.5,5.67,58.48a24,24,0,0,0,14.49,16.41C69,215.56,120.4,216,127.34,216h1.32c6.94,0,58.37-.44,91.18-13.11a24,24,0,0,0,14.49-16.41c2.59-10,5.67-28.22,5.67-58.48S236.92,79.5,234.33,69.52Zm-73.74,65-40,28A8,8,0,0,1,108,156V100a8,8,0,0,1,12.59-6.55l40,28a8,8,0,0,1,0,13.1Z"/>'});
 
   // Pictures taken from the current app: game art, shop pictures, coin effects and wallpapers.
-  var TH = {g_aurora:'/a/f9eed880f3a0.jpg',g_bolt:'/a/7ef5cb2e704a.jpg',g_bubble:'/a/133d58e75921.jpg',g_farm:'/a/7ecb9e5b1014.jpg',g_fierce:'/a/1c96ad7bb28a.jpg',g_fruits:'/a/b211f14bc548.jpg',g_mega:'/a/c8c560f04de4.jpg',g_pocket:'/a/e409e4e8b614.jpg',g_sword:'/a/23bf3fccd710.jpg',g_tile:'/a/09b3b4260067.jpg',l_banner1:'/a/260743312fc3.jpg',l_banner2:'/a/f83826c6a3e8.jpg',l_p1:'/a/7877999f1b0c.jpg',l_p2:'/a/3dd2e03b8e0c.jpg',l_p3:'/a/29f675b7e1a5.jpg',l_p4:'/a/ee46239e0202.jpg',l_s1:'/a/8aca172e1eab.jpg',l_s2:'/a/76b53fd0b252.jpg',l_s3:'/a/aa3a57f42956.jpg',l_s4:'/a/29f4344a118c.jpg',r_fireworks:'/a/2fa758994ee0.jpg',r_newyear:'/a/bd2603ff89a9.jpg',r_star:'/a/578d2111d90e.jpg',r_xmas:'/a/4c8cdba4623f.jpg',w_city:'/a/1e984a6b69c2.jpg',w_default:'/a/fa54d4039249.jpg',w_digital:'/a/2fbc079d9973.jpg',w_future:'/a/63b7b7314656.jpg',w_light:'/a/44ff68d1919a.jpg',w_scenery:'/a/01e5fe24d664.jpg'};
+  var TH = {g_aurora:'./a/f9eed880f3a0.jpg',g_bolt:'./a/7ef5cb2e704a.jpg',g_bubble:'./a/133d58e75921.jpg',g_farm:'./a/7ecb9e5b1014.jpg',g_fierce:'./a/1c96ad7bb28a.jpg',g_fruits:'./a/b211f14bc548.jpg',g_mega:'./a/c8c560f04de4.jpg',g_pocket:'./a/e409e4e8b614.jpg',g_sword:'./a/23bf3fccd710.jpg',g_tile:'./a/09b3b4260067.jpg',l_banner1:'./a/260743312fc3.jpg',l_banner2:'./a/f83826c6a3e8.jpg',l_p1:'./a/7877999f1b0c.jpg',l_p2:'./a/3dd2e03b8e0c.jpg',l_p3:'./a/29f675b7e1a5.jpg',l_p4:'./a/ee46239e0202.jpg',l_s1:'./a/8aca172e1eab.jpg',l_s2:'./a/76b53fd0b252.jpg',l_s3:'./a/aa3a57f42956.jpg',l_s4:'./a/29f4344a118c.jpg',r_fireworks:'./a/2fa758994ee0.jpg',r_newyear:'./a/bd2603ff89a9.jpg',r_star:'./a/578d2111d90e.jpg',r_xmas:'./a/4c8cdba4623f.jpg',w_city:'./a/1e984a6b69c2.jpg',w_default:'./a/fa54d4039249.jpg',w_digital:'./a/2fbc079d9973.jpg',w_future:'./a/63b7b7314656.jpg',w_light:'./a/44ff68d1919a.jpg',w_scenery:'./a/01e5fe24d664.jpg'};
 
   // =====================================================================
   // 16. Batch 3: Game and Game Partnership, Life, everything the side menu holds, and Theme Center.
@@ -11869,7 +11869,7 @@ async function startAtoshi() {
             <p>${t('Reach <b>15 million+</b> registered users worldwide.','向全球超過 <b>1,500 萬名</b>註冊用戶展示您的遊戲。')}</p>
             <button type="button" class="studio-video" data-act="gpVideo" aria-haspopup="dialog"><span>${ic('play',true)}</span>${t('Watch Video','觀看影片')}</button>
           </div>
-          <img width="704" height="704" alt="" src="/game/studio.webp" draggable="false">
+          <img width="704" height="704" alt="" src="./game/studio.webp" draggable="false">
         </section>
         <section class="studio-block studio-perks">
           <h3>${t('Partner Benefits','合作優勢')}</h3>
@@ -11912,7 +11912,7 @@ async function startAtoshi() {
       const title=t('Publish Your Game','發佈您的遊戲');
       const layer=sheet({cls:'studio-cinema',html:`<div class="film" data-notr>
         <header>
-          <img src="/icon.png" width="38" height="38" alt="">
+          <img src="./icon.png" width="38" height="38" alt="">
           <div><small>${t('ATOSHI Gaming','ATOSHI 遊戲')}</small><h3>${title}</h3></div>
           <button class="film-x" aria-label="${t('Close video','關閉影片')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
         </header>
@@ -11960,7 +11960,7 @@ async function startAtoshi() {
           video.controls=true;video.playsInline=true;video.muted=true;
           video.setAttribute('webkit-playsinline','');
           video.setAttribute('x5-playsinline','');
-          video.src='/game/overview-'+(ZHX.on?'zh':'en')+'.mp4';
+          video.src='./game/overview-'+(ZHX.on?'zh':'en')+'.mp4';
           video.onerror=()=>{
             note.textContent=t('Unable to load the overview. Check your connection and try again.','無法載入影片，請檢查網路連線後再試。');
           };
@@ -12637,10 +12637,10 @@ async function startAtoshi() {
   NOTES.system.unshift({ id: 'n0', ic: 'megaphone', title: 'ATOSHI Black Friday: Double Verified ATOS + Double Force on Any Spending', text: 'Campaign period: Nov 10, 2026, 16:00 UTC to Nov 30, 2026, 16:00 UTC. Any spending within the ATOSHI ecosystem earns double Verified ATOS and double Force rewards. Base rewards are issued immediately after purchase. Extra rewards follow in batches: ATOSHI Life within 3 business days after the campaign ends, Games within 3 business days after each season ends, Benefit Cards every Monday.', when: '29 Nov', unread: true });
 
   // From the app's own files: the real coin icons.
-  TH.c_btc = '/a/0296342b3c40.png';
-  TH.c_eth = '/a/5389a16dd25a.png';
-  TH.c_usdt = '/a/3071fb5102be.png';
-  TH.c_atollar = '/a/e5dd85cd393e.png';
+  TH.c_btc = './a/0296342b3c40.png';
+  TH.c_eth = './a/5389a16dd25a.png';
+  TH.c_usdt = './a/3071fb5102be.png';
+  TH.c_atollar = './a/e5dd85cd393e.png';
 
   // Filled weights the thumbnails need (Phosphor, MIT), fetched by tools/ph_weights.py.
   (function (b) { var k; for (k in b) PF[k] = b[k]; })({'airplane-tilt':'<path d="M215.52,197.26a8,8,0,0,1-1.86,8.39l-24,24A8,8,0,0,1,184,232a7.09,7.09,0,0,1-.79,0,8,8,0,0,1-5.87-3.52l-44.07-66.12L112,183.59V208a8,8,0,0,1-2.34,5.65s-14,14.06-15.88,15.88A7.91,7.91,0,0,1,91,231.41a8,8,0,0,1-10.41-4.35l-.06-.15-14.7-36.76L29,175.42a8,8,0,0,1-2.69-13.08l16-16A8,8,0,0,1,48,144H72.4l21.27-21.27L27.56,78.65a8,8,0,0,1-1.22-12.32l24-24a8,8,0,0,1,8.39-1.86l85.94,31.25L176.2,40.19a28,28,0,0,1,39.6,39.6l-31.53,31.53Z"/>','bed':'<path d="M216,72H32V48a8,8,0,0,0-16,0V208a8,8,0,0,0,16,0V176H240v32a8,8,0,0,0,16,0V112A40,40,0,0,0,216,72ZM32,88h72v72H32Z"/>','calendar-check':'<path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM169.66,133.66l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L116,164.69l42.34-42.35a8,8,0,0,1,11.32,11.32ZM48,80V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80Z"/>','car':'<path d="M240,104H229.2L201.42,41.5A16,16,0,0,0,186.8,32H69.2a16,16,0,0,0-14.62,9.5L26.8,104H16a8,8,0,0,0,0,16h8v80a16,16,0,0,0,16,16H64a16,16,0,0,0,16-16v-8h96v8a16,16,0,0,0,16,16h24a16,16,0,0,0,16-16V120h8a8,8,0,0,0,0-16ZM80,152H56a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm120,0H176a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM44.31,104,69.2,48H186.8l24.89,56Z"/>','coins':'<path d="M184,89.57V84c0-25.08-37.83-44-88-44S8,58.92,8,84v40c0,20.89,26.25,37.49,64,42.46V172c0,25.08,37.83,44,88,44s88-18.92,88-44V132C248,111.3,222.58,94.68,184,89.57ZM56,146.87C36.41,141.4,24,132.39,24,124V109.93c8.16,5.78,19.09,10.44,32,13.57Zm80-23.37c12.91-3.13,23.84-7.79,32-13.57V124c0,8.39-12.41,17.4-32,22.87Zm-16,71.37C100.41,189.4,88,180.39,88,172v-4.17c2.63.1,5.29.17,8,.17,3.88,0,7.67-.13,11.39-.35A121.92,121.92,0,0,0,120,171.41Zm0-44.62A163,163,0,0,1,96,152a163,163,0,0,1-24-1.75V126.46A183.74,183.74,0,0,0,96,128a183.74,183.74,0,0,0,24-1.54Zm64,48a165.45,165.45,0,0,1-48,0V174.4a179.48,179.48,0,0,0,24,1.6,183.74,183.74,0,0,0,24-1.54ZM232,172c0,8.39-12.41,17.4-32,22.87V171.5c12.91-3.13,23.84-7.79,32-13.57Z"/>','crown':'<path d="M248,80a28,28,0,1,0-51.12,15.77l-26.79,33L146,73.4a28,28,0,1,0-36.06,0L85.91,128.74l-26.79-33a28,28,0,1,0-26.6,12L47,194.63A16,16,0,0,0,62.78,208H193.22A16,16,0,0,0,209,194.63l14.47-86.85A28,28,0,0,0,248,80ZM128,40a12,12,0,1,1-12,12A12,12,0,0,1,128,40ZM24,80A12,12,0,1,1,36,92,12,12,0,0,1,24,80ZM220,92a12,12,0,1,1,12-12A12,12,0,0,1,220,92Z"/>','fire':'<path d="M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85Zm40.51,135.49a57.6,57.6,0,0,1-46.56,46.55A7.65,7.65,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z"/>','globe':'<path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm78.36,64H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM216,128a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM128,43a115.27,115.27,0,0,1,26,45H102A115.11,115.11,0,0,1,128,43ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48Zm50.35,61.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z"/>','hourglass-medium':'<path d="M200,75.64V40a16,16,0,0,0-16-16H72A16,16,0,0,0,56,40V76a16.07,16.07,0,0,0,6.4,12.8L114.67,128,62.4,167.2A16.07,16.07,0,0,0,56,180v36a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V180.36a16.09,16.09,0,0,0-6.35-12.77L141.27,128l52.38-39.59A16.09,16.09,0,0,0,200,75.64ZM184,180.36V216H72V180l48-36v24a8,8,0,0,0,16,0V144.08Zm0-104.72L178.23,80H77.33L72,76V40H184Z"/>','lightning':'<path d="M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z"/>','medal':'<path d="M216,96A88,88,0,1,0,72,163.83V240a8,8,0,0,0,11.58,7.16L128,225l44.43,22.21A8.07,8.07,0,0,0,176,248a8,8,0,0,0,8-8V163.83A87.85,87.85,0,0,0,216,96ZM56,96a72,72,0,1,1,72,72A72.08,72.08,0,0,1,56,96Zm16,0a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/>','play':'<path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/>','sparkle':'<path d="M208,144a15.78,15.78,0,0,1-10.42,14.94L146,178l-19,51.62a15.92,15.92,0,0,1-29.88,0L78,178l-51.62-19a15.92,15.92,0,0,1,0-29.88L78,110l19-51.62a15.92,15.92,0,0,1,29.88,0L146,110l51.62,19A15.78,15.78,0,0,1,208,144ZM152,48h16V64a8,8,0,0,0,16,0V48h16a8,8,0,0,0,0-16H184V16a8,8,0,0,0-16,0V32H152a8,8,0,0,0,0,16Zm88,32h-8V72a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0V96h8a8,8,0,0,0,0-16Z"/>','ticket':'<path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Z"/>','translate':'<path d="M160,129.89,175.06,160H144.94l6.36-12.7v0ZM224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM207.16,188.42l-40-80a8,8,0,0,0-14.32,0L139.66,134.8a62.31,62.31,0,0,1-23.61-10A79.61,79.61,0,0,0,135.6,80H152a8,8,0,0,0,0-16H112V56a8,8,0,0,0-16,0v8H56a8,8,0,0,0,0,16h63.48a63.73,63.73,0,0,1-15.3,34.05,65.93,65.93,0,0,1-9-13.61,8,8,0,0,0-14.32,7.12,81.75,81.75,0,0,0,11.4,17.15A63.62,63.62,0,0,1,56,136a8,8,0,0,0,0,16,79.56,79.56,0,0,0,48.11-16.13,78.33,78.33,0,0,0,28.18,13.66l-19.45,38.89a8,8,0,0,0,14.32,7.16L136.94,176h46.12l9.78,19.58a8,8,0,1,0,14.32-7.16Z"/>','tree-structure':'<path d="M144,96V80H128a8,8,0,0,0-8,8v80a8,8,0,0,0,8,8h16V160a16,16,0,0,1,16-16h48a16,16,0,0,1,16,16v48a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V192H128a24,24,0,0,1-24-24V136H72v8a16,16,0,0,1-16,16H24A16,16,0,0,1,8,144V112A16,16,0,0,1,24,96H56a16,16,0,0,1,16,16v8h32V88a24,24,0,0,1,24-24h16V48a16,16,0,0,1,16-16h48a16,16,0,0,1,16,16V96a16,16,0,0,1-16,16H160A16,16,0,0,1,144,96Z"/>','user':'<path d="M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z"/>'});
@@ -12795,25 +12795,25 @@ async function startAtoshi() {
   })();
 
   // Placeholder portraits for the sample users, from randomuser.me (pictures offered for mock-ups and testing).
-  TH.f_m22 = '/a/2470aa607bdf.jpg';
-  TH.f_m41 = '/a/db09f7cd3386.jpg';
-  TH.f_w8 = '/a/af108a486a9a.jpg';
-  TH.f_m62 = '/a/7cde4591b92f.jpg';
-  TH.f_w12 = '/a/9160d736e23d.jpg';
-  TH.f_m11 = '/a/d23e3c2d57c6.jpg';
-  TH.f_w79 = '/a/395009794393.jpg';
-  TH.f_w63 = '/a/050b1664a530.jpg';
-  TH.f_m77 = '/a/d56ab49a7ed4.jpg';
-  TH.f_w26 = '/a/b88e1a2c8561.jpg';
-  TH.f_m91 = '/a/7d6cc54f6b53.jpg';
-  TH.f_w17 = '/a/7f3be42c260d.jpg';
-  TH.f_m45 = '/a/1d7dbb3defba.jpg';
-  TH.f_w90 = '/a/88bae33eba5a.jpg';
-  TH.f_w29 = '/a/26e3baa9076b.jpg';
-  TH.f_w44 = '/a/283eb87612ab.jpg';
-  TH.f_w2 = '/a/63d4ba80def5.jpg';
-  TH.f_m83 = '/a/047c7b0e6b3f.jpg';
-  TH.f_w65 = '/a/83d2b768d107.jpg';
+  TH.f_m22 = './a/2470aa607bdf.jpg';
+  TH.f_m41 = './a/db09f7cd3386.jpg';
+  TH.f_w8 = './a/af108a486a9a.jpg';
+  TH.f_m62 = './a/7cde4591b92f.jpg';
+  TH.f_w12 = './a/9160d736e23d.jpg';
+  TH.f_m11 = './a/d23e3c2d57c6.jpg';
+  TH.f_w79 = './a/395009794393.jpg';
+  TH.f_w63 = './a/050b1664a530.jpg';
+  TH.f_m77 = './a/d56ab49a7ed4.jpg';
+  TH.f_w26 = './a/b88e1a2c8561.jpg';
+  TH.f_m91 = './a/7d6cc54f6b53.jpg';
+  TH.f_w17 = './a/7f3be42c260d.jpg';
+  TH.f_m45 = './a/1d7dbb3defba.jpg';
+  TH.f_w90 = './a/88bae33eba5a.jpg';
+  TH.f_w29 = './a/26e3baa9076b.jpg';
+  TH.f_w44 = './a/283eb87612ab.jpg';
+  TH.f_w2 = './a/63d4ba80def5.jpg';
+  TH.f_m83 = './a/047c7b0e6b3f.jpg';
+  TH.f_w65 = './a/83d2b768d107.jpg';
 
   // =====================================================================
   if(shareFrames)await paintBreak();
@@ -13439,7 +13439,7 @@ async function startAtoshi() {
       box.dataset.locale=String(ZHX.on);
       box.setAttribute('data-notr','');
       box.innerHTML=`<div class="md-session">
-        <div class="md-rig" aria-hidden="true"><img class="md-still" src="/mine/idle.webp" alt=""><div class="md-reel"></div></div>
+        <div class="md-rig" aria-hidden="true"><img class="md-still" src="./mine/idle.webp" alt=""><div class="md-reel"></div></div>
         <div class="md-heading"><h3>${T('Mining session','本次挖礦')}</h3><span data-ms="tag"></span></div>
         <div class="md-speed"><b data-ms="rate"></b> ${T('ATOS per hour','ATOS / 小時')}</div>
         <div class="md-metrics">
@@ -13464,7 +13464,7 @@ async function startAtoshi() {
     if(producing&&SC.mining.el.classList.contains('is-active')&&!reel.firstChild&&!navigator.connection?.saveData&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
       const film=new Image();film.alt='';
       film.onload=()=>reel.classList.add('md-loaded');
-      film.src='/mine/engine.webp';
+      film.src='./mine/engine.webp';
       reel.append(film);
     }
     write('tag',producing?T('Mining','挖礦中'):live?T('Full','已滿'):over?T('Ended','已結束'):T('Offline','未開始'));
@@ -13582,7 +13582,7 @@ async function startAtoshi() {
 
   // The four Rights card pictures, as the live app shows them. The app loads them from its server, so they are
   // copied from the live screen (about 80 by 60 pixels each) and enlarged with an AI upscaler, then cut to 440 by 322.
-  (function (b) { var k; for (k in b) TH[k] = b[k]; })({ rc_walk: '/a/25c5259d8ccc.jpg', rc_collect: '/a/948d492cff49.jpg', rc_upgrade: '/a/b19fb031b0d1.jpg', rc_mining: '/a/ea3b537c878f.jpg' });
+  (function (b) { var k; for (k in b) TH[k] = b[k]; })({ rc_walk: './a/25c5259d8ccc.jpg', rc_collect: './a/948d492cff49.jpg', rc_upgrade: './a/b19fb031b0d1.jpg', rc_mining: './a/ea3b537c878f.jpg' });
 
   // =====================================================================
   // 35. Review round of 2 December.
@@ -13594,7 +13594,7 @@ async function startAtoshi() {
     const root=SC.rights.el, body=bodyOf('rights'), viewport=root.querySelector('.scroll');
     const t=(en,zh)=>ZHX.on?zh:en;
     const icon=(key,fill=false)=>`<i data-ic="${key}"${fill?' data-w="fill"':''}></i>`;
-    const art=k=>`<img alt="" draggable="false" src="/rights/${k}.webp">`;
+    const art=k=>`<img alt="" draggable="false" src="./rights/${k}.webp">`;
     const find=k=>RIGHTS.find(r=>r.k===k);
     const streak=k=>STREAKS.find(s=>s[2]===k)?.[0];
     const eligible=k=>streak(k)&&S.streak>=streak(k)&&!S.streakClaimed[streak(k)]&&!owns(k);
@@ -13758,7 +13758,7 @@ async function startAtoshi() {
 
 
   // The live app's own coin sound (assets/sound/coin.wav in the APK), played when a coin is collected.
-  var COINWAV = '/a/451ae6b232d5.wav';
+  var COINWAV = './a/451ae6b232d5.wav';
 
   // =====================================================================
   // Coin strikes share the same mixer and mute preference as all other UI audio.
@@ -13801,7 +13801,7 @@ async function startAtoshi() {
       const slots=left?T(left+(left===1?' spot left':' spots left'),'剩餘 '+left+' 個名額'):T('Circle full','安全圈已滿');
       more.innerHTML=title(T('Get more Force','獲取更多原力'),`<button data-act="info:forcekinds">${T('Force types','原力類型')}${ic('chev')}</button>`)+
         `<div class="mf-ways">${tools.map(([action,img,en,zh,note,tc])=>`<button data-act="${action}">
-          <img src="/${img}.webp" alt="" loading="lazy"><b>${T(en,zh)}</b><small>${note?T(note,tc):slots}</small></button>`).join('')}</div>`;
+          <img src="./${img}.webp" alt="" loading="lazy"><b>${T(en,zh)}</b><small>${note?T(note,tc):slots}</small></button>`).join('')}</div>`;
       paint(more);
     }
     A.mdHistory=()=>{
@@ -13810,7 +13810,7 @@ async function startAtoshi() {
       sheet({title:logTitle(),cls:'mf-history',html:`<div data-notr>
         <div class="mf-balance"><div>${T('Active','生效中')}<b>${whole(S.force)}</b></div><div>${T('Arriving','待生效')}<b>${whole(S.forceArriving)}</b></div></div>
         <ul class="mf-log">${S.forceRecs.map(([src,when,n,hold])=>`<li>
-          <img alt="" src="/${icons[src]||'hall/boost'}.webp">
+          <img alt="" src="./${icons[src]||'hall/boost'}.webp">
           <div><b>${names[src]||src}</b><small>${when==='Just now'?T('Just now','剛剛'):when}</small></div>
           <div class="${hold?'mf-pending':''}"><b>${n>0?'+':''}${whole(n)}</b><small>${hold?T('Arriving','待生效'):T('Active','生效中')}</small></div>
           </li>`).join('')||`<li>${T('No Force records yet.','尚無原力紀錄。')}</li>`}</ul>
@@ -13973,7 +13973,7 @@ async function startAtoshi() {
     const coin = `<span class="lf-coin" aria-hidden="true">${TRIAD}</span>`;
     const sortIcon = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg>';
     const spinIcon = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7C4 8 2 10 2 12c0 3 4.5 5.5 10 5.5S22 15 22 12c0-2-2-4-5-5M8 14l4 3.5L8 21"/><circle cx="12" cy="7" r="2.5"/></svg>';
-    const asset = k => '/life/' + k + '.webp';
+    const asset = k => './life/' + k + '.webp';
     const art = p => asset(p.k);
     const picture = p => `<img draggable="false" src="${art(p)}" alt="">`;
     const pulse = (node,frames,ms=380) => {
@@ -14022,7 +14022,7 @@ async function startAtoshi() {
     </div>
     <div data-role="lbody"></div>`);
     const search = el('.lf-search'), input = el('input',search), navBar = el('.lf-nav'), pane = el('[data-role="lbody"]');
-    const flag=k=>`<img class="lf-flag" src="/life/flags/${k.toLowerCase()}.svg" width="28" height="21" alt="">`;
+    const flag=k=>`<img class="lf-flag" src="./life/flags/${k.toLowerCase()}.svg" width="28" height="21" alt="">`;
     const region=k=>ZHX.on?({PK:'巴基斯坦',ID:'印尼',SG:'新加坡',US:'美國',NG:'奈及利亞'})[k]:COUNTRY[k];
     function header() {
       root.dataset.service=lf2.tab;
@@ -14141,7 +14141,7 @@ async function startAtoshi() {
       return `<section aria-roledescription="${tr('Carousel','輪播')}" aria-label="${shop?tr('Featured products','精選商品'):tr('ATOSHI Travel','ATOSHI 旅行')}"
         class="lf-feature lf-${p?.k||key} ${photo?'lf-photo':''}">
         <div class="lf-story" data-story="${index}">
-        ${photo?`<img alt="" class="lf-picture" draggable="false" src="/life/${key}${index===1?'.jpg':'-away.webp'}">`:
+        ${photo?`<img alt="" class="lf-picture" draggable="false" src="./life/${key}${index===1?'.jpg':'-away.webp'}">`:
           '<div class="lf-sweep" aria-hidden="true"><i></i><i></i><i></i></div>'}
         <button type="button" class="lf-lead" data-act="${shop?'prod:'+p.k:index===2?'lfGuide':'lfPartnerView'}">
           <span class="lf-copy">
@@ -14496,7 +14496,7 @@ async function startAtoshi() {
     const forceMark=`<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path fill="#ff851a" stroke="#e96b17" stroke-linejoin="round" d="M12.4 1 3 11h5.4l-1 8L17 8.2h-5.7Z"/></svg>`;
     const forceText=value=>value.toLocaleString('en-US',{maximumFractionDigits:4});
     const forceParts=value=>Math.round(value*10000);
-    const itemRewards=(a,f)=>`<span class="or-rewards"><b><img src="/intro/rim.webp" alt="">${whole(a)} ATOS</b><b>${forceMark}${forceText(f)} ${tr('Force','原力')}</b></span>`;
+    const itemRewards=(a,f)=>`<span class="or-rewards"><b><img src="./intro/rim.webp" alt="">${whole(a)} ATOS</b><b>${forceMark}${forceText(f)} ${tr('Force','原力')}</b></span>`;
     function orderItem(o,summary=false){
       const p=products[o.key],cost=usd(o.price);
       const item=`<div class="or-item"><span class="or-thumb">${picture(p)}</span><div><small>${o.offer?tr('AliExpress deal','AliExpress 優惠'):'AliExpress'}</small><strong>${title(p)}</strong>
@@ -14554,7 +14554,7 @@ async function startAtoshi() {
       const stage=el('.lf-view',panel), photo=el('.lf-model',stage);
       const spin=p.k==='s3';
       let frame=0,start=null,showSource=false;
-      const src=i=>'/life/orbit/'+String(i).padStart(2,'0')+'.webp';
+      const src=i=>'./life/orbit/'+String(i).padStart(2,'0')+'.webp';
       function load(i) {
         if (!frames[i]) {
           const img=new Image(); img.decoding='async'; img.src=src(i); frames[i]=img;
@@ -14764,7 +14764,7 @@ async function startAtoshi() {
     const tags={pay:['ATOS + Force','ATOS + 原力'],win:['Win ATOS','贏取 ATOS'],new:['New','最新']};
     const type=g=>g.g==='new'?'new':g.pay?'pay':'win';
     const star=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q11.5 8.5 20 10Q11.5 11.5 10 20Q8.5 11.5 0 10Q8.5 8.5 10 0" fill="currentColor"/></svg>`;
-    const art=g=>`<img class="ag-art" src="/game/${g.k}.webp" alt="" draggable="false" decoding="async">`;
+    const art=g=>`<img class="ag-art" src="./game/${g.k}.webp" alt="" draggable="false" decoding="async">`;
     const getRecent=()=>S.plays.map(n=>GLIST.find(g=>g.name===n)).filter(Boolean);
     const copy={
       tile:[['Top-up rewards','儲值獎勵'],['Clear 60 stages in Peak Arena.','在巔峰競技場通過 60 關。']],
@@ -14800,7 +14800,7 @@ async function startAtoshi() {
     }
     // The front view is a separate 1080px render. Normal movement uses
     // only the 16 angles next to it. Far angles are for an interactive turn.
-    const heroUrl=(key,part)=>'/game/'+key+'-'+part+'.webp?v=hd1';
+    const heroUrl=(key,part)=>'./game/'+key+'-'+part+'.webp?v=hd1';
     function releaseModel(){
       cancelAnimationFrame(clock.frame);
       clock.frame=clock.prev=0;
@@ -14923,7 +14923,7 @@ async function startAtoshi() {
       const ready=load(heroUrl(key,'sky')).then(ok=>{
         if(ok)return true;
         image.classList.add('ag-fallback');
-        return load('/game/'+key+'.webp');
+        return load('./game/'+key+'.webp');
       });
       const entry={image,ready};
       covers.set(key,entry);
@@ -15167,7 +15167,7 @@ async function startAtoshi() {
         <div class="ag-bounty">
           <div class="ag-prize-title"><span>${ic('game',true)}${tr('Top-up rewards','儲值獎勵')}</span>
           <strong>${tr('Earn ATOS','獲得 ATOS')}<br><b>${tr('and Force','與原力')}</b></strong></div>
-          <div class="ag-loot" aria-hidden="true"><img src="/game/rewards.webp" alt="" width="288" height="288"><canvas width="288" height="288"></canvas>${star.repeat(4)}</div>
+          <div class="ag-loot" aria-hidden="true"><img src="./game/rewards.webp" alt="" width="288" height="288"><canvas width="288" height="288"></canvas>${star.repeat(4)}</div>
         </div>
         <ol class="ag-how">${rows.map(([icon,title,txt])=>`<li><span>${ic(icon,true)}</span><div><b>${title}</b><p>${txt}</p></div></li>`).join('')}</ol>
         <h4>${tr('Eligible games','符合資格的遊戲')}</h4>
@@ -15196,7 +15196,7 @@ async function startAtoshi() {
         }
         requestAnimationFrame(pop);
       };
-      sheet.src='/game/rewards-open.webp';
+      sheet.src='./game/rewards-open.webp';
     };
 
     A.play=k=>{
@@ -15240,7 +15240,7 @@ async function startAtoshi() {
           <strong>${tr('Top up to earn ATOS and Force','儲值賺取 ATOS 與原力')}</strong>${ic('chev')}</button></div>
         <div class="ag-recent" hidden></div>
         <button class="ag-partner" type="button" data-act="go:partner">
-          <img src="/game/studio.webp" alt="" width="56" height="56" decoding="async" draggable="false">
+          <img src="./game/studio.webp" alt="" width="56" height="56" decoding="async" draggable="false">
           <span><strong>${tr('Game Partnership','遊戲合作')}</strong><small>${tr('Publish your game on ATOSHI','在 ATOSHI 發佈您的遊戲')}</small></span>
           ${ic('chev')}
         </button>
@@ -15269,7 +15269,7 @@ async function startAtoshi() {
 
 
   // The picture behind Home: the live app's own home wallpaper (assets/home/mine_bg.png in the APK), cropped and compressed.
-  TH.h_scene = '/a/2b01bb6c68ea.webp';
+  TH.h_scene = './a/2b01bb6c68ea.webp';
 
   // =====================================================================
   if(shareFrames)await paintBreak();
@@ -15765,7 +15765,7 @@ function restoreHomeGlass(top, dr, tab, panel) {
       panel.innerHTML=HM_SC.map(([key,,title],i)=>`
         <button class="hm-sc lgk-${key}" type="button" data-key="${key}" data-act="go:${key}">
           <span class="hm-sc-ic sc-art" aria-hidden="true">
-           <img draggable="false" decoding="async" src="/side/${key}.webp" alt="">
+           <img draggable="false" decoding="async" src="./side/${key}.webp" alt="">
            <canvas width="136" height="136"></canvas>
           </span>
           <span class="hm-sc-t">${T(title,names[key])}</span>
@@ -15785,7 +15785,7 @@ function restoreHomeGlass(top, dr, tab, panel) {
       const run=++sequence, key='turn';
       if(!sheets.has(key)){
         const image=new Image();
-        image.src='/side/'+key+'.webp';
+        image.src='./side/'+key+'.webp';
         sheets.set(key,image.decode().then(()=>image));
       }
       let image;
@@ -17103,7 +17103,7 @@ function installHomeFeaturesB49(I) {
         '<span class="hd-drop" aria-hidden="true"><span class="hd-fill"><i></i></span><span class="hd-hot"></span></span>' +
         '<span class="hd-coin" aria-hidden="true"><span class="hd-cf">' + handIcon(s) + '</span><b class="hd-n" hidden></b></span>' +
         '<span class="hd-txt"><b class="hd-h"></b><span class="hd-s"></span></span></button>' +
-      '<button type="button" class="hd-item hd-side" data-hd="offers"><span class="hd-gw"><img class="oh-entry" alt="" src="/offers/ticket.webp"><i class="hd-reflection" aria-hidden="true"></i><i class="hd-badge" hidden></i></span><span class="hd-t" data-zh="優惠">Offers</span></button>' +
+      '<button type="button" class="hd-item hd-side" data-hd="offers"><span class="hd-gw"><img class="oh-entry" alt="" src="./offers/ticket.webp"><i class="hd-reflection" aria-hidden="true"></i><i class="hd-badge" hidden></i></span><span class="hd-t" data-zh="優惠">Offers</span></button>' +
       '</div>';
   }
   // The glass's filter, as the shortcuts folder has it: the middle is frosted, richer (saturate 1.9) and a little
@@ -17393,7 +17393,7 @@ function installHomeFeaturesB49(I) {
     g.innerHTML = '<i data-ic="trophy" data-w="fill"></i><span data-zh="榮耀榜">Glory board</span>';
     seg.insertBefore(v, m); seg.appendChild(g);
     // 14 December, asked by the client: the first item is the Styler app (its own mark and name), not "Video"
-    v.innerHTML = '<img class="tb-styler" alt="" src="/a/b91e134dafab.png"><span>Styler</span>';
+    v.innerHTML = '<img class="tb-styler" alt="" src="./a/b91e134dafab.png"><span>Styler</span>';
     I.paint(g);
     if (TBON[id] < 0) each('.seg-item', function (x) { x.classList.remove('is-on'); x.setAttribute('aria-selected', 'false'); }, seg);
     seg.style.setProperty('--n', 3);
@@ -17490,13 +17490,13 @@ function installHomeFeaturesB49(I) {
     var h = `<section class="oh-hero${d.done?' is-done':''}">
       <div class="oh-hero-k"><b>${esc(d.title)}</b><span>${esc(d.sub)}</span></div>
       <div class="oh-hero-n"><span data-notr>${esc(d.num)}</span><small>${esc(d.unit)}</small></div>
-      <div class="oh-art" aria-hidden="true"><img src="/invite/bonus.webp" alt=""><i></i><i></i></div>
+      <div class="oh-art" aria-hidden="true"><img src="./invite/bonus.webp" alt=""><i></i><i></i></div>
       <button class="btn btn-earn oh-claim" data-act="claim"${d.done?' disabled':''}>${d.done?OHI.done:''}${esc(d.cta)}</button>
       </section>`;
     const tiles={rewards:'reward/earn',chats:'side/chats',wish:'side/wish'};
     if (d.tiles.length) h += '<div class="oh-ways">' + d.tiles.map(function (tl) {
       var w = WAY[tl.act] || ['more', 'gift'];
-      return '<button type="button" class="oh-way oh-w-' + w[0] + '" data-act="' + esc(tl.act) + '"><img class="oh-tile-art" alt="" src="/' + (tiles[w[0]]||'hall/gift') + '.webp">' +
+      return '<button type="button" class="oh-way oh-w-' + w[0] + '" data-act="' + esc(tl.act) + '"><img class="oh-tile-art" alt="" src="./' + (tiles[w[0]]||'hall/gift') + '.webp">' +
         '<b>' + esc(tl.name) + '</b>' + (tl.num ? '<span class="oh-way-s is-fig" data-notr><em>' + esc(S.hidden?'••••':tl.num) + '</em> ' + esc(tl.unit) + '</span>' : '<span class="oh-way-s">' + esc(tl.sub) + '</span>') + '</button>';
     }).join('') + '</div>';
     d.lists.forEach(function (l) {
@@ -17555,7 +17555,7 @@ function installHomeFeaturesB49(I) {
       var isNew = !S.promoRead[p.id];
       const art={farm:'game/farm',video:'hall/film',life:'life/shop'};
       return '<button type="button" class="oh-pc oh-p-' + p.id + '" data-hd-promo="' + p.id + '" data-tab="' + p.tab + '">' +
-        '<span class="oh-pc-ic" aria-hidden="true"><img alt="" src="/' + art[p.id] + '.webp"></span>' +
+        '<span class="oh-pc-ic" aria-hidden="true"><img alt="" src="./' + art[p.id] + '.webp"></span>' +
         '<span class="oh-pc-body"><span class="oh-pc-t"><b data-zh="' + esc(p.zhTitle) + '">' + esc(p.title) + '</b>' + (isNew ? '<i class="oh-new" data-zh="新">New</i>' : '') + '</span>' +
         '<span class="oh-pc-l" data-zh="' + esc(p.zhLine) + '">' + esc(p.line) + '</span>' +
         '<span class="oh-pc-cta"><span data-zh="' + esc(p.zhCta) + '">' + esc(p.cta) + '</span>' + PIC.chev + '</span></span></button>';
@@ -17564,7 +17564,7 @@ function installHomeFeaturesB49(I) {
   function hubShell() {
     return '<div class="oh-scrim" data-oh-close></div><section class="oh-panel" role="dialog" aria-modal="true" aria-label="Offers hub">' +
       '<header class="oh-head"><i class="oh-grab" aria-hidden="true"></i>' +
-      '<div class="oh-bar"><img class="oh-emblem" alt="" src="/offers/ticket.webp"><div class="oh-tt"><h3 class="oh-title" data-zh="優惠中心">Offers hub</h3><span class="oh-sub"></span></div>' +
+      '<div class="oh-bar"><img class="oh-emblem" alt="" src="./offers/ticket.webp"><div class="oh-tt"><h3 class="oh-title" data-zh="優惠中心">Offers hub</h3><span class="oh-sub"></span></div>' +
       '<button type="button" class="oh-x" aria-label="Close" data-oh-close>' + OHI.x + '</button></div>' +
       '<div class="oh-seg" role="tablist"><i class="oh-pill" aria-hidden="true"></i>' + SECS.map(function (s) {
         return '<button type="button" class="oh-tab" role="tab" aria-selected="false" data-oh-tab="' + s + '"><span data-zh="' + SECN[s][1] + '">' + SECN[s][0] + '</span><b class="oh-ct" data-notr hidden></b></button>';
@@ -18444,7 +18444,7 @@ function installAssistSheetB49(I) {
          <path d="M8 15Q9 8 20 9M352 15Q351 8 340 9M8 117Q8 132 24 132H336Q352 132 352 117"/>
         </g>
       </g></svg>`;
-    const seal=`<span class="rb-seal" aria-hidden="true"><img src="/intro/atos.webp" alt=""></span>`;
+    const seal=`<span class="rb-seal" aria-hidden="true"><img src="./intro/atos.webp" alt=""></span>`;
     const envelope=`<div aria-hidden="true" class="rb-mini"><i></i>${seal}</div>`;
     let lang;
     function build(){
@@ -18639,7 +18639,7 @@ function installAssistSheetB49(I) {
     // The fragment stays out of HTTP requests. It describes a demo preview,
     // never an authorization to transfer funds. Exclude ledger and wallet data.
     function link(g){
-      const url=new URL('/',location.href);
+      const url=new URL('./',location.href);
       url.searchParams.set('gift',g.id);
       url.searchParams.set('ref','AT7K92');
       const bytes=new TextEncoder().encode(JSON.stringify([g.at,g.n,g.total,g.random,g.message]));
@@ -18750,7 +18750,7 @@ function installAssistSheetB49(I) {
   (function dailyHall(){
     const root=SC.rewards.el, sc=root.querySelector('.scroll');
     const T=(en,zh)=>ZHX.on?zh:en;
-    const art=(src,cls='')=>`<img alt="" class="${cls}" draggable="false" src="/${src}.webp">`;
+    const art=(src,cls='')=>`<img alt="" class="${cls}" draggable="false" src="./${src}.webp">`;
     const coin=art('intro/rim');
     const paths={
       tick:'M5 12l4.5 4.5L19 7',
@@ -18952,7 +18952,7 @@ function installAssistSheetB49(I) {
       const target=whole(taskAmount*communityDone.size);
       for(let j=0;j<5;j++){
         const el=document.createElement('img');
-        el.className='cm-flight';el.setAttribute('aria-hidden','true');el.alt='';el.src='/intro/rim.webp';
+        el.className='cm-flight';el.setAttribute('aria-hidden','true');el.alt='';el.src='./intro/rim.webp';
         el.style.left=r.left+'px';el.style.top=(r.top-5)+'px';document.body.appendChild(el);
         const dx=dest[0]-r.left-9,dy=dest[1]-r.top-5;
         const anim=el.animate([{transform:'scale(.5)',opacity:0},{transform:'scale(1)',opacity:1,offset:.09},
@@ -19161,7 +19161,7 @@ function installAssistSheetB49(I) {
     function loadAngles(){
       if(motion.matches)return;
       if(!loading){
-        loading=cameraSheet('/hall/trophy-orbit.webp').then(img=>{frames=img;}).catch(()=>{loading=null;});
+        loading=cameraSheet('./hall/trophy-orbit.webp').then(img=>{frames=img;}).catch(()=>{loading=null;});
       }
       return loading;
     }
@@ -19249,7 +19249,7 @@ function installAssistSheetB49(I) {
       checkin:T('Check in','簽到'),invite:T('Invite 1 friend','邀請 1 位好友')
     });
     const taskImages=()=>({
-      mini:brand('telegram'),styler:'<img class="brandic" alt="" src="/a/b91e134dafab.png">',
+      mini:brand('telegram'),styler:'<img class="brandic" alt="" src="./a/b91e134dafab.png">',
       checkin:art('intro/daily','brandic'),invite:art('side/team','brandic')
     });
     const chestMeter=n=>`<span class="rx-progress" role="progressbar" aria-label="${T('Tasks completed','已完成任務')}" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}">${vaultKeys.map((_,i)=>`<i class="${i<n?'rx-filled':''}"></i>`).join('')}</span>`;
@@ -19506,7 +19506,7 @@ function installAssistSheetB49(I) {
         const run=sequence;
         if(!reel){
           reel=new Image();
-          reel.src='/reward/unseal.webp';
+          reel.src='./reward/unseal.webp';
           loadingChest=reel.decode().catch(()=>{reel=null;});
         }
         await loadingChest;
@@ -19789,7 +19789,7 @@ function installAssistSheetB49(I) {
     const el=SC.invite.el, page=el.querySelector('[data-air]'), T=(en,zh)=>ZHX.on?zh:en;
     const url='https://atoshi-app.vercel.app/?ref=AT7K92',code=new URL(url).searchParams.get('ref'),matrix=["0000000000000000000000000000000000000", "0000000000000000000000000000000000000", "0000000000000000000000000000000000000", "0000000000000000000000000000000000000", "0000111111101010001110111011111110000", "0000100000101110000010001010000010000", "0000101110100000110010100010111010000", "0000101110101101010101001010111010000", "0000101110100011000011010010111010000", "0000100000100111001000111010000010000", "0000111111101010101010101011111110000", "0000000000001110100011100000000000000", "0000101101110000111101110010010110000", "0000100110000010110001111111100010000", "0000011110101001111001101010101100000", "0000111110001011011100001010000010000", "0000011110101110010101101001011000000", "0000101101000101110110010010001110000", "0000011000110001110001110001101110000", "0000000010001010001110111001000100000", "0000011101111100111000111001110100000", "0000000101000101011100000001011100000", "0000100001100010010100100010101000000", "0000001000011111001101101100001000000", "0000011010100111010001111111111000000", "0000000000001110010010011000111110000", "0000111111101010010011011010110100000", "0000100000101100100100001000110110000", "0000101110100110001011001111101110000", "0000101110101111011101101100110010000", "0000101110101011100000010001001010000", "0000100000100010011010111101110100000", "0000111111101101100100011101000100000", "0000000000000000000000000000000000000", "0000000000000000000000000000000000000", "0000000000000000000000000000000000000", "0000000000000000000000000000000000000"];
     const eachReward=23000, fmt=n=>n.toLocaleString('en-US'), value=fmt(eachReward);
-    const letters='/invite/airmail.webp', flight='/invite/flight.webp';
+    const letters='./invite/airmail.webp', flight='./invite/flight.webp';
     const motion=matchMedia('(prefers-reduced-motion:reduce)');
     const calmNow=()=>motion.matches||!!navigator.connection?.saveData;
     // Simple Icons brand paths, CC0, retained from the original sharing row.
@@ -19821,8 +19821,8 @@ function installAssistSheetB49(I) {
       el.querySelector('[data-act="recs:invites"]').setAttribute('aria-label',T('Invite records','邀請紀錄'));
       const steps=[
         [letters,T('Share your invitation','分享邀請'),T('Send your link or let your friend scan the QR code.','傳送連結，或讓好友掃描二維碼。')],
-        ['/side/team.webp',T('Your friend signs up','好友註冊'),T('Your reward appears as Arriving ATOS.','獎勵將顯示為到帳中 ATOS。')],
-        ['/intro/atos.webp',T('They complete KYC Level 2','完成二級認證'),T('You each receive '+value+' Verified ATOS.','雙方各得 '+value+' 已驗證 ATOS。')]
+        ['./side/team.webp',T('Your friend signs up','好友註冊'),T('Your reward appears as Arriving ATOS.','獎勵將顯示為到帳中 ATOS。')],
+        ['./intro/atos.webp',T('They complete KYC Level 2','完成二級認證'),T('You each receive '+value+' Verified ATOS.','雙方各得 '+value+' 已驗證 ATOS。')]
       ];
       page.innerHTML=sky+`<section class="air-hero">
         <div class="air-heading">
@@ -19834,7 +19834,7 @@ function installAssistSheetB49(I) {
         <button type="button" class="air-scene" aria-label="${T('Animate invitation','播放邀請動畫')}">
           <span class="air-shadow"></span>
           <span class="air-package"><img class="air-still" src="${letters}" alt="" draggable="false"><canvas width="448" height="448"></canvas></span>
-          <img class="air-gold air-near" src="/intro/atos.webp" alt=""><img class="air-gold air-far" src="/intro/rim.webp" alt="">
+          <img class="air-gold air-near" src="./intro/atos.webp" alt=""><img class="air-gold air-far" src="./intro/rim.webp" alt="">
           ${plane}<i></i><i></i><i></i>
         </button>
       </section>
@@ -19854,7 +19854,7 @@ function installAssistSheetB49(I) {
         <button data-act="poster" aria-haspopup="dialog"><span class="air-brand" style="--brand:#6653ed">${icon('poster')}</span><small>${T('Poster','海報')}</small></button></div>
       </section>
       <button type="button" class="air-bonuses" data-act="airRules" aria-haspopup="dialog">
-        <img src="/invite/bonus.webp" alt="">
+        <img src="./invite/bonus.webp" alt="">
         <span><b>${T('Invitation rewards','邀請獎勵')}</b>
         <small>${T('You can each earn 0.2 ATOLLAR','雙方還可各得 0.2 ATOLLAR')}</small></span>
         <strong>${T('Rules','規則')} ${icon('more')}</strong>
@@ -19864,7 +19864,7 @@ function installAssistSheetB49(I) {
         <button data-act="recs:invites">${T('View invite records','查看邀請紀錄')} ${icon('more')}</button>
       </section>
       <section class="air-estimate">
-        <div class="air-row"><h3>${T('Reward calculator','獎勵試算')}</h3><img src="/intro/atos.webp" alt=""></div>
+        <div class="air-row"><h3>${T('Reward calculator','獎勵試算')}</h3><img src="./intro/atos.webp" alt=""></div>
         <div class="air-row air-figure"><div><b class="air-total">${fmt(count*eachReward)}</b><small>${T('Verified ATOS','已驗證 ATOS')}</small></div>
           <div class="air-counter">
             <button data-act="airChange:-1" aria-label="${T('One fewer friend','減少一位好友')}">${icon('minus')}</button>
@@ -20012,12 +20012,12 @@ function installAssistSheetB49(I) {
       {name:'Aurora',zh:'極光',accent:'#99ffed',sky:'#080d3c',shade:'#031832',y:578,size:315,radius:252,tilt:-.21,fade:1030},
       {name:'Valley',zh:'山谷',accent:'#ffe0a6',sky:'#531032',shade:'#270c23',y:608,lift:33,size:349,radius:277,tilt:-.28,fade:1010},
       {name:'Orbit',zh:'星際',accent:'#eccdff',sky:'#1c0849',shade:'#100b2a',y:513,lift:52,size:288,radius:261,tilt:-.19,fade:1050}
-    ].map(theme=>({...theme,src:'/invite/'+theme.name.toLowerCase()+'.webp'}));
+    ].map(theme=>({...theme,src:'./invite/'+theme.name.toLowerCase()+'.webp'}));
     async function posterCard(zh,theme){
       const tr=(en,tc)=>zh?tc:en;
       const load=async src=>{const i=new Image();i.src=src;await i.decode();return i};
       const [scene,coin]=await Promise.all([
-        load(theme.src),load('/intro/atos.webp'),
+        load(theme.src),load('./intro/atos.webp'),
         document.fonts.load('600 48px AtoshiOpening'),document.fonts.load('700 48px AtoshiText')
       ]);
       const cv=document.createElement('canvas'),scale=4/3;
@@ -20129,7 +20129,7 @@ function installAssistSheetB49(I) {
         ['rights/upgrade',T('ATOS Unlocking Bonus','ATOS 解鎖獎勵'),T('Inviting friends can also help you unlock ATOS.','邀請好友也有助於解鎖 ATOS。')],
         ['hall/tote',T('Referral purchase rebate','推薦消費回饋'),T('Earn USDT on eligible purchases made by the friends you invite.','受邀好友完成符合資格的消費後，你可獲得 USDT 回饋。')]
       ];
-      dialog(T('Invitation rewards','邀請獎勵'),`<div class="air-rules">${rewards.map(([src,title,desc])=>`<div><img src="/${src}.webp" alt=""><p><b>${title}</b>${desc}</p></div>`).join('')}</div>
+      dialog(T('Invitation rewards','邀請獎勵'),`<div class="air-rules">${rewards.map(([src,title,desc])=>`<div><img src="./${src}.webp" alt=""><p><b>${title}</b>${desc}</p></div>`).join('')}</div>
         <details class="air-profit"><summary>${T('Profit Guide','收益指南')}${icon('more')}</summary><p>${T('You earn 10% of the ATOS mined by invited friends. The standard purchase rebate is 8%. It rises to 10% when your own cumulative spending reaches 499 USDT.','你可以獲得受邀好友挖礦所得 ATOS 的 10%。消費回饋的標準比率為 8%，當你的累計消費達 499 USDT 時，將提高至 10%。')}</p></details>`,
         [[T('View Earn Center','查看收益中心'),'btn-primary',()=>{nav.push('rewards');A.rsPage('1')}]]);
     };
@@ -20314,7 +20314,7 @@ function installAssistSheetB49(I) {
       bar.innerHTML=`<button data-act="back" aria-label="${T('Back','返回')}">${icon('back')}</button><h2>${T('Wallet','錢包')}</h2><button class="wlx-open" data-act="wlxOpen:flow" aria-haspopup="dialog">${icon('flow')}${T('How your ATOS move','ATOS 如何流動')}</button>`;
       body.innerHTML=defs+`<section class="wa-panel">
         <div class="wa-cover">
-          <div class="wa-threads" aria-hidden="true"></div><img class="wa-pocket" src="/wallet/pocket.webp" alt="" draggable="false">
+          <div class="wa-threads" aria-hidden="true"></div><img class="wa-pocket" src="./wallet/pocket.webp" alt="" draggable="false">
           <div class="wa-top">
             <button class="wa-eye" data-act="hide" aria-label="${eyeLabel()}">${T('Total balance','總餘額')}${icon(S.hidden?'hidden':'eye')}</button>
             <strong class="wa-main"><span></span> <small>USDT</small></strong>
@@ -20458,7 +20458,7 @@ function installAssistSheetB49(I) {
     const safe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     const ic=(k,w='regular')=>`<i data-ic="${k}" data-w="${w}"></i>`;
     const pages=['chats','walk','team','circle','wish','usdt'];
-    const art=k=>`<img class="ds-art" alt="" draggable="false" src="/${k==='earn'?'reward':'side'}/${k}.webp">`;
+    const art=k=>`<img class="ds-art" alt="" draggable="false" src="./${k==='earn'?'reward':'side'}/${k}.webp">`;
     const star=`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c1.5 9 3 10.5 12 12-9 1.5-10.5 3-12 12-1.5-9-3-10.5-12-12 9-1.5 10.5-3 12-12"/></svg>`;
     const shine=`<div aria-hidden="true" class="ds-stars">${star}${star}${star}</div>`;
     const head=(title,extra='')=>`<div class="ds-heading"><h3>${title}</h3>${extra}</div>`;
@@ -20564,7 +20564,7 @@ function installAssistSheetB49(I) {
         [t('Card validity','卡片有效期'),t('The card activates on purchase and expires automatically. Buy it again to extend its validity.','購買後立即生效，到期自動失效。再次購買可延長有效期。')]
       ];
       put(walkView,`<section class="ds-hero dw-hero rz-walk">
-        <div aria-hidden="true" class="rz-curve"></div><div class="rz-art"><img alt="" src="/rights/walk.webp"></div>
+        <div aria-hidden="true" class="rz-curve"></div><div class="rz-art"><img alt="" src="./rights/walk.webp"></div>
         <span>${label}</span><h3>${title}</h3><p>${line}</p>
         ${active?`<progress value="${steps}" max="${WALK_MAX}" aria-label="${line}"></progress>`:`<button class="ds-btn" data-act="${has?'walkAllow':'dsCard'}">${has?t('Allow access','允許存取'):t('View card','查看卡片')+' · '+price}${ic('chev')}</button>`}
         </section>
@@ -20696,14 +20696,14 @@ function installAssistSheetB49(I) {
         [t('Security Circle','安全圈'),inCircle?t('In your circle','已加入'):t('Outside your circle','未加入')]
       ];
       details(f.name,`<div class="tt-id">${photo(k)}<div><h3>${f.name}</h3><span>${locationOf(k)} · ${t('Joined ','加入日期 ')}${f.joined}</span></div></div>
-        <div class="tt-share"><img src="/intro/atos.webp" alt=""><span>${t('Your share today','您今日的獎勵')}</span><b>${f.mining?'+'+f.adds:0} ATOS</b></div>
+        <div class="tt-share"><img src="./intro/atos.webp" alt=""><span>${t('Your share today','您今日的獎勵')}</span><b>${f.mining?'+'+f.adds:0} ATOS</b></div>
         ${stats.map(([label,detail])=>`<div class="tt-stat"><span>${label}</span><b>${detail}</b></div>`).join('')}`,actions);
     };
     A.tmEarnings=()=>{
       const label=t('Team mining','團隊挖礦');
       details(label,`<h3>${label}</h3><p>${t('You earn 10% of the ATOS mined by friends you invite.','您可獲得受邀好友挖礦收益的 10%。')}</p>
         ${people(true).map(k=>`<div class="tt-stat">${photo(k)}<span>${FRIENDS[k].name}</span><b>+${FRIENDS[k].adds} ATOS</b></div>`).join('')}
-        <div class="tt-share"><img src="/intro/atos.webp" alt=""><span>${t('Your share today','您今日的獎勵')}</span><b>+${teamSum()} ATOS</b></div>`);
+        <div class="tt-share"><img src="./intro/atos.webp" alt=""><span>${t('Your share today','您今日的獎勵')}</span><b>+${teamSum()} ATOS</b></div>`);
     };
     const pendingKyc=()=>Object.keys(FRIENDS).filter(k=>!FRIENDS[k].verified);
     A.tmReminders=()=>{
@@ -20762,7 +20762,7 @@ function installAssistSheetB49(I) {
           <div><h3>${t('Team mining','團隊挖礦')}</h3>
           <button class="ds-btn tt-amount" data-act="tmEarnings" aria-haspopup="dialog"><strong>+${teamSum()} <small>ATOS</small></strong>
             <span>${t('Your share today','您今日的獎勵')} ${ic('chev')}</span></button></div>
-          <div class="tt-orbit">${nodes}<img src="/intro/hero.webp" alt=""></div></div>
+          <div class="tt-orbit">${nodes}<img src="./intro/hero.webp" alt=""></div></div>
           <div class="tt-status">${['on','off'].map((k,i)=>`<button class="ds-btn" data-act="tmShow:${k}"><i></i>${i?t('Not mining','未挖礦'):t('Mining','挖礦中')} <strong>${people(!i).length}</strong></button>`).join('')}</div>`);
         box.querySelector('.tt-header h3').textContent=t('Team members','團隊成員');
         box.querySelector('.tt-header small').textContent=t('1 joined this week','本週新增 1 位');
