@@ -1,0 +1,41 @@
+name: Publish GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fast-forward the Pages branch and request a build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          source=$(gh api "$repo/pages" --jq '.source.branch')
+          if [[ "$source" != gh-pages ]]; then
+            echo "Pages now publishes from another source. Skipping the mirror."
+            exit 0
+          fi
+          if [[ "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]]; then
+            echo "A newer commit is already on main."
+            exit 0
+          fi
+          current=$(gh api "$repo/git/ref/heads/gh-pages" --jq .object.sha)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            gh api --method PATCH "$repo/git/refs/heads/gh-pages" -f sha="$GITHUB_SHA" -F force=false --silent
+            # A push made with GITHUB_TOKEN does not start a branch-based Pages build.
+            gh api --method POST "$repo/pages/builds" --silent
+          fi
