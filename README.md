@@ -6,10 +6,10 @@
 </a>
 
 <p align="center">
-  <strong><a href="https://atoshi-app.vercel.app/">Open on Vercel</a></strong> ·
-  <strong><a href="https://amiradnanptcl-hue.github.io/ATOSHI-new-app/">Open on GitHub Pages</a></strong> ·
+  <strong><a href="https://atoshi-app.vercel.app/">Vercel</a></strong> ·
+  <strong><a href="https://amiradnanptcl-hue.github.io/ATOSHI-new-app/">GitHub Pages</a></strong> ·
   <a href="https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?lang=zh">繁體中文</a> ·
-  <a href="#run-locally">Run locally</a>
+  <a href="#run-locally">Setup</a>
 </p>
 
 # ATOSHI
@@ -98,4 +98,6 @@ Open [localhost on port 3000](http://127.0.0.1:3000/) and use a phone-sized view
 
 The same static files work at the Vercel domain root and under the GitHub Pages project path. Keep asset paths relative to `index.html`, including file names built in JavaScript.
 
-Use `main` as the Vercel production branch with the project root as the output directory. GitHub Pages can publish directly from `main` at `/ (root)`. The `.nojekyll` file keeps the site static. The `.vercelignore` file keeps the screenshot gallery out of the Vercel build.
+Push changes to `main`. The [Pages workflow](.github/workflows/pages.yml) fast-forwards `gh-pages` and checks that GitHub has queued a build. It skips the mirror if the Pages source changes. Keep `gh-pages` free of independent edits.
+
+For automatic Vercel deployments, connect this repository to the existing `atoshi-app` project and select `main` for production. Use the repository root and leave the build command empty. The Vercel configuration skips the Pages mirror and excludes the screenshot gallery from the app.

@@ -36,6 +36,10 @@ jobs:
           current=$(gh api "$repo/git/ref/heads/gh-pages" --jq .object.sha)
           if [[ "$current" != "$GITHUB_SHA" ]]; then
             gh api --method PATCH "$repo/git/refs/heads/gh-pages" -f sha="$GITHUB_SHA" -F force=false --silent
-            # A push made with GITHUB_TOKEN does not start a branch-based Pages build.
+            sleep 10
+          fi
+          # Some branch updates already queue a build. Avoid starting a duplicate.
+          latest=$(gh api "$repo/pages/builds/latest" --jq .commit)
+          if [[ "$latest" != "$GITHUB_SHA" && "$(gh api "$repo/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]; then
             gh api --method POST "$repo/pages/builds" --silent
           fi
