@@ -1090,7 +1090,7 @@ svg [data-late~=all]{display:none!important}
 .dock .btn[disabled] { background: rgba(255, 255, 255, .5); color: var(--ink-2); box-shadow: none; cursor: default; }
 .dock .btn + .btn { margin-top: 10px; }
 .empty { margin-top: 14px; padding: 26px 18px; border-radius: 22px; background: var(--card); box-shadow: var(--card-shadow); text-align: center; }
-.empty .sq { margin: 0 auto 12px; }
+.empty .sq { display: grid; margin: 0 auto 12px; }
 .empty b { display: block; font: 700 16.5px/1.3 var(--font-display); }
 .empty span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--ink-2); }
 .row.is-new { animation: rowin .5s cubic-bezier(.2, 1, .3, 1); }
@@ -5666,6 +5666,9 @@ body.is-bare .air .titlebar{padding-top:calc(env(safe-area-inset-top) + 12px)}
 .dsc-core img{width:86%}
 .ds .dsc-hero p{text-align:center;font:590 13px/1.32 var(--face);color:inherit}
 .dsc-hero p,.dsc-value b,.tt-main h3,.tt-main .tt-amount{text-shadow:0 1px 3px #0a368253}
+.dt-title{flex:1;min-width:0}
+.dt-title b{display:block;font:740 15px/1.2 var(--face)}
+.dt-title small{display:block;margin-top:4px;font:560 12.5px/1.25 var(--face);color:#506682}
 .dsc-member>.ic{background:#edf4ff;padding:7px;color:#3659b8;border-radius:50%;width:34px;height:34px}
 .ds-circle>.dock,body.is-bare .ds-circle>.dock{background:linear-gradient(#f5f8fe00,#f5f8fe 19%);border:0;box-shadow:none;padding:20px var(--edge) calc(16px + env(safe-area-inset-bottom))}
 .ds-circle>.dock .btn{font:700 16px/1.2 var(--face);text-transform:none;min-height:54px}
