@@ -81,7 +81,8 @@ function policyFor(html) {
     "media-src 'self' data: blob:",
     "connect-src 'self'",
     // weixin: and webcompt: are how WeChat's own browser talks to the WeChat app.
-    "frame-src https://www.youtube-nocookie.com weixin: weixinping: webcompt:",
+    // The Shorts on Video come from youtube.com, the films of the games from youtube-nocookie.com.
+    "frame-src https://*.youtube.com https://www.youtube-nocookie.com weixin: weixinping: webcompt:",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",

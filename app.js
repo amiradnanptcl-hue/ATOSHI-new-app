@@ -4559,7 +4559,7 @@ const startAtoshi=(async function() {
   VIDS.length = 0;
   YT.forEach(function (y, n) { VIDS.push({ by: '@AtoshiCoreTeam', text: y[1], likes: Math.round(y[2] * 0.14), comments: Math.round(y[2] * 0.03), views: y[2], bg: ['', 'is-b', 'is-c'][n % 3], yt: y[0] }); });
   vd.i = 0; vd.sound = false;
-  var ytWeb = /^https?:$/.test(location.protocol), ytNow = '', ytHost = 'https://www.youtube-nocookie.com'; // the player without tracking cookies
+  var ytWeb = /^https?:$/.test(location.protocol), ytNow = '', ytHost = 'https://www.youtube.com'; // youtube-nocookie.com starts a Short 3 to 4 seconds later
   (function () {
     var el = SC.video.el;
     el.querySelector('.video-bg').insertAdjacentHTML('afterbegin', '<div class="yt"><img alt="" referrerpolicy="no-referrer"></div>');
