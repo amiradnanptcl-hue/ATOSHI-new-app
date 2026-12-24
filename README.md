@@ -87,17 +87,29 @@ Open [localhost on port 3000](http://127.0.0.1:3000/) and use a phone-sized view
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | Interface, styles, navigation, translations and demo state |
+| `index.html` | The page itself, the opening and the loader for the two files below |
+| `app.js`, `app.css` | Screens, navigation, translations, demo state and styles |
 | `a/`, `intro/`, `mine/` | Shared assets, audio, fonts, opening animation and mining artwork |
 | `hall/`, `reward/`, `offers/`, `invite/` | Reward artwork, offers and invitation designs |
 | `game/`, `life/` | Game art, partnership videos and shopping media |
 | `profile/`, `rights/`, `side/`, `wallet/` | Account, membership, community and wallet assets |
+| `tools/` | Makes the smaller copy that Vercel serves |
 | `docs/` | Repository covers and screenshots |
 
 ## Publishing
 
-The same static files work at the Vercel domain root and under the GitHub Pages project path. Keep asset paths relative to `index.html`, including file names built in JavaScript.
+The files in the repository run as they are, on your computer and on GitHub Pages. Vercel serves a smaller copy of them: `tools/build.mjs` removes comments and gives every file address a version, so phones can keep the files and open the app without asking for them again.
+
+Keep asset paths relative to `index.html`. File names built in JavaScript go through `assetAt('folder/name.webp')`; the build stops if one is written another way.
+
+To see the copy that Vercel serves:
+
+```sh
+npm ci --prefix tools --ignore-scripts
+node tools/build.mjs
+python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
+```
 
 Push changes to `main`. The [Pages workflow](.github/workflows/pages.yml) fast-forwards `gh-pages` and checks that GitHub has queued a build. It skips the mirror if the Pages source changes. Keep `gh-pages` free of independent edits.
 
-For automatic Vercel deployments, connect this repository to the existing `atoshi-app` project and select `main` for production. Use the repository root and leave the build command empty. The Vercel configuration skips the Pages mirror and excludes the screenshot gallery from the app.
+For automatic Vercel deployments, connect this repository to the existing `atoshi-app` project and select `main` for production. Use the repository root and leave the build settings empty; `vercel.json` holds them. The Vercel configuration skips the Pages mirror and excludes the screenshot gallery from the app.
