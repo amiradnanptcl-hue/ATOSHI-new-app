@@ -7041,8 +7041,8 @@ const startAtoshi=(async function() {
   // It is the default. Six moving worlds, and a photo of the user's own, are chosen on Profile: "Change Background".
   // The choice is kept on this phone. The photo never leaves it.
   const SCENES = {
-    default: ['Default', '預設'], galaxy: ['Galaxy', '銀河'], ring: ['Galaxy City', '星際之城'], city: ['Future City', '未來之城'],
-    tech: ['Tech Core', '科技核心'], void: ['Black Hole', '黑洞'], earth: ['Digital Earth', '數位地球'], photo: ['Your Photo', '你的照片']
+    default: ['Default', '預設'], gate: ['Star Gate', '星門'], planet: ['Planet City', '星球之城'], bubble: ['Sky Bubble', '天空泡泡'],
+    valley: ['Neon Valley', '霓虹谷'], city: ['Future City', '未來之城'], tech: ['Tech Core', '科技核心'], photo: ['Your Photo', '你的照片']
   };
   const backdrop = (() => {
     const KEY = 'atoshi-background', css = document.head.appendChild(document.createElement('style'));
@@ -7112,7 +7112,9 @@ const startAtoshi=(async function() {
       roll();
     }
     const keep = () => { try { localStorage.setItem(KEY, id); } catch {} };
-    try { const last = localStorage.getItem(KEY); if (Object.hasOwn(SCENES, last || '')) id = last; } catch {}
+    // Four worlds were replaced on 25 Dec 2026. Whoever had chosen one of them sees the one that took its place.
+    const newer = { galaxy: 'gate', ring: 'planet', void: 'valley', earth: 'bubble' };
+    try { const kept = localStorage.getItem(KEY), last = newer[kept] || kept; if (Object.hasOwn(SCENES, last || '')) id = last; } catch {}
     // The photo comes out of the phone's storage while the opening plays. If it is gone, the default is back.
     const ready = store('readonly', s => s.get('photo')).then(p => { if (p && !photo) hold(p); }, () => {}).then(() => {
       if (id === 'photo') { if (!photo) id = 'default'; paint(); }
