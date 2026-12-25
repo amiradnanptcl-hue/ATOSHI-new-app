@@ -7630,13 +7630,17 @@ background:radial-gradient(ellipse 74% 80% at 90% 16%,#58e0f3,transparent),radia
 }
 
 /* ----- Change Background (25 December): the choice of the picture behind Home -----
-   Every background but the default stands still, fills the screen and brings its own shade for the white lettering. */
+   Every background but the default fills the screen and brings its own shade for the white lettering. The worlds move. */
 body :is(.screen.is-hm,.intro-home) .hm-scene[data-scene]{--summit-size:cover;--summit-pos:var(--bd-x,50%) var(--bd-y,50%);background-color:#12264f}
 .hm-scene[data-scene]>.hm-atmos,.hm-scene[data-scene]>.hm-foothill{display:none}
-.hm-scene[data-scene=aurora],.hm-scene[data-scene=moon]{--bd-shade:.06}
-.hm-scene[data-scene=dunes]{--bd-shade:.12}
-.hm-scene[data-scene=peaks]{--bd-shade:.26}
-.hm-scene[data-scene=lagoon]{--bd-shade:.2;--bd-low:.8}
+.hm-scene[data-scene]{isolation:isolate}
+.hm-scene[data-scene]::before,.hm-scene[data-scene]::after{z-index:1}
+.bd-film{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .5s;pointer-events:none}
+.bd-film.is-on{opacity:1}
+.bd-film::-webkit-media-controls{display:none!important}
+.hm-scene:is([data-scene=mine],[data-scene=glass],[data-scene=koi]){--bd-shade:.05;--bd-low:.5}
+.hm-scene:is([data-scene=neon],[data-scene=whale]){--bd-shade:.08}
+.hm-scene[data-scene=toy]{--bd-shade:.24}
 :is(.screen.is-hm,.intro-home) .hm-scene[data-scene]::before{display:block;inset:0 0 auto;height:46%;background:linear-gradient(180deg,rgb(6 20 58/var(--bd-shade,.34)),rgb(6 20 58/calc(var(--bd-shade,.34)*.72)) 45%,transparent)}
 :is(.screen.is-hm,.intro-home) .hm-scene[data-scene]::after{height:36%;background:linear-gradient(0deg,rgb(6 18 48/var(--bd-low,.62)),rgb(6 18 48/calc(var(--bd-low,.62)*.62)) 52%,transparent)}
 
@@ -7700,14 +7704,41 @@ body.is-bare .bs.bd{--bd-safe:calc(12px + env(safe-area-inset-top))}
 .bd-tile[aria-checked=true] .bd-pic:after{content:"";position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:#1f5cf5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6.500 12.500 3.800 3.700 7.200-8' fill='none' stroke='%23fff' stroke-width='2.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px;box-shadow:0 0 0 2px #fff}
 .bd-tile:focus-visible .bd-pic,.bd-back:focus-visible,.bd-tools button:focus-visible{outline:3px solid #ffb52c;outline-offset:2px}
 .bd-tile:focus-visible{outline:none}
-.bd-own{position:relative;grid-column:span 2}
-.bd-own .bd-pic{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 10px;background-color:#e6f0ff}
-.bd-cam{flex:none;width:44px;height:44px;background:url('./scene/camera.webp') center/contain no-repeat}
-.bd-own em{font:700 13px/1.22 AtoshiText,sans-serif;color:#1450de;text-align:left;text-wrap:balance}
-.bd-own.has-photo .bd-pic>*{display:none}
-.bd-tools{display:none}
-.bd-own.has-photo .bd-tools{position:absolute;left:7px;top:calc(clamp(64px,11.4vh,98px) - 37px);display:flex;gap:5px}
-.bd-tools button{position:relative;height:30px;padding:0 11px;border:0;border-radius:99px;background:#fffffff2;color:#17325a;font:700 12px/1 AtoshiText,sans-serif;box-shadow:0 2px 7px #04123a4d;cursor:pointer}
-.bd-tools button:before{content:"";position:absolute;inset:-7px -2px}
+.bd-own .bd-pic{display:grid;place-items:center;background-color:#e6f0ff}
+.bd-cam{width:44px;height:44px;background:url('./scene/camera.webp') center/contain no-repeat}
+.bd-own.has-photo .bd-cam{display:none}
+.bd-tools{position:absolute;right:16px;top:12px;display:flex;gap:6px;opacity:0;visibility:hidden;transition:opacity .16s}
+.bs.bd.on-photo .bd-tools{opacity:1;visibility:visible}
+.bd-tools button{position:relative;height:32px;padding:0 12px;border:0;border-radius:99px;background:#dce7fc;color:#17439f;font:700 12.5px/1 AtoshiText,sans-serif;cursor:pointer}
+.bd-tools button:before{content:"";position:absolute;inset:-6px -3px}
+@media(max-width:372px){.bs.bd .bs-panel h3{font-size:18.5px}.bd-tools{gap:4px}.bd-tools button{padding:0 9px}}
 @media(prefers-reduced-motion:reduce){.bs.bd,.bd-pic,.bd-view .hm-scene.is-new{transition:none;animation:none}}
 /* ----- end of Change Background ----- */
+
+/* ----- BlockCourt, the flagship of the Game tab (25 December) -----
+   The arena fills the head of the screen. The players and the name stand in front of it, the rocks in front of them. */
+.ag [data-cover=court]{--night:#1a0940;--day:#2a0f63;--rays:#7a2bd0;--zenith:#18083a;--light:#ffb23e;--tone:#5a1fb0;--dark:#18083a;--bg:#e9ddff}
+.ag .ag-spot[data-cover=court] .ag-sky{background:linear-gradient(180deg,#18083a 58%,#260c54)}
+.ag .ag-spot[data-cover=court] .ag-sky:is(:before,:after),.ag .ag-spot[data-cover=court] :is(.ag-ribbons,.ag-traces,.ag-streak,.ag-glint,.ag-specks,.ag-horizon){display:none}
+.ag-arena{position:absolute;left:50%;top:calc(201px - 14.7cqw);width:110.26cqw;aspect-ratio:900/736;margin-left:-55.13cqw;opacity:0;transition:opacity .34s;perspective:900px}
+.ag .ag-spot[data-cover=court] .ag-arena.is-ready{opacity:1}
+.ag .ag-spot:not([data-cover=court]) .ag-arena{visibility:hidden;transition:opacity .34s,visibility 0s .34s}
+.ag-arena img{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
+.ag-sky-art{inset:0;width:100%;height:100%;transform-origin:50% 45%;animation:court-far 7s ease-in-out infinite alternate}
+.ag-burst{position:absolute;left:18%;top:9%;width:64%;aspect-ratio:1.25;background:radial-gradient(closest-side,#ffd76ad9,#ff9a2e80 42%,transparent);animation:court-burst 3.5s ease-in-out infinite alternate}
+.ag-near{position:absolute;inset:0;transform-origin:50% 60%;animation:court-near 7s ease-in-out infinite alternate}
+.ag-cast-art{left:15.81%;top:12.45%;width:71.94%}
+.ag-rocks-art{left:0;top:12.45%;width:100%;animation:court-rocks 7s ease-in-out infinite alternate}
+@keyframes court-far{from{transform:scale(1.015) translate3d(.7%,0,0)}to{transform:scale(1.06) translate3d(-.7%,.4%,0)}}
+@keyframes court-near{from{transform:rotateY(-3.2deg) rotateX(1.2deg)}to{transform:rotateY(3.2deg) rotateX(-1deg) scale(1.022)}}
+@keyframes court-rocks{from{transform:translate3d(-.9%,.7%,0) scale(1.01)}to{transform:translate3d(1%,-1.3%,0) scale(1.06)}}
+@keyframes court-burst{from{opacity:.12}to{opacity:.62}}
+.ag .ag-spot[data-cover=court] .ag-arena :is(.ag-near,.ag-rocks-art){translate:var(--ag-drag,0px) 0}
+.ag .ag-spot .ag-lead>.ag-cta{position:absolute;left:50%;bottom:clamp(5px,1.9cqw,9px);transform:translateX(-50%);margin:0;display:flex;align-items:center}
+.ag .ag-spot .ag-lead:active>.ag-cta{transform:translate(-50%,2px)}
+.ag .ag-spot[data-cover=court] .ag-feature{overflow:visible}
+.ag-plain{position:absolute;inset:26% 0 auto;text-align:center;font:625 clamp(38px,11.82cqw,51px)/1 AtoshiOpening,var(--font-display);color:#fff}
+.ag-live{position:absolute;right:4.1cqw;top:calc(-7cqw - 14px);height:28px;padding:0 11px 0 9px;display:flex;align-items:center;gap:7px;border-radius:99px;background:#0d0426b8;box-shadow:inset 0 0 0 1px #ffffff38;color:#fff;font:720 12.5px/1 AtoshiText,var(--font-text)}
+.ag-live i{width:8px;height:8px;border-radius:50%;background:#3df08a;box-shadow:0 0 0 3px #3df08a3d}
+@media(prefers-reduced-motion:reduce){.ag-arena *{animation:none!important}}
+/* ----- end of the flagship ----- */

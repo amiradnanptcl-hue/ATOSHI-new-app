@@ -6475,17 +6475,19 @@ const startAtoshi=(async function() {
   attempt('Games',function installGameCenter(){
     const root=SC.game.el, scroll=root.querySelector('.scroll'), head=root.querySelector('.titlebar'), body=bodyOf('game');
     const el=(s,scope=root)=>scope.querySelector(s), all=(s,scope=root)=>Array.from(scope.querySelectorAll(s));
-    const byKey=Object.fromEntries(GLIST.map(g=>[g.k,g]));
+    // The flagship. It runs on its own page, so it is not one of the partner games listed further down.
+    const court={k:'court',name:'BlockCourt',sub:'3D Basketball',url:'https://blockcourt.vercel.app/game'};
+    const byKey=Object.fromEntries([court,...GLIST].map(g=>[g.k,g]));
     const tr=(en,zh)=>ZHX.on?zh:en;
     const ic=(name,fill=false)=>`<i data-ic="${name}"${fill?' data-w="fill"':''}></i>`;
     const state={slide:0,key:'all',ready:false};
-    const featured=['farm','fruits','tile','pocket'];
+    const featured=['court','farm','fruits','tile','pocket'];
     const groups=[['all','All','全部'],['pay','ATOS + Force','ATOS + 原力'],['win','Win ATOS','贏取 ATOS'],['new','New','最新']];
     const tags={pay:['ATOS + Force','ATOS + 原力'],win:['Win ATOS','贏取 ATOS'],new:['New','最新']};
     const type=g=>g.g==='new'?'new':g.pay?'pay':'win';
     const star=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0Q11.5 8.5 20 10Q11.5 11.5 10 20Q8.5 11.5 0 10Q8.5 8.5 10 0" fill="currentColor"/></svg>`;
     const art=g=>`<img class="ag-art" src="${assetAt('game/'+g.k+'.webp')}" alt="" draggable="false" decoding="async">`;
-    const getRecent=()=>S.plays.map(n=>GLIST.find(g=>g.name===n)).filter(Boolean);
+    const getRecent=()=>S.plays.map(n=>Object.values(byKey).find(g=>g.name===n)).filter(Boolean);
     const copy={
       tile:[['Top-up rewards','儲值獎勵'],['Clear 60 stages in Peak Arena.','在巔峰競技場通過 60 關。']],
       farm:[['Top-up rewards','儲值獎勵'],['Clear levels and collect crowns.','闖關收集皇冠。']],
@@ -6608,7 +6610,7 @@ const startAtoshi=(async function() {
       clearTimeout(clock.next);
       clearTimeout(clock.warm);
       if(live&&!clock.paused&&!clock.held&&!clock.hover&&!clock.drag){
-        clock.next=setTimeout(()=>A.gSlide(state.slide+1),interval);
+        clock.next=setTimeout(()=>A.gSlide(state.slide+1),state.slide?interval:interval*1.7);
         clock.warm=setTimeout(()=>cover((state.slide+1)%featured.length),650);
       }
       const canvas=active&&(live||modal)?el('canvas[data-island]',modal||spot):null;
@@ -6624,9 +6626,29 @@ const startAtoshi=(async function() {
     // Keep the old complete slide until the replacement image is decoded.
     // Reuse the decoded <img> itself, including on a reverse swipe.
     const covers=new Map();
+    // The flagship's stage: the arena, the players bursting through the name, and the rocks in front of them, each on its own.
+    function arena(priority){
+      const image=document.createElement('span');
+      image.className='ag-arena';
+      const layers=['sky','cast','rocks'].map(part=>{
+        const img=new Image();
+        img.className='ag-'+part+'-art';img.alt='';img.draggable=false;img.fetchPriority=priority;
+        const ready=new Promise(ok=>{
+          img.onerror=()=>ok(false);
+          img.onload=async()=>{try{await img.decode?.()}catch{}ok(img.naturalWidth>0)};
+        });
+        img.src=heroUrl('court',part);
+        return {img,ready};
+      });
+      const [far,cast,rocks]=layers.map(l=>l.img),glow=document.createElement('span'),near=document.createElement('span');
+      glow.className='ag-burst';near.className='ag-near';near.append(cast);
+      image.append(far,glow,near,rocks);
+      return {image,ready:Promise.all(layers.map(l=>l.ready)).then(all=>all[0]&&all[1])};
+    }
     function cover(index,priority='low'){
       const key=featured[index];
       if(covers.has(key))return covers.get(key);
+      if(key==='court'){const entry=arena(priority);covers.set(key,entry);entry.ready.then(ok=>{if(!ok)covers.delete(key)});return entry;}
       const image=new Image();
       image.className='ag-art';
       image.alt='';
@@ -6670,16 +6692,29 @@ const startAtoshi=(async function() {
         hero.appendChild(lead);
       }
       lead.dataset.act='play:'+g.k;
+      const flagship=g===court,skyBox=el('.ag-sky',spot);
+      if(flagship){
+        lead.setAttribute('aria-label',tr('Play BlockCourt, 3D basketball','開始遊戲：BlockCourt 3D 籃球'));
+        if(entry.image.parentNode!==skyBox)el('.ag-horizon',skyBox).before(entry.image);
+        // Pictures that are there at once stand in the first frame. Later ones fade in.
+        const asked=performance.now();
+        entry.ready.then(ok=>{
+          if(ok&&!entry.image.classList.contains('is-ready')&&performance.now()-asked<400){entry.image.style.transition='none';setTimeout(()=>entry.image.style.transition='',600)}
+          if(ok)entry.image.classList.add('is-ready');
+          else if(spot.dataset.cover==='court'&&!el('.ag-plain',lead))lead.insertAdjacentHTML('afterbegin','<strong class="ag-plain" data-notr>BlockCourt</strong>');
+        });
+      }else lead.removeAttribute('aria-label');
       const words=g.k==='pocket'?['Pocket','Mining Co.']:g.name.split(' ');
       const content=document.createElement('div');
-      put(content,`<span class="ag-intro">
+      put(content,flagship?`<span class="ag-live" data-notr><i></i>${tr('Live Now','現已上線')}</span>
+        <span class="ag-cta" data-notr><span>${play}</span>${tr('Play Game','開始遊戲')}</span>`:`<span class="ag-intro">
         <span class="ag-eyebrow">${ic(g.k==='tile'||g.k==='farm'?'bolt':g.k==='pocket'?'game':'coin',true)}${tr(...copy[g.k][0])}</span>
         <strong data-notr>${words.map(word=>`<span>${word}</span>`).join(' ')}</strong>
         <span class="ag-caption">${tr(...copy[g.k][1])}</span>
         <span class="ag-cta" data-notr><span>${play}</span>${tr('Play Game','開始遊戲')}</span></span>
         <span class="ag-set ag-world" aria-hidden="true"><span class="ag-move"><canvas width="672" height="672" data-island="${g.k}"></canvas></span></span>`);
       releaseModel();
-      el('.ag-move',content).prepend(entry.image);
+      if(!flagship)el('.ag-move',content).prepend(entry.image);
       lead.replaceChildren(...content.children);
       if(dir&&!calm){
         const skyLayer=el('.ag-sky',spot);
@@ -6690,7 +6725,8 @@ const startAtoshi=(async function() {
         skyLayer.prepend(wash);
         animate(wash,[{opacity:1},{opacity:0}],340);
         setTimeout(()=>wash.remove(),360);
-        animate(el('.ag-world',lead),[{transform:`translate3d(${dir*5}%,1%,0) scale(.967)`},{transform:'none'}],310);
+        if(flagship)animate(el('.ag-cta',lead),[{opacity:0},{opacity:1}],310);
+        else animate(el('.ag-world',lead),[{transform:`translate3d(${dir*5}%,1%,0) scale(.967)`},{transform:'none'}],310);
       }
       sync();
     }
@@ -6921,6 +6957,15 @@ const startAtoshi=(async function() {
 
     A.play=k=>{
       const g=byKey[k];if(!g)return;
+      if(g===court){
+        // The game opens beside the app, so mining goes on. Where no second page is allowed, it opens in this one.
+        soundFX.cue('game');
+        S.plays=[g.name,...S.plays.filter(n=>n!==g.name)].slice(0,6);
+        recent();
+        const page=window.open(g.url,'_blank');
+        if(page)page.opener=null;else location.href=g.url;
+        return;
+      }
       const text=g.pay?tr('Top up in this game to earn ATOS and Force.','在此遊戲中儲值即可獲得 ATOS 與原力。'):
         k==='fruits'?tr('Win coins in the game, then redeem them for ATOS.','在遊戲中贏取金幣，然後兌換 ATOS。'):
         gameSub(g);
@@ -6977,6 +7022,7 @@ const startAtoshi=(async function() {
     ENTER.game=()=>{
       if(onEnter)onEnter();
       R.game();
+      if(state.ready&&state.slide){requestId++;desired=state.slide=0;updateHero();} // the flagship greets every visit
       if(handheld){sync();return;}
       if(scroll.scrollTop>35||root.classList.contains('a-pop-in'))return;
       sync();
@@ -6992,17 +7038,47 @@ const startAtoshi=(async function() {
   // It is drawn a quarter higher than the screen. Screens of up to 1,800 pixels get it at three quarters of the size.
   const smallScreen = Math.max(screen.width, screen.height) * devicePixelRatio <= 1800;
   TH.h_scene = smallScreen ? './a/home-1404.webp' : './a/2b01bb6c68ea.webp';
-  // It is the default. Five more, and a photo of the user's own, are chosen on Profile: "Change Background".
+  // It is the default. Six moving worlds, and a photo of the user's own, are chosen on Profile: "Change Background".
   // The choice is kept on this phone. The photo never leaves it.
   const SCENES = {
-    default: ['Default', '預設'], aurora: ['Aurora', '極光'], dunes: ['Dunes', '沙丘'],
-    peaks: ['Cloud Peaks', '雲峰'], lagoon: ['Lagoon', '碧海'], moon: ['Moon', '月球'], photo: ['Your Photo', '你的照片']
+    default: ['Default', '預設'], neon: ['Neon City', '霓虹都市'], mine: ['Crystal Mine', '水晶礦洞'], toy: ['Toy Town', '玩具小鎮'],
+    koi: ['Koi Pond', '錦鯉池'], glass: ['Liquid Glass', '流光琉璃'], whale: ['Sky Whale', '天空之鯨'], photo: ['Your Photo', '你的照片']
   };
   const backdrop = (() => {
     const KEY = 'atoshi-background', css = document.head.appendChild(document.createElement('style'));
     let id = 'default', photo = null, home = null;
     const file = k => k === 'default' ? TH.h_scene : k === 'photo' ? photo?.url || '' : atoshiFile('scene/' + k + (smallScreen ? '-s' : '') + '.webp');
     const thumb = k => k === 'photo' ? photo?.url || '' : atoshiFile('scene/thumb-' + k + '.webp');
+    // The worlds move: a short silent film without an end, laid over its own still picture. The picture is there at once and
+    // stays whenever the film can't or shouldn't run: less motion, data saving, no connection, a phone that refuses to play.
+    const moves = k => k !== 'default' && k !== 'photo' && !calm && !navigator.connection?.saveData;
+    function film(el, k) {
+      const v = document.createElement('video');
+      v.className = 'bd-film'; v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.tabIndex = -1; v.preload = 'auto';
+      v.disablePictureInPicture = true; v.setAttribute('disableremoteplayback', '');
+      for (const a of ['muted', 'playsinline', 'webkit-playsinline', 'x5-playsinline']) v.setAttribute(a, '');
+      v.addEventListener('timeupdate', () => { if (v.currentTime > 0) v.classList.add('is-on'); });
+      v.addEventListener('error', () => v.classList.remove('is-on'));
+      v.src = atoshiFile('scene/' + k + (smallScreen ? '-s' : '') + '.mp4');
+      el.prepend(v);
+      return {
+        k, run(on) { if (!on) v.pause(); else if (v.paused) v.play()?.catch(() => {}); },
+        end() { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }
+      };
+    }
+    // Home's film runs only while Home is in front. It starts a moment after the screen, so it never holds the screen up.
+    let reel = null, later = 0;
+    function roll() {
+      if (!home) return;
+      const on = moves(id) && !document.hidden && SC.home.el.classList.contains('is-active');
+      if (reel && (reel.k !== id || !moves(id))) { reel.end(); reel = null; }
+      clearTimeout(later);
+      if (!on) { reel?.run(false); return; }
+      later = setTimeout(() => { reel ||= film(home, id); reel.run(true); }, reel ? 0 : 420);
+    }
+    document.addEventListener('visibilitychange', roll);
+    // Some in-app browsers let a film start only after a touch.
+    addEventListener('pointerup', () => { if (reel && moves(id) && SC.home.el.classList.contains('is-active')) reel.run(true); }, { passive: true });
     // One store with one entry. Phones that refuse storage keep the photo until the app is closed.
     const store = (mode, ask) => new Promise((ok, no) => {
       const open = indexedDB.open(KEY, 1);
@@ -7033,6 +7109,7 @@ const startAtoshi=(async function() {
       const url = file(id);
       css.textContent = '.hm-scene{background-image:' + (url ? 'url("' + url + '")' : 'none') + '}';
       if (home && (id !== 'photo' || photo)) dress(home, id);
+      roll();
     }
     const keep = () => { try { localStorage.setItem(KEY, id); } catch {} };
     try { const last = localStorage.getItem(KEY); if (Object.hasOwn(SCENES, last || '')) id = last; } catch {}
@@ -7042,8 +7119,8 @@ const startAtoshi=(async function() {
     });
     if (id === 'photo') setTimeout(() => { if (!photo) css.textContent = '.hm-scene{background-image:url("' + TH.h_scene + '")}'; }, 1500);
     return {
-      get id() { return id; }, get photo() { return photo; }, ready, file, thumb, dress,
-      home(el) { home = el; paint(); },
+      get id() { return id; }, get photo() { return photo; }, ready, file, thumb, dress, film, moves,
+      home(el) { home = el; paint(); new MutationObserver(roll).observe(SC.home.el, { attributes: true, attributeFilter: ['class'] }); },
       set(k) { id = k; keep(); paint(); },
       async keepPhoto(p) { hold(p); try { await store('readwrite', s => s.put(p, 'photo')); return true; } catch { return false; } },
       async dropPhoto() { if (id === 'photo') this.set('default'); hold(null); try { await store('readwrite', s => s.delete('photo')); } catch {} }
@@ -12926,9 +13003,8 @@ function installHomeCoinB49(I) {
       const kinds=Object.keys(SCENES).filter(k=>k!=='photo');
       const el=sheet({cls:'bd',lock:true,title:T('Change Background','更換背景'),html:`<div data-notr><div class="bd-grid" role="radiogroup" aria-label="${T('Backgrounds','背景')}">
         ${kinds.map(k=>`<button type="button" class="bd-tile" role="radio" data-bd="${k}"><span class="bd-pic" style="background-image:url('${backdrop.thumb(k)}')"></span><b>${name(k)}</b></button>`).join('')}
-        <div class="bd-own"><button type="button" class="bd-tile" role="radio" data-bd="photo"><span class="bd-pic"><i class="bd-cam" aria-hidden="true"></i><em>${T('Add From Phone','從手機新增')}</em></span><b>${name('photo')}</b></button>
-          <span class="bd-tools"><button type="button" data-bd-do="change">${T('Change','更換')}</button><button type="button" data-bd-do="remove">${T('Remove','移除')}</button></span></div>
-        </div><input type="file" accept="image/*" hidden></div>`,
+        <button type="button" class="bd-tile bd-own" role="radio" data-bd="photo"><span class="bd-pic"><i class="bd-cam" aria-hidden="true"></i></span><b></b></button>
+        </div><span class="bd-tools"><button type="button" data-bd-do="change">${T('Change','更換')}</button><button type="button" data-bd-do="remove">${T('Remove','移除')}</button></span><input type="file" accept="image/*" hidden></div>`,
         actions:[[T('Set Background','設為背景'),'btn-primary',keep,true]]});
       const view=document.createElement('div'),input=el.querySelector('input'),own=el.querySelector('.bd-own'),button=el.querySelector('.bs-actions .btn');
       view.className='bd-view intro-home';
@@ -12937,19 +13013,24 @@ function installHomeCoinB49(I) {
       view.insertAdjacentHTML('afterend',`<button type="button" class="bd-back" aria-label="${T('Back','返回')}" data-notr><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.500 6.500"/></svg></button>`);
       el.querySelector('.bd-back').addEventListener('click',e=>{e.stopPropagation();el.close()});
       const shut=el.close;
-      el.close=()=>{const url=draft?.url;if(url&&url!==backdrop.photo?.url)setTimeout(()=>URL.revokeObjectURL(url),1500);shut()};
+      el.close=()=>{showing++;setTimeout(stop,400);const url=draft?.url;if(url&&url!==backdrop.photo?.url)setTimeout(()=>URL.revokeObjectURL(url),1500);shut()};
       const tell=(en,zh)=>say(T(en,zh),SC.profile.el);
 
       function marks(){
         each('[data-bd]',b=>b.setAttribute('aria-checked',b.dataset.bd===pick),el);
         own.classList.toggle('has-photo',!!draft);
+        own.querySelector('b').textContent=draft?name('photo'):T('Add Photo','新增照片');
+        el.classList.toggle('on-photo',pick==='photo'&&!!draft);
         const pic=own.querySelector('.bd-pic');
         pic.style.backgroundImage=draft?`url("${draft.url}")`:'';
         pic.style.backgroundPosition=draft?`${draft.x}% ${draft.y}%`:'';
         const room=pick==='photo'&&draft&&spare();
         view.classList.toggle('can-drag',!!room&&(room.x>8||room.y>8));
       }
-      // The new picture fades in over the old one once it is there in full.
+      let run=null;
+      const stop=()=>{run?.end();run=null};
+      const start=(scene,k)=>{if(backdrop.moves(k)){run=backdrop.film(scene,k);run.run(true)}};
+      // The new picture fades in over the old one once it is there in full. Its film joins it.
       async function look(k){
         const turn=++showing,url=k==='photo'?draft.url:backdrop.file(k),old=view.querySelector('.hm-scene:last-of-type');
         const img=new Image();img.src=url;
@@ -12958,12 +13039,15 @@ function installHomeCoinB49(I) {
         catch{if(turn===showing&&el.isConnected)tell('The picture didn’t load. Check your connection and try again.','圖片未能載入，請檢查網路後再試一次。');return false}
         finally{clearTimeout(wait);if(turn===showing)view.classList.remove('is-waiting')}
         if(turn!==showing)return false;
-        const next=old.cloneNode(true);
+        const next=old.cloneNode(true),done=run;
+        next.querySelector('.bd-film')?.remove();
+        run=null;
         next.style.backgroundImage=`url("${url}")`;
         backdrop.dress(next,k,draft);
         next.classList.add('is-new');
         old.after(next);
-        setTimeout(()=>{each('.hm-scene',s=>{if(s!==next&&next.isConnected&&s.compareDocumentPosition(next)&4)s.remove()},view);next.classList.remove('is-new')},calm?0:360);
+        start(next,k);
+        setTimeout(()=>{done?.end();each('.hm-scene',s=>{if(s!==next&&next.isConnected&&s.compareDocumentPosition(next)&4)s.remove()},view);next.classList.remove('is-new')},calm?0:360);
         return true;
       }
       function choose(k){
@@ -13044,6 +13128,7 @@ function installHomeCoinB49(I) {
       const first=view.querySelector('.hm-scene');
       first.style.backgroundImage=`url("${backdrop.file(pick)||TH.h_scene}")`;
       if(pick!=='photo'||draft)backdrop.dress(first,pick,draft);
+      start(first,pick);
       marks();
     };
   }
