@@ -7638,9 +7638,8 @@ body :is(.screen.is-hm,.intro-home) .hm-scene[data-scene]{--summit-size:cover;--
 .bd-film{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .5s;pointer-events:none}
 .bd-film.is-on{opacity:1}
 .bd-film::-webkit-media-controls{display:none!important}
-.hm-scene:is([data-scene=mine],[data-scene=glass],[data-scene=koi]){--bd-shade:.05;--bd-low:.5}
-.hm-scene:is([data-scene=neon],[data-scene=whale]){--bd-shade:.08}
-.hm-scene[data-scene=toy]{--bd-shade:.24}
+.hm-scene:not([data-scene=photo])[data-scene]{--bd-shade:.10;--bd-low:.45}
+.hm-scene:is([data-scene=ring],[data-scene=earth])[data-scene]{--bd-low:.64}
 :is(.screen.is-hm,.intro-home) .hm-scene[data-scene]::before{display:block;inset:0 0 auto;height:46%;background:linear-gradient(180deg,rgb(6 20 58/var(--bd-shade,.34)),rgb(6 20 58/calc(var(--bd-shade,.34)*.72)) 45%,transparent)}
 :is(.screen.is-hm,.intro-home) .hm-scene[data-scene]::after{height:36%;background:linear-gradient(0deg,rgb(6 18 48/var(--bd-low,.62)),rgb(6 18 48/calc(var(--bd-low,.62)*.62)) 52%,transparent)}
 

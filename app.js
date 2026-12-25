@@ -7041,8 +7041,8 @@ const startAtoshi=(async function() {
   // It is the default. Six moving worlds, and a photo of the user's own, are chosen on Profile: "Change Background".
   // The choice is kept on this phone. The photo never leaves it.
   const SCENES = {
-    default: ['Default', '預設'], neon: ['Neon City', '霓虹都市'], mine: ['Crystal Mine', '水晶礦洞'], toy: ['Toy Town', '玩具小鎮'],
-    koi: ['Koi Pond', '錦鯉池'], glass: ['Liquid Glass', '流光琉璃'], whale: ['Sky Whale', '天空之鯨'], photo: ['Your Photo', '你的照片']
+    default: ['Default', '預設'], galaxy: ['Galaxy', '銀河'], ring: ['Galaxy City', '星際之城'], city: ['Future City', '未來之城'],
+    tech: ['Tech Core', '科技核心'], void: ['Black Hole', '黑洞'], earth: ['Digital Earth', '數位地球'], photo: ['Your Photo', '你的照片']
   };
   const backdrop = (() => {
     const KEY = 'atoshi-background', css = document.head.appendChild(document.createElement('style'));
