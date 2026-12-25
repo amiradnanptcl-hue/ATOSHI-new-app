@@ -4724,7 +4724,6 @@ const startAtoshi=(async function() {
   // ----- The balance at the top of Home: a clear label chip with the eye, and the USDT value as a chip of its own -----
   each('.balance-label', function (el) { el.insertAdjacentHTML('afterbegin', '<span class="bal-coin" aria-hidden="true">' + TRIAD + '</span>'); });
   each('.balance-sub > .is-link', function (el) {
-    el.insertAdjacentHTML('afterbegin', '<img' + PIC_WAITS + ' class="usdtic" src="' + TH.c_usdt + '" alt="">');
     el.insertAdjacentHTML('beforeend', '<i data-ic="chev"></i>');
     paint(el);
   });
@@ -6991,7 +6990,65 @@ const startAtoshi=(async function() {
 
   // The picture behind Home: the live app's own home wallpaper (assets/home/mine_bg.png in the APK), cropped and compressed.
   // It is drawn a quarter higher than the screen. Screens of up to 1,800 pixels get it at three quarters of the size.
-  TH.h_scene = Math.max(screen.width, screen.height) * devicePixelRatio <= 1800 ? './a/home-1404.webp' : './a/2b01bb6c68ea.webp';
+  const smallScreen = Math.max(screen.width, screen.height) * devicePixelRatio <= 1800;
+  TH.h_scene = smallScreen ? './a/home-1404.webp' : './a/2b01bb6c68ea.webp';
+  // It is the default. Five more, and a photo of the user's own, are chosen on Profile: "Change Background".
+  // The choice is kept on this phone. The photo never leaves it.
+  const SCENES = {
+    default: ['Default', '預設'], aurora: ['Aurora', '極光'], dunes: ['Dunes', '沙丘'],
+    peaks: ['Cloud Peaks', '雲峰'], lagoon: ['Lagoon', '碧海'], moon: ['Moon', '月球'], photo: ['Your Photo', '你的照片']
+  };
+  const backdrop = (() => {
+    const KEY = 'atoshi-background', css = document.head.appendChild(document.createElement('style'));
+    let id = 'default', photo = null, home = null;
+    const file = k => k === 'default' ? TH.h_scene : k === 'photo' ? photo?.url || '' : atoshiFile('scene/' + k + (smallScreen ? '-s' : '') + '.webp');
+    const thumb = k => k === 'photo' ? photo?.url || '' : atoshiFile('scene/thumb-' + k + '.webp');
+    // One store with one entry. Phones that refuse storage keep the photo until the app is closed.
+    const store = (mode, ask) => new Promise((ok, no) => {
+      const open = indexedDB.open(KEY, 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('photo');
+      open.onerror = () => no(open.error);
+      open.onsuccess = () => {
+        const all = open.result, deal = all.transaction('photo', mode), got = ask(deal.objectStore('photo'));
+        deal.oncomplete = () => { all.close(); ok(got.result); };
+        deal.onabort = deal.onerror = () => { all.close(); no(deal.error); };
+      };
+    });
+    const hold = p => {
+      const old = photo?.url;
+      photo = p && { ...p, url: URL.createObjectURL(new Blob([p.bytes], { type: 'image/jpeg' })) };
+      if (old) setTimeout(() => URL.revokeObjectURL(old), 2000);
+      return photo;
+    };
+    // What a scene element needs to show background k: its picture, and for all but the default its own place and shade.
+    function dress(el, k, own = photo) {
+      if (k === 'default') { delete el.dataset.scene; return; }
+      el.dataset.scene = k;
+      el.style.setProperty('--bd-x', (k === 'photo' ? own.x : 50) + '%');
+      el.style.setProperty('--bd-y', (k === 'photo' ? own.y : 50) + '%');
+      el.style.setProperty('--bd-shade', k === 'photo' ? own.shade : '');
+      el.style.setProperty('--bd-low', k === 'photo' ? own.low : '');
+    }
+    function paint() {
+      const url = file(id);
+      css.textContent = '.hm-scene{background-image:' + (url ? 'url("' + url + '")' : 'none') + '}';
+      if (home && (id !== 'photo' || photo)) dress(home, id);
+    }
+    const keep = () => { try { localStorage.setItem(KEY, id); } catch {} };
+    try { const last = localStorage.getItem(KEY); if (Object.hasOwn(SCENES, last || '')) id = last; } catch {}
+    // The photo comes out of the phone's storage while the opening plays. If it is gone, the default is back.
+    const ready = store('readonly', s => s.get('photo')).then(p => { if (p && !photo) hold(p); }, () => {}).then(() => {
+      if (id === 'photo') { if (!photo) id = 'default'; paint(); }
+    });
+    if (id === 'photo') setTimeout(() => { if (!photo) css.textContent = '.hm-scene{background-image:url("' + TH.h_scene + '")}'; }, 1500);
+    return {
+      get id() { return id; }, get photo() { return photo; }, ready, file, thumb, dress,
+      home(el) { home = el; paint(); },
+      set(k) { id = k; keep(); paint(); },
+      async keepPhoto(p) { hold(p); try { await store('readwrite', s => s.put(p, 'photo')); return true; } catch { return false; } },
+      async dropPhoto() { if (id === 'photo') this.set('default'); hold(null); try { await store('readwrite', s => s.delete('photo')); } catch {} }
+    };
+  })();
 
   // =====================================================================
   if(shareFrames)await paintBreak();
@@ -7008,9 +7065,6 @@ const startAtoshi=(async function() {
   //        attached to the screen. Tap the arrow or swipe it to the left.
   //     Nodes are not part of the app any more; their screens, card and map were taken out of the sources.
   // =====================================================================
-
-  // the picture behind Home, set once for the page
-  document.head.insertAdjacentHTML('beforeend', '<style>.hm-scene{background-image:url(' + TH.h_scene + ')}</style>');
 
   // ----- The top bar: my photo, then Bonus, Mine and Video -----
   function meBtn() {
@@ -7737,6 +7791,7 @@ function restoreHomeGlass(top, dr, tab, panel) {
     top.className = 'hm-top'; stage.className = 'hm-stage'; foot.className = 'hm-foot';
     foot.setAttribute('aria-label', 'Mining');
     top.innerHTML = '<div class="hm-scene" aria-hidden="true"><div class="hm-atmos"><i></i><i></i><i></i></div><div class="hm-foothill"></div></div>';
+    backdrop.home(top.firstChild);
     top.appendChild(q('.appbar')); top.appendChild(bal);
     stage.innerHTML = '<div class="hm-ring"></div>';
     stage.querySelector('.hm-ring').appendChild(zone);
@@ -12810,6 +12865,189 @@ function installHomeCoinB49(I) {
   dress(I.SC.homelive && I.SC.homelive.el);
 }
 
+
+  // ----- Change Background: a tile on Profile, and the page behind it -----
+  // The page shows the picture as large as Home does. A tap on a small picture tries it on; the button keeps it.
+  function installBackdrops(){
+    const T=(en,zh)=>ZHX.on?zh:en, name=k=>SCENES[k][ZHX.on?1:0];
+    const list=SC.profile.el.querySelector('.pr-app');
+    list.insertAdjacentHTML('afterbegin',`<li class="row bd-row" data-act="backdrop" role="button" tabindex="0" data-notr><span class="sq" aria-hidden="true"></span>
+      <div class="row-main"><b></b><span></span></div><i class="bd-now" aria-hidden="true"></i><i data-ic="chev"></i></li>`);
+    const row=list.firstElementChild;
+    paint(row);
+    const label=()=>{
+      const k=backdrop.id;
+      row.querySelector('b').textContent=T('Change Background','更換背景');
+      row.querySelector('.row-main span').textContent=name(k);
+      const url=backdrop.thumb(k);
+      row.querySelector('.bd-now').style.backgroundImage=url?`url("${url}")`:'';
+      row.querySelector('.bd-now').style.backgroundPosition=k==='photo'&&backdrop.photo?`${backdrop.photo.x}% ${backdrop.photo.y}%`:'';
+    };
+    label();
+    backdrop.ready.then(label);
+    new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+    // A photo from the phone: turned the right way up, brought down to the size of a screen, and without the place and
+    // time a camera writes into it.
+    async function readPhoto(file){
+      const url=URL.createObjectURL(file), img=new Image();
+      try{
+        img.src=url;
+        await (img.decode?img.decode():new Promise((ok,no)=>{img.onload=ok;img.onerror=no}));
+        const w=img.naturalWidth,h=img.naturalHeight;
+        if(!w||!h)throw new Error('empty');
+        const scale=Math.min(1,Math.max(1290/w,2560/h),Math.sqrt(6e6/(w*h)));
+        const sheet=document.createElement('canvas'),ink=sheet.getContext('2d');
+        sheet.width=Math.max(1,Math.round(w*scale));sheet.height=Math.max(1,Math.round(h*scale));
+        ink.fillStyle='#fff';ink.fillRect(0,0,sheet.width,sheet.height);
+        ink.imageSmoothingQuality='high';
+        ink.drawImage(img,0,0,sheet.width,sheet.height);
+        const blob=await new Promise(ok=>sheet.toBlob(ok,'image/jpeg',.84));
+        if(!blob)throw new Error('canvas');
+        // White lettering stands on the upper and the lowest part: the lighter it is there, the darker the shade over it.
+        const tiny=document.createElement('canvas'),dot=tiny.getContext('2d');
+        tiny.width=tiny.height=8;
+        const light=(from,part)=>{
+          dot.drawImage(sheet,0,sheet.height*from,sheet.width,sheet.height*part,0,0,8,8);
+          const px=dot.getImageData(0,0,8,8).data;
+          let sum=0;
+          for(let i=0;i<px.length;i+=4)sum+=px[i]*.299+px[i+1]*.587+px[i+2]*.114;
+          return sum/64/255;
+        };
+        const shade=+(.2+.66*light(0,.35)**1.5).toFixed(2),low=+(.58+.36*light(.7,.3)**1.5).toFixed(2);
+        const ready={bytes:await new Response(blob).arrayBuffer(),w:sheet.width,h:sheet.height,x:50,y:50,shade,low};
+        sheet.width=sheet.height=0;
+        return ready;
+      }finally{URL.revokeObjectURL(url)}
+    }
+
+    A.backdrop=()=>{
+      let pick=backdrop.id,draft=backdrop.photo?{...backdrop.photo}:null,fresh=false,showing=0,busy=false;
+      const kinds=Object.keys(SCENES).filter(k=>k!=='photo');
+      const el=sheet({cls:'bd',lock:true,title:T('Change Background','更換背景'),html:`<div data-notr><div class="bd-grid" role="radiogroup" aria-label="${T('Backgrounds','背景')}">
+        ${kinds.map(k=>`<button type="button" class="bd-tile" role="radio" data-bd="${k}"><span class="bd-pic" style="background-image:url('${backdrop.thumb(k)}')"></span><b>${name(k)}</b></button>`).join('')}
+        <div class="bd-own"><button type="button" class="bd-tile" role="radio" data-bd="photo"><span class="bd-pic"><i class="bd-cam" aria-hidden="true"></i><em>${T('Add From Phone','從手機新增')}</em></span><b>${name('photo')}</b></button>
+          <span class="bd-tools"><button type="button" data-bd-do="change">${T('Change','更換')}</button><button type="button" data-bd-do="remove">${T('Remove','移除')}</button></span></div>
+        </div><input type="file" accept="image/*" hidden></div>`,
+        actions:[[T('Set Background','設為背景'),'btn-primary',keep,true]]});
+      const view=document.createElement('div'),input=el.querySelector('input'),own=el.querySelector('.bd-own'),button=el.querySelector('.bs-actions .btn');
+      view.className='bd-view intro-home';
+      view.innerHTML=`<div class="hm-scene"><div class="hm-atmos"><i></i><i></i><i></i></div><div class="hm-foothill"></div></div><span class="bd-hint" data-notr>${T('Drag to move your photo','拖曳可移動照片')}</span>`;
+      el.querySelector('.bs-scrim').replaceWith(view);
+      view.insertAdjacentHTML('afterend',`<button type="button" class="bd-back" aria-label="${T('Back','返回')}" data-notr><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.500 6.500"/></svg></button>`);
+      el.querySelector('.bd-back').addEventListener('click',e=>{e.stopPropagation();el.close()});
+      const shut=el.close;
+      el.close=()=>{const url=draft?.url;if(url&&url!==backdrop.photo?.url)setTimeout(()=>URL.revokeObjectURL(url),1500);shut()};
+      const tell=(en,zh)=>say(T(en,zh),SC.profile.el);
+
+      function marks(){
+        each('[data-bd]',b=>b.setAttribute('aria-checked',b.dataset.bd===pick),el);
+        own.classList.toggle('has-photo',!!draft);
+        const pic=own.querySelector('.bd-pic');
+        pic.style.backgroundImage=draft?`url("${draft.url}")`:'';
+        pic.style.backgroundPosition=draft?`${draft.x}% ${draft.y}%`:'';
+        const room=pick==='photo'&&draft&&spare();
+        view.classList.toggle('can-drag',!!room&&(room.x>8||room.y>8));
+      }
+      // The new picture fades in over the old one once it is there in full.
+      async function look(k){
+        const turn=++showing,url=k==='photo'?draft.url:backdrop.file(k),old=view.querySelector('.hm-scene:last-of-type');
+        const img=new Image();img.src=url;
+        const wait=setTimeout(()=>view.classList.add('is-waiting'),160);
+        try{await (img.decode?img.decode():new Promise((ok,no)=>{img.onload=ok;img.onerror=no}))}
+        catch{if(turn===showing&&el.isConnected)tell('The picture didn’t load. Check your connection and try again.','圖片未能載入，請檢查網路後再試一次。');return false}
+        finally{clearTimeout(wait);if(turn===showing)view.classList.remove('is-waiting')}
+        if(turn!==showing)return false;
+        const next=old.cloneNode(true);
+        next.style.backgroundImage=`url("${url}")`;
+        backdrop.dress(next,k,draft);
+        next.classList.add('is-new');
+        old.after(next);
+        setTimeout(()=>{each('.hm-scene',s=>{if(s!==next&&next.isConnected&&s.compareDocumentPosition(next)&4)s.remove()},view);next.classList.remove('is-new')},calm?0:360);
+        return true;
+      }
+      function choose(k){
+        if(k==='photo'&&!draft){input.click();return}
+        if(k===pick&&k!=='photo')return;
+        pick=k;marks();look(k);
+      }
+      function spare(){
+        const w=view.offsetWidth,h=view.offsetHeight,s=Math.max(w/draft.w,h/draft.h);
+        return {x:draft.w*s-w,y:draft.h*s-h};
+      }
+      async function keep(){
+        if(busy)return;
+        busy=true;button.disabled=true;
+        try{
+          if(pick==='photo'){
+            if(!draft)return;
+            const {bytes,w,h,x,y,shade,low}=draft;
+            const kept=await backdrop.keepPhoto({bytes,w,h,x,y,shade,low});
+            fresh=false;backdrop.set('photo');label();el.close();
+            if(kept)feedback('saved',T('Background set','背景已更換'));
+            else feedback('saved',T('Background set. Your phone keeps this photo only until you close the app.','背景已更換。這部手機只會保留照片到關閉應用程式為止。'));
+          }else{
+            const url=backdrop.file(pick),img=new Image();img.src=url;
+            try{await (img.decode?img.decode():new Promise((ok,no)=>{img.onload=ok;img.onerror=no}))}
+            catch{tell('The picture didn’t load. Check your connection and try again.','圖片未能載入，請檢查網路後再試一次。');return}
+            backdrop.set(pick);label();el.close();
+            feedback('saved',T('Background set','背景已更換'));
+          }
+        }finally{busy=false;button.disabled=false}
+      }
+      input.addEventListener('change',async()=>{
+        const file=input.files[0];
+        input.value='';
+        if(!file)return;
+        view.classList.add('is-waiting');
+        let got;
+        try{got=await readPhoto(file)}
+        catch{view.classList.remove('is-waiting');tell('This file can’t be opened as a picture. Choose a JPG or PNG photo.','無法開啟這個檔案，請選擇 JPG 或 PNG 照片。');return}
+        if(!el.isConnected)return;
+        if(fresh)URL.revokeObjectURL(draft.url);
+        draft={...got,url:URL.createObjectURL(new Blob([got.bytes],{type:'image/jpeg'}))};
+        fresh=true;pick='photo';marks();look('photo');
+      });
+      el.addEventListener('click',async e=>{
+        const tile=e.target.closest('[data-bd]'),tool=e.target.closest('[data-bd-do]');
+        if(!tile&&!tool)return;
+        e.stopPropagation();
+        if(tile)return choose(tile.dataset.bd);
+        if(tool.dataset.bdDo==='change')return input.click();
+        const used=pick==='photo';
+        draft=null;fresh=false;
+        await backdrop.dropPhoto();
+        label();
+        if(used){pick=backdrop.id;look(pick)}
+        marks();
+        tell('Photo removed','照片已移除');
+      });
+      // Moving the photo: the picture stays under the finger.
+      let from=null;
+      view.addEventListener('pointerdown',e=>{
+        if(!view.classList.contains('can-drag')||!e.isPrimary)return;
+        const box=view.getBoundingClientRect();
+        from={px:e.clientX,py:e.clientY,x:draft.x,y:draft.y,zoom:box.width/view.offsetWidth||1,room:spare()};
+        view.setPointerCapture(e.pointerId);view.classList.add('is-held');
+      });
+      view.addEventListener('pointermove',e=>{
+        if(!from)return;
+        const part=(start,moved,room)=>room>1?Math.min(100,Math.max(0,start-moved/from.zoom/room*100)):start;
+        draft.x=+part(from.x,e.clientX-from.px,from.room.x).toFixed(2);
+        draft.y=+part(from.y,e.clientY-from.py,from.room.y).toFixed(2);
+        const s=view.querySelector('.hm-scene:last-of-type');
+        s.style.setProperty('--bd-x',draft.x+'%');s.style.setProperty('--bd-y',draft.y+'%');
+      });
+      const drop=()=>{if(!from)return;from=null;view.classList.remove('is-held');marks()};
+      view.addEventListener('pointerup',drop);view.addEventListener('pointercancel',drop);
+
+      const first=view.querySelector('.hm-scene');
+      first.style.backgroundImage=`url("${backdrop.file(pick)||TH.h_scene}")`;
+      if(pick!=='photo'||draft)backdrop.dress(first,pick,draft);
+      marks();
+    };
+  }
+
   if(shareFrames)await paintBreak();
 
   try { installRankingsB49(I49); } catch (e) { if (window.console) console.error('Rankings redesign', e); }
@@ -12819,6 +13057,7 @@ function installHomeCoinB49(I) {
   try { installBonusCardsB49(I49); } catch (e) { if (window.console) console.error('Bonus cards redesign', e); }
 
   attempt('Profile icons',()=>installProfileIconsB49(I49));
+  attempt('Change Background',installBackdrops);
   if(shareFrames)await paintBreak();
   attempt('Gifts',installGifts);
   if(shareFrames)await paintBreak();

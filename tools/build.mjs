@@ -20,7 +20,7 @@ import { brotliCompressSync } from 'node:zlib';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
-const FOLDERS = ['a', 'game', 'hall', 'intro', 'invite', 'life', 'mine', 'offers', 'profile', 'reward', 'rights', 'side', 'wallet'];
+const FOLDERS = ['a', 'game', 'hall', 'intro', 'invite', 'life', 'mine', 'offers', 'profile', 'reward', 'rights', 'scene', 'side', 'wallet'];
 const ROOT_FILES = ['icon.png', 'og.jpg'];
 
 const read = name => readFile(path.join(root, name), 'utf8');

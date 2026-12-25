@@ -93,6 +93,7 @@ Open [localhost on port 3000](http://127.0.0.1:3000/) and use a phone-sized view
 | `hall/`, `reward/`, `offers/`, `invite/` | Reward artwork, offers and invitation designs |
 | `game/`, `life/` | Game art, partnership videos and shopping media |
 | `profile/`, `rights/`, `side/`, `wallet/` | Account, membership, community and wallet assets |
+| `scene/` | Backgrounds for Home, chosen on Profile under Change Background |
 | `tools/` | Makes the smaller copy that Vercel serves |
 | `docs/` | Repository covers and screenshots |
 

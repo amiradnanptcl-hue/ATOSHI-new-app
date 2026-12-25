@@ -21,7 +21,7 @@
       ]
     },
     {
-      "source": "/(a|game|hall|intro|invite|life|mine|offers|profile|reward|rights|side|wallet)/(.*)",
+      "source": "/(a|game|hall|intro|invite|life|mine|offers|profile|reward|rights|scene|side|wallet)/(.*)",
       "has": [{ "type": "query", "key": "v" }],
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
