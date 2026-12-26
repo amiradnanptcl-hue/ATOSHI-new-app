@@ -3722,6 +3722,26 @@ body.is-bare .screen.hd-scr.oh-open .ptoast { bottom: calc(22px + env(safe-area-
 /* the USDT chip was 16 px wider than the room beside the balance: tighter spacing, half a pixel smaller text */
 :is(.screen.is-hm, .intro-home) .hm-wallet .hm-w-row { gap: 4px; }
 :is(.screen.is-hm, .intro-home) .hm-wallet .is-link[data-act="go:account"]:not(.balance-num) { gap: 3px; padding: 0 5px 0 11px; font-size: 12.5px; }
+/* The value answers every coin: what the coin is worth rolls through the chip, then the new total follows */
+.hm-usd { position: relative; overflow: hidden; }
+.usd-sum { display: inline-flex; align-items: center; gap: 3px; }
+.usd-gain { position: absolute; inset: 0 16px 0 7px; display: flex; align-items: center; justify-content: center; color: var(--warm-ink); visibility: hidden; }
+.usd-gain b { font-weight: inherit; white-space: nowrap; }
+.hm-top .hm-wallet .hm-usd[data-act="go:account"]:not(.balance-num) { transition: background-color .35s; }
+.hm-top .hm-wallet .hm-usd.is-gain[data-act="go:account"]:not(.balance-num) { background-color: #FFF1DC; }
+.hm-usd.is-gain .usd-gain { visibility: visible; animation: usd-in .34s cubic-bezier(.2, .9, .3, 1) both; }
+.hm-usd.is-gain .usd-sum { animation: usd-out .34s cubic-bezier(.2, .9, .3, 1) both; }
+.hm-usd.is-total .usd-gain { visibility: visible; animation: usd-out .34s cubic-bezier(.2, .9, .3, 1) both; }
+.hm-usd.is-total .usd-sum { animation: usd-in .34s cubic-bezier(.2, .9, .3, 1) both; }
+.hm-usd.is-total.is-new .usd-sum { animation: usd-in .34s cubic-bezier(.2, .9, .3, 1) both, usd-new 1.2s ease-out; }
+@keyframes usd-in { from { transform: translateY(22px); opacity: 0; } }
+@keyframes usd-out { to { transform: translateY(-22px); opacity: 0; } }
+@keyframes usd-new { 0%, 45% { color: var(--warm-ink); } }
+@media (prefers-reduced-motion: reduce) {
+  .hm-usd .usd-gain { animation: none !important; }
+  .hm-usd .usd-sum { animation: none !important; }
+  .hm-usd.is-gain .usd-sum, .hm-usd.is-total .usd-gain { visibility: hidden; }
+}
 /* ----- end of Home sky (5 December) ----- */
 
 /* ATOSHI Game — the game center and its partner game sheets */
