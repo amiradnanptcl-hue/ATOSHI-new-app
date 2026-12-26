@@ -5885,7 +5885,7 @@ body.is-bare .screen.asset-page.has-dock>.scroll,.screen.asset-page.has-dock>.sc
 .mx-pair h3 span{color:var(--muted);font-weight:515}
 .mx-pair .mx-atos{width:clamp(33px,9.55cqw,44px);margin-right:8px;filter:drop-shadow(0 3px 3px #cb630a27)}
 .mx-pair small{font:650 12px/1.1 var(--face);background:#ecf2fc;padding:6px 9px;border-radius:9px;color:#546b8c;margin-left:auto}
-.mx-quote{margin:16px 0 15px;justify-content:space-between;align-items:stretch}
+.mx-quote{margin:16px 0 14px;display:block}
 .mx-quote strong{font:594 clamp(25px,8.6cqw,41px)/1.1 var(--tit);letter-spacing:-.022em}
 .mx-up{color:var(--pos)}
 .mx-down{color:var(--neg)}
@@ -5893,8 +5893,8 @@ body.is-bare .screen.asset-page.has-dock>.scroll,.screen.asset-page.has-dock>.sc
 .mx-move b{display:inline-flex;align-items:center;gap:3px;background:#ddf9ef;padding:5px 8px 5px 6px;border-radius:8px}
 .mx-move.mx-down b{background:#fff0f3}
 .mx-move svg{width:15px;height:15px;stroke-width:2.6}
-.mx-ends{display:grid;align-content:center;gap:10px;font-size:clamp(11.5px,3.15cqw,14px);color:var(--muted)}
-.mx-ends>div{justify-content:space-between;gap:9px}
+.mx-ends{display:flex;justify-content:space-between;margin-top:14px;white-space:nowrap;font-size:clamp(11.5px,3.15cqw,14px);color:var(--muted)}
+.mx-ends>div{gap:9px}
 .mx-ends b{font-weight:750;color:var(--navy);font-size:clamp(12.5px,3.65cqw,16px)}
 .mx-tools{justify-content:space-between;padding:10px 0 12px;border-top:1px solid var(--hair);background:white;position:sticky;z-index:3;top:0}
 .mx-tools>div{padding:3px;border-radius:14px;background:#f0f4fb}
@@ -5934,7 +5934,7 @@ body.is-bare .screen.asset-page.has-dock>.scroll,.screen.asset-page.has-dock>.sc
 .asset-coin .btnrow .mx-preview{height:auto;min-height:42px}
 
 
-.mx-chart{--axis:clamp(58px,16.1cqw,74px);--base:6px;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding-top:8px;position:relative}
+.mx-chart{--axis:clamp(71px,19.8cqw,90px);--base:6px;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;padding-top:8px;position:relative}
 .mx-chart:focus-visible{outline:2px solid #2065de;outline-offset:5px;border-radius:9px}
 .mx-plot{position:relative;height:clamp(163px,min(53cqw,24.8svh),253px)}
 .mx-track,.mx-bars,.mx-dates{margin:0 var(--axis) 0 var(--base);position:relative}
