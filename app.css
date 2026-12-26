@@ -7635,7 +7635,7 @@ body :is(.screen.is-hm,.intro-home) .hm-scene[data-scene]{--summit-size:cover;--
 .hm-scene[data-scene]>.hm-atmos,.hm-scene[data-scene]>.hm-foothill{display:none}
 .hm-scene[data-scene]{isolation:isolate}
 .hm-scene[data-scene]::before,.hm-scene[data-scene]::after{z-index:1}
-.bd-film{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .5s;pointer-events:none}
+.bd-film{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .12s linear;pointer-events:none}
 .bd-film.is-on{opacity:1}
 .bd-film::-webkit-media-controls{display:none!important}
 .hm-scene:not([data-scene=photo])[data-scene]{--bd-shade:.10;--bd-low:.45}

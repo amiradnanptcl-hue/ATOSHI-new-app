@@ -7057,6 +7057,10 @@ const startAtoshi=(async function() {
       v.className = 'bd-film'; v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.tabIndex = -1; v.preload = 'auto';
       v.disablePictureInPicture = true; v.setAttribute('disableremoteplayback', '');
       for (const a of ['muted', 'playsinline', 'webkit-playsinline', 'x5-playsinline']) v.setAttribute(a, '');
+      // The still is the film's first picture, and the film takes its place with that picture. A moment later, or in a slow fade,
+      // whatever flies in it would be seen twice.
+      const first = () => { if (v.paused) v.requestVideoFrameCallback(first); else v.classList.add('is-on'); };
+      v.requestVideoFrameCallback?.(first);
       v.addEventListener('timeupdate', () => { if (v.currentTime > 0) v.classList.add('is-on'); });
       v.addEventListener('error', () => v.classList.remove('is-on'));
       v.src = atoshiFile('scene/' + k + (smallScreen ? '-s' : '') + '.mp4');
