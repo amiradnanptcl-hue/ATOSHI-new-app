@@ -1,0 +1,30 @@
+Backgrounds of the Home screen: 3D models and pictures by others
+
+The scenes were built and drawn for this app. The works below are part of them. They were changed for it:
+new materials, colours and light, parts taken off or moved, put into new scenes.
+
+CC Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+  Space Station, the astronaut
+    "Animated Floating Astronaut in Space Suit Loop" by LasquetiSpice
+    https://sketchfab.com/3d-models/animated-floating-astronaut-in-space-suit-loop-e2c4b146e58141e4b87917456a9970b1
+
+  New York, the air taxi
+    "Sci-Fi Fighter Jet Vehicle with Missile weapons" by gbarzu
+    https://sketchfab.com/3d-models/none-2a6076e4a513458c9f0a4e9b13452f6f
+
+  Mars City, towers, all by Scarecrow_original
+    "Sci-fi Building 2"   https://sketchfab.com/3d-models/none-3559c3a0038f4c5f94335707ccff8217
+    "Sci-fi Building 4"   https://sketchfab.com/3d-models/none-a07af3b8c6c045d89a37a3b3cde7be1b
+    "Sci-fi Building 6"   https://sketchfab.com/3d-models/none-e1ec43d7bf1146789553000f49e7e060
+    "Sci-fi building 7"   https://sketchfab.com/3d-models/none-b26b4ace15bd48259fcf235d31eec7c8
+    "Sci-fi Building 8"   https://sketchfab.com/3d-models/none-72ebdbce039d40b790ae47570d8e6042
+    "Sci-fi Building 9"   https://sketchfab.com/3d-models/none-c685e8f984d84f2e94137e6f576e9570
+    "Sci-fi Building 11"  https://sketchfab.com/3d-models/none-d3029779c7e54ee6afa3890b42a32098
+
+Free to use, named with thanks
+
+  NASA: space station and space shuttle (3D models), city lights at night (Black Marble), clouds (VIIRS), maps of the Earth.
+        NASA has no part in this app and does not endorse it.
+  Poly Haven: skies, ground and rocks (CC0)
+  Pexels: photographs of a skyline (40100342), the Statue of Liberty (887848) and a mountain ridge (18717303)
