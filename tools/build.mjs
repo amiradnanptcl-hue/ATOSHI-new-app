@@ -21,7 +21,9 @@ import { brotliCompressSync } from 'node:zlib';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
 const FOLDERS = ['a', 'game', 'hall', 'intro', 'invite', 'life', 'mine', 'offers', 'profile', 'reward', 'rights', 'scene', 'side', 'wallet'];
-const ROOT_FILES = ['icon.png', 'og.jpg'];
+// The picture chat apps show beside the link. They remember it by its name, so a new picture needs a new name here and in index.html;
+// og.jpg holds the same picture for whoever still asks for the first name.
+const ROOT_FILES = ['icon.png', 'og.jpg', 'share-2026-12.jpg'];
 
 const read = name => readFile(path.join(root, name), 'utf8');
 const short = data => createHash('sha256').update(data).digest('hex').slice(0, 10);
