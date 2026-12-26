@@ -1701,7 +1701,7 @@ const startAtoshi=(async function() {
     var grid = $('boostDots'), cells = '';
     for (var d = 0; d < 30; d++) cells += '<i class="' + (d < S.boost ? 'is-on' : '') + (d === S.boost - 1 ? ' is-last' : '') + '"></i>';
     if (grid&&grid.dataset.boost!==String(S.boost)){grid.dataset.boost=S.boost;grid.innerHTML=cells;}
-    setB('usd', S.hidden ? '\u2022\u2022\u2022' : (t * PRICE).toFixed(4));
+    setB('usd', S.hidden ? '\u2022\u2022\u2022' : (t * PRICE).toFixed(3));
     each('[data-role="qaDots"]', function (el) {
       if(el.dataset.size===String(S.circle.length))return;
       el.dataset.size=S.circle.length;
@@ -2745,7 +2745,7 @@ const startAtoshi=(async function() {
   function paintMore() {
     var usdAll = total() * PRICE + S.atollar;
     setB('rightsN', S.rights.length ? S.rights.length + ' active' : 'Benefit cards');
-    setB('usd', S.hidden ? '•••' : usdAll.toFixed(4));
+    setB('usd', S.hidden ? '•••' : usdAll.toFixed(3));
   }
   function refreshScreens(){
     for(const id of LIVE){
@@ -3378,7 +3378,7 @@ const startAtoshi=(async function() {
   paintMore = function () {
     paintB1();
     var usdAll = total() * PRICE + S.atollar + S.usdtBal;
-    setB('usd', S.hidden ? '•••' : usdAll.toFixed(4));
+    setB('usd', S.hidden ? '•••' : usdAll.toFixed(3));
   };
   // =====================================================================
   if(shareFrames)await paintBreak();
@@ -4852,7 +4852,7 @@ const startAtoshi=(async function() {
       var parts = atos(v).split('.');
       role('balInt').textContent = S.hidden ? '••••••' : parts[0];
       role('balDec').textContent = S.hidden ? '' : '.' + parts[1];
-      role('balUsd').textContent = S.hidden ? '•••' : (v * PRICE).toFixed(4);
+      role('balUsd').textContent = S.hidden ? '•••' : (v * PRICE).toFixed(3);
     }
     // Drawn beforehand is not open yet: the clock and the count wait until it is. Read from the classes, because the clock
     // asks at every step and offsetParent would make the browser lay the page out for the answer.
@@ -7041,11 +7041,11 @@ const startAtoshi=(async function() {
   // It is the default. Six moving worlds, and a photo of the user's own, are chosen on Profile: "Change Background".
   // The choice is kept on this phone. The photo never leaves it.
   const SCENES = {
-    default: ['Default', '預設'], newyork: ['New York', '未來紐約'], mars: ['Mars City', '火星城'], orbit: ['Space Station', '太空站'],
+    default: ['Default', '預設'], newyork: ['New York', '紐約'], mars: ['Mars City', '火星城'], orbit: ['Space Station', '太空站'],
     chain: ['Blockchain', '區塊鏈'], city: ['Future City', '未來之城'], tech: ['Tech Core', '科技核心'], photo: ['Your Photo', '你的照片']
   };
   const backdrop = (() => {
-    const KEY = 'atoshi-background', css = document.head.appendChild(document.createElement('style'));
+    const KEY = 'atoshi-background', PICK = KEY + '-2', css = document.head.appendChild(document.createElement('style'));
     let id = 'default', photo = null, home = null;
     const file = k => k === 'default' ? TH.h_scene : k === 'photo' ? photo?.url || '' : atoshiFile('scene/' + k + (smallScreen ? '-s' : '') + '.webp');
     const thumb = k => k === 'photo' ? photo?.url || '' : atoshiFile('scene/thumb-' + k + '.webp');
@@ -7111,10 +7111,10 @@ const startAtoshi=(async function() {
       if (home && (id !== 'photo' || photo)) dress(home, id);
       roll();
     }
-    const keep = () => { try { localStorage.setItem(KEY, id); } catch {} };
-    // Eight earlier worlds were replaced on 25 Dec 2026. Whoever had chosen one of them sees the one that took its place.
-    const newer = { gate: 'orbit', planet: 'mars', bubble: 'chain', valley: 'newyork', galaxy: 'orbit', ring: 'mars', void: 'newyork', earth: 'chain' };
-    try { const kept = localStorage.getItem(KEY), last = newer[kept] || kept; if (Object.hasOwn(SCENES, last || '')) id = last; } catch {}
+    const keep = () => { try { localStorage.setItem(PICK, id); } catch {} };
+    // Everyone opens the app on the mountain, until they choose another background on Profile. What was chosen before
+    // 26 Dec 2026 (under the old key) does not count any more: the worlds behind those names were all made again.
+    try { const kept = localStorage.getItem(PICK); if (Object.hasOwn(SCENES, kept || '')) id = kept; else localStorage.removeItem(KEY); } catch {}
     // The photo comes out of the phone's storage while the opening plays. If it is gone, the default is back.
     const ready = store('readonly', s => s.get('photo')).then(p => { if (p && !photo) hold(p); }, () => {}).then(() => {
       if (id === 'photo') { if (!photo) id = 'default'; paint(); }
@@ -12150,7 +12150,7 @@ function installAssistSheetB49(I) {
     const defs=`<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>${[['Blue','779fff','124af0'],['Sky','66edff','1282f4'],['Red','ff5858','c40829'],['Lilac','c59aff','6230e2'],['Teal','50dfd5','0091ba']].map(([k,a,b])=>`<linearGradient id="wa${k}" x2=".5" y2="1"><stop stop-color="#${a}"/><stop offset="1" stop-color="#${b}"/></linearGradient>`).join('')}</defs></svg>`;
     const artIcon=k=>`<svg aria-hidden="true" class="wa-art" viewBox="0 0 48 48">${art[k]}</svg>`;
     const value=x=>S.hidden?'••••••':x;
-    const us=n=>value(num(n,4,4));
+    const us=n=>value(num(n,3,3));
     const walletTotal=()=>total()*PRICE+S.atollar+S.usdtBal;
     function mark(k){
       if(k==='arriving')return `<i class="wa-mark wa-arriving">${icon('arrival')}</i>`;
@@ -12201,7 +12201,7 @@ function installAssistSheetB49(I) {
         header.querySelector('.wa-equivalent').textContent=assetEstimate(cn.k);
       }
       homes.forEach(h=>h.refreshBalance());
-      setB('usd',S.hidden?'•••':walletTotal().toFixed(4));
+      setB('usd',S.hidden?'•••':walletTotal().toFixed(3));
     };
     function row(k,name,hint){
       const id=k==='verified'?'accVerified':k==='verifying'?'accVerifying':'';
