@@ -1046,32 +1046,25 @@ const startAtoshi=(async function() {
     return { rev: steps => attempt('Turning coin', () => rev(steps)), stop: () => attempt('Turning coin', stop) };
   }
 
-  // =====================================================================  // 7. The daily opening. All coins here are illustrations. No account state is touched.
+  // =====================================================================
+  // 7. The opening. The film in index.html shows the word ATOSHI, then its coin flies up and Welcome takes over from it.
   if(shareFrames)await paintBreak();
   var Intro = (function () {
-    const scr=SC.opening.el,visual=scr.querySelector('.ore-stage'),flare=document.querySelector('.ore-flare');
-    const horizon=scr.querySelector('.ore-horizon'),earth=horizon.querySelector('canvas');
-    const canvas=visual.querySelector('canvas'),poster=visual.querySelector('.ore-emblem img'),quiet=calm||!!navigator.connection?.saveData;
-    let timers=[],after=null,run=0,started=0,raf=0,day=0,assets={};
-    // An error in the show must not keep anyone out of the app: the opening ends there.
+    const scr=SC.opening.el,clip=scr.querySelector('video');
+    // Moments of the film in seconds: the line below the word goes, the coin has landed.
+    const PART=3.24,LANDED=4.12;
+    let timers=[],after=null,run=0;
+    // An error in the opening must not keep anyone out of the app: it ends there.
     function safely(part){try{part()}catch(e){console.error('Opening',e);skip()}}
     function schedule(fn,ms){timers.push(setTimeout(safely,ms,fn));}
-    function clear(keepAssets=false){
-      ++run;
-      timers.forEach(clearTimeout);timers=[];
-      cancelAnimationFrame(raf);raf=0;
-      if(!keepAssets)assets={};
-      visual.classList.remove('is-ready');
-      canvas.width=canvas.height=earth.width=earth.height=1;
-      horizon.classList.remove('has-sky');
-    }
+    function clear(){++run;timers.forEach(clearTimeout);timers=[];}
     function release(){
       const launch=scr.launch;
       if(!launch)return;
-      launch.closed=true;launch.detach();launch.uncover?.();
-      const clip=scr.querySelector('video.ore-film');
+      launch.closed=true;launch.detach();
       if(clip.hasAttribute('src')){clip.pause();clip.removeAttribute('src');clip.load()}
-      scr.classList.remove('ore-cinema');
+      scr.querySelectorAll('.ore-still').forEach(still=>still.remove());
+      scr.classList.remove('ore-cinema','ore-told','is-parting');
       scr.launch=null;
     }
     function end(){
@@ -1085,23 +1078,6 @@ const startAtoshi=(async function() {
       if(after)end();
       else if(view==='app'&&cur()==='opening'){attempt('Opening',clear);S.done.opening=true;stack=[S.signedIn?'home':'welcome'];show(cur(),'none');markPath();}
     }
-    function prepare(){
-      const d=new Date();
-      day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
-      visual.dataset.sky=day%3;visual.toggleAttribute('data-still',quiet);
-      if(!scr.launch&&!poster.hasAttribute('src')){
-        poster.onload=()=>visual.classList.add('has-emblem');
-        poster.src='./intro/atos-640.webp';
-      }
-      if(!quiet&&!scr.launch)for(const k of ['medal','check','play','shop','gift','mine','trophy','ami','kai','sol']){
-        if(assets[k])continue;
-        const image=assets[k]=new Image();
-        image.decoding='async';
-        image.fetchPriority=k==='medal'||k==='check'?'high':['ami','kai','sol'].includes(k)?'low':'auto';
-        image.src=assetAt(k==='trophy'?'hall/trophy-orbit.webp':'intro/'+k+'.webp');
-        if(image.decode)image.decode().catch(()=>{});
-      }
-    }
     function arm(go){
       const id=run;
       queueMicrotask(()=>safely(()=>{
@@ -1111,447 +1087,17 @@ const startAtoshi=(async function() {
         if(scr.launch){
           scr.launch.detach();
           if(scr.launch.skip){release();Intro.skip();if(needsAccountRender)setTimeout(warmAccount,350);return}
-          scr.launch.check?.();
-          // A film that is only late: its still stays for up to 4.5 s, and Welcome is drawn behind it meanwhile. Only a
-          // film that failed is replaced by the drawn version, which takes 3.5 MB of pictures.
-          if(!scr.launch.native&&!quiet){
-            if(scr.launch.media&&!scr.launch.failed)scr.launch.at=performance.now()+600;
-            else release();
-          }
         }
         go();
       }));
     }
-    function film(){
-      if(quiet)return;
-      const id=run,c=canvas.getContext('2d',{alpha:true});
-      if(!c)return;
-      const pi=Math.PI,cos=Math.cos,sin=Math.sin,clamp=x=>Math.min(1,Math.max(0,x));
-      const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
-      const ready=k=>assets[k]?.naturalWidth>0&&assets[k].complete;
-      let rand=day;
-      const random=()=>((rand=rand*16807%2147483647)/2147483647);
-      const sky=Array.from({length:44},()=>[random(),random()*.59,random(),random()*pi*2]);
-      const shines=new Map();
-      function halo(col,x,y,r,amount){
-        if(amount<=0||r<.1)return;
-        if(!shines.has(col)){
-          const a=document.createElement('canvas');a.width=a.height=192;
-          const g=a.getContext('2d'),grad=g.createRadialGradient(96,96,0,96,96,96);
-          for(const [p,s] of [[0,'ff'],[.17,'b0'],[.43,'45'],[.74,'0d'],[1,'00']])grad.addColorStop(p,col+s);
-          g.fillStyle=grad;g.fillRect(0,0,192,192);shines.set(col,a);
-        }
-        c.globalAlpha=clamp(amount);c.drawImage(shines.get(col),x-r,y-r,r*2,r*2);c.globalAlpha=1;
-      }
-      function star(x,y,r,alpha,color='#fff'){
-        if(alpha<=0||r<=0)return;
-        c.globalAlpha=clamp(alpha);c.fillStyle=color;c.beginPath();
-        if(r<2)c.arc(x,y,r,0,pi*2);
-        else{
-          c.moveTo(x,y-r);
-          c.quadraticCurveTo(x+.12*r,y-.09*r,x+.82*r,y);
-          c.quadraticCurveTo(x+.12*r,y+.09*r,x,y+r);
-          c.quadraticCurveTo(x-.12*r,y+.09*r,x-.82*r,y);
-          c.quadraticCurveTo(x-.12*r,y-.09*r,x,y-r);
-        }
-        c.fill();c.globalAlpha=1;
-      }
-      function sprite(k,f,x,y,w,a=1,rot=0){
-        if(!ready(k)||a<=0||w<=0)return;
-        const sheet=assets[k],cols=k==='medal'?7:k==='trophy'?6:5,size=sheet.naturalWidth/cols;
-        const n=Math.min(k==='medal'?41:k==='trophy'?32:24,Math.max(0,Math.round(f)-1));
-        c.save();c.translate(x,y);c.rotate(rot);c.globalAlpha=clamp(a);
-        c.drawImage(sheet,(n%cols)*size,Math.floor(n/cols)*size,size,size,-w/2,-w/2,w,w);
-        c.restore();
-      }
-      let W,H,D,prior=0;
-      // Project Natural Earth's public-domain land outlines onto the visible limb.
-      // Cache the lights and sea. Only the people, signals and rim light move.
-      const coast=[[13,40],[13,39],[13,39,110,115],[13,39,106,113],[12,39,106,107],[12,39,104,106],[11,40,102,106,115,115],[10,40,102,106,111,112,112,116],[9,41,101,105,110,116],[9,42,100,104,109,116],[9,43,99,104,109,116],[9,44,99,103,109,116],[10,45,98,102,103,104,110,110,111,116],[10,47,97,100,101,103,112,116],[9,48,96,99,101,103,114,116],[-9,-6,-3,-1,5,48,95,98,100,103,115,116],[-11,1,5,49,80,80,100,102],[-12,50,80,82,100,101],[-13,50,78,78,80,82,98,98,99,100],[-13,50,77,78,80,81,98,100,105,106],[-14,51,76,79,99,99,105,107],[-15,44,47,51,76,80,99,100,103,108],[-16,43,51,51,75,80,98,100,103,109],[-17,43,43,45,75,80,99,100,101,109],[-17,42,43,48,48,49,75,80,98,109],[-17,40,43,51,74,80,98,109],[-17,39,43,52,74,81,94,96,98,108],[-16,39,42,54,54,55,73,82,94,107],[-16,38,42,56,73,84,94,106],[-16,37,41,58,73,85,94,106,109,110],[-16,37,40,58,73,86,93,106,110,111],[-17,37,39,59,70,72,73,87,92,107,110,111],[-17,37,39,60,69,89,89,90,90,90,92,113],[-16,36,39,59,69,116],[-16,36,38,57,67,116],[-15,35,37,51,51,52,55,56,67,116],[-15,34,37,50,51,51,56,56,57,116],[-14,34,36,50,53,56,57,116],[-13,33,34,34,35,49,51,116],[-11,33,33,35,35,48,51,116],[-10,49,50,50,50,116],[-10,17,20,29,29,32,32,33,34,116],[-9,15,20,24,35,116],[-9,12,35,116],[-7,10,36,116],[-6,11,25,26,32,34,36,116],[-6,-5,0,11,36,116],[-9,-8,-7,-2,6,8,9,10,11,11,14,15,22,23,27,51,54,116],[-9,-1,13,15,16,16,21,24,27,49,54,116],[-9,0,9,9,16,17,21,23,27,49,54,116],[-9,0,8,10,15,17,18,18,20,23,23,24,27,50,53,116],[-9,1,9,9,14,17,19,28,29,38,39,49,55,116],[-9,3,9,9,12,15,19,28,33,35,42,48,52,53,54,116],[-9,3,9,9,10,14,17,28,41,47,52,116],[-1,8,10,13,15,29,39,47,51,116],[-1,12,14,14,15,30,34,36,37,47,51,116],[-1,30,33,35,38,49,53,116],[-2,37,39,51,51,116],[-4,116],[-2,116],[-5,-5,1,116],[-5,1,2,116],[-10,-8,-5,1,4,116],[-9,-6,-5,0,5,116],[-9,-6,-3,0,9,14,15,116],[-8,-6,-5,-1,8,10,12,12,20,116],[-6,-3,8,10,12,12,13,15,21,116],[-6,-2,8,10,12,16,21,116],[-6,-4,11,17,24,116],[6,10,11,18,23,116],[5,19,23,24,29,116],[5,17,21,116],[5,17,21,116]];
-      const g=earth.getContext('2d',{alpha:true}),world=document.createElement('canvas');
-      let bottom=0,radius=0,crest=0,hubs=[],compact=0;
-      const rimY=x=>crest+radius-Math.sqrt(Math.max(0,radius*radius-(x-W/2)**2));
-      // Reuse the soft lights for the moving signals instead of making
-      // several dozen gradients for every frame.
-      const lights=new Map();
-      function lamp(ctx,x,y,r,tint,power){
-        if(r<.1||power<=0)return;
-        if(!lights.has(tint)){
-          const bulb=document.createElement('canvas');bulb.width=bulb.height=128;
-          const b=bulb.getContext('2d'),spot=b.createRadialGradient(64,64,0,64,64,64);
-          for(const [t,alpha]of [[0,'ff'],[.12,'ca'],[.4,'47'],[.8,'0a'],[1,'00']])spot.addColorStop(t,tint+alpha);
-          b.fillStyle=spot;b.fillRect(0,0,128,128);lights.set(tint,bulb);
-        }
-        ctx.globalAlpha=clamp(power);ctx.drawImage(lights.get(tint),x-r,y-r,2*r,2*r);ctx.globalAlpha=1;
-      }
-      function setWorld(scale){
-        if(!g)return;
-        bottom=H*.24;crest=H*.136;radius=W*1.074;compact=clamp((W/H-.475)/.085);
-        world.width=earth.width=Math.round(W*scale);world.height=earth.height=Math.ceil(bottom*scale);
-        const m=world.getContext('2d');if(!m)return;
-        m.scale(scale,scale);g.setTransform(scale,0,0,scale,0,0);
-        const r=radius,cx=W/2,cy=crest+r;
-        const glow=m.createRadialGradient(cx,cy,r*.7,cx,cy,r*1.16);
-        for(const [k,v]of [[0,'#052570'],[.235,'#04358a'],[.4,'#005bba'],[.553,'#109de4'],[.625,'#39d8ff'],[.645,'#aeffff'],[.653,'#ffffff'],[.656,'#baffffce'],[.678,'#65ebff66'],[.772,'#32e7ff13'],[1,'#34ecff00']])glow.addColorStop(k,v);
-        m.fillStyle=glow;m.fillRect(0,0,W,bottom);
-        m.save();m.beginPath();m.arc(cx,cy,r-.6,0,pi*2);m.clip();
-        const rad=pi/180,tilt=-43*rad;
-        function projected(lat,lon){
-          const a=lat*rad,b=(lon-54)*rad,z=cos(a)*cos(b);
-          const front=sin(a)*sin(tilt)+z*cos(tilt);
-          const x=cx+r*cos(a)*sin(b),y=cy-r*(sin(a)*cos(tilt)-z*sin(tilt));
-          return front>=.028&&x>=-5&&x<=W+5&&y<=bottom+6?[x,y,front]:null;
-        }
-        let seed=8125;
-        const sample=()=>((seed=seed*16807%2147483647)/2147483647);
-        for(let i=0;i<coast.length;i++){
-          const row=coast[i];
-          for(let j=0;j<row.length;j+=2){
-            for(let u=row[j];u<row[j+1];u+=.84){
-              const p=projected(i-10,u);
-              if(!p)continue;
-              const [x,y,z]=p,sz=.52+z*1.17;
-              m.fillStyle='#76e7ff';m.globalAlpha=.31+sample()*.45;
-              m.beginPath();m.ellipse(x,y,sz*W/305,sz*(.41+z)*W/340,0,0,2*pi);m.fill();
-              if(sample()>.775){
-                m.fillStyle=sample()<.58?'#fff1b7':'#eaffff';
-                m.fillRect(x+sample()*3,y+sample(),1.18,1.04);
-              }
-            }
-          }
-        }
-        m.globalAlpha=1;
-        const places=[[25.2,55.27],[19.08,72.88],[28.6,77.2],[30.04,31.24],[41,28.9],[24.7,46.7],[33.7,73.1],[12.98,77.58],[35.7,51.4],[33.3,44.4],[21.5,39.2],[40.4,49.9],[23.59,58.4],[24.9,67.1],[32.1,34.8],[31.5,74.3],[36.8,10.2],[15.55,32.53],[6.93,79.85]];
-        hubs=places.map(p=>projected(...p)).filter(Boolean);
-        for(const [x,y] of hubs){
-          lamp(m,x,y,.046*D,'#55cfff',.87);lamp(m,x,y,.019*D,'#ffc460',1);
-          m.fillStyle='#fff7c7';m.beginPath();m.arc(x,y,1.35,0,pi*2);m.fill();
-          for(let i=0;i<32;i++){
-            const t=sample()*pi*2,d=sample()**2*.039*W;
-            m.globalAlpha=sample()*.83;m.fillRect(x+cos(t)*d,y+.64*sin(t)*d,1.2,1);
-          }
-          m.globalAlpha=1;
-        }
-        m.restore();horizon.classList.add('has-sky');
-      }
-      const friends=[['ami',.214,1.44,.249],['sol',.787,1.948,.256],['kai',.501,2.371,.277]];
-      const hello={};
-      function greetings(t){
-        if(!g||!bottom||t>4.86)return;
-        g.clearRect(0,0,W,bottom);
-        const rise=H*.03*(1-smooth(t/1.19)),sun=.55+.37*sin(t*1.76+1.713);
-        g.save();g.translate(0,rise);
-        // Signals travel along the curved surface independently of the headline.
-        for(let i=0;i<5;i++){
-          const v=(i*.197+.084*t)%1,x=W*v,y=rimY(x);
-          const twinkle=sin(pi*v)*(.54+.43*cos(2.1*t+i));
-          lamp(g,x,y-2,D*.121,'#91fffc',twinkle*.72);
-        }
-        for(const [key,u,start,sz]of friends){
-          if(!ready(key)||t<start)continue;
-          if(hello[key]===undefined)hello[key]=Math.max(start,t-.036);
-          const age=t-hello[key],pop=clamp(age/.541),wave=clamp((age-.11)/1.39);
-          const opacity=smooth(pop*1.3),up=smooth(pop)+.126*pop*sin(pi*pop);
-          const frame=Math.round(24*wave),img=assets[key],cs=img.naturalWidth/5;
-          const x=u*W,y=rimY(x),w=sz*Math.min(W,.529*H)*(1-compact*(key==='kai' ? .125 : .066));
-          const lift=(up*.706-.356)*w+sin(age*3.2)*.008*D;
-          const tilt=Math.asin((x-W/2)/radius);
-          lamp(g,x,y-w*.11,w*.86,'#aef9ff',opacity*.49);
-          g.save();g.translate(x,y);g.rotate(tilt*.47);g.globalAlpha=opacity;
-          g.drawImage(img,(frame%5)*cs,Math.floor(frame/5)*cs,cs,cs,-w/2,-lift-w/2,w,w);
-          g.restore();
-        }
-        g.save();g.setTransform(1,0,0,1,0,rise*earth.height/bottom);
-        g.drawImage(world,0,0);g.restore();
-        g.save();g.beginPath();g.arc(W*.5,crest+radius,radius,0,2*pi);g.clip();
-        g.globalCompositeOperation='lighter';
-        for(let j=0;j<hubs.length;j++){
-          const [x,y]=hubs[j];
-          const fire=.55+.45*cos(t*4.2+j*1.67);
-          lamp(g,x,y,6+6*fire,'#ffba44',fire*.39);
-        }
-        for(const [from,to,h,shift]of [[3,0,.094,.45],[1,0,.045,.85],[0,2,.069,.103],[4,6,.076,.63],[5,1,.052,.356]]){
-          const a=hubs[from],b=hubs[to];
-          if(!a||!b)continue;
-          const mx=(a[0]+b[0])*.5,my=Math.min(a[1],b[1])-h*D;
-          g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(mx,my,b[0],b[1]);
-          g.lineWidth=.84;g.strokeStyle='#b1f9ff78';g.stroke();
-          const k=(t*.5+shift)%1,inv=1-k;
-          const x=a[0]*inv*inv+2*inv*k*mx+b[0]*k*k,y=a[1]*inv*inv+2*inv*k*my+b[1]*k*k;
-          lamp(g,x,y,D*.021,'#ffcb70',sin(pi*k));
-          g.fillStyle='#fff7d4';g.beginPath();g.arc(x,y,1.43,0,2*pi);g.fill();
-        }
-        g.restore();
-        const dawnX=W*(.22+.56*smooth(t/4));
-        g.globalCompositeOperation='lighter';
-        lamp(g,dawnX,rimY(dawnX),D*.2,'#7eeaff',.37*sun);
-        lamp(g,dawnX,rimY(dawnX),D*.073,'#ffb245',sun);
-        g.restore();
-      }
-
-
-      function size(){
-        W=scr.clientWidth;H=scr.clientHeight;
-        if(!W||!H)return;
-        const ratio=Math.min(2,devicePixelRatio||1,744/W,1540/H);
-        canvas.width=Math.round(W*ratio);canvas.height=Math.ceil(H*ratio*.606);
-        c.setTransform(ratio,0,0,ratio,0,0);c.lineCap='round';
-        D=Math.min(W,H*.564);
-        setWorld(Math.min(ratio,1.55));
-      }
-      size();
-      // The final arc brings Life, Rewards Hall and Games out of the coin.
-      const destinations=[['shop',-.31,.399,.224],['play',.307,.39,.252],['trophy',0,.466,.25]];
-      function spotlight(t,cx,cy){
-        if(t<2.79||t>4.59)return;
-        for(let i=0;i<destinations.length;i++){
-          const [key,dx,dy,sz]=destinations[i],dt=t-2.79-i*.085;
-          if(dt<=0||!ready(key))continue;
-          const u=clamp(dt/.56),away=smooth((t-4.066-i*.037)/.372);
-          const v=(1-away)*(1-(1-u)**3);
-          if(v<.002)continue;
-          const lift=sin(pi*u),turn=sin(pi*clamp(dt/1.36)),side=D*sz*v*(1+.076*lift);
-          const x=cx+D*v*(dx*(1+.045*lift)+.009*sin(dt*4+i)),y=cy+v*(H*dy-cy-D*(.049*lift+.013*cos(dt*4+i)));
-          const a=clamp(1.3*v),roll=(i===0?-.115:i===1?.12:0)+.056*sin(4*dt+i)+.34*(1-u)*(i===0?-1:1);
-          const frame=key==='trophy'?17+12*sin(4.3*dt-2.4):1+24*smooth(dt/1.35);
-          halo('#00529d',x,y+.16*side,side*.67,a*.61);
-          halo('#e9fdff',x,y,side*.72,.34*turn);
-          sprite(key,frame,x,y,side,a,roll);
-          const flash=sin(pi*clamp((dt-.36)/.62));
-          star(x+side*(i===0?-.38:.36),y-side*.28,side*.105*flash,a*.93,'#fffbe5');
-        }
-      }
-      const revealY=parseFloat(scr.style.getPropertyValue('--ore-y'))/100||.276;
-      // One continuous gesture. Each knot in the silk is an action cue.
-      // The upper fold passes behind the coin. The lower one turns towards us.
-      const middle=[['play','shop','gift'],['shop','gift','play'],['gift','play','shop']][day%3];
-      const order=['check',...middle,'mine'];
-      const path=[
-        [.436,.185, .643,.083, .921,.11, .819,.21],
-        [.819,.21, .717,.31, .451,.302, .276,.369],
-        [.276,.369, .151,.417, .085,.455, .173,.499],
-        [.173,.499, .309,.559, .673,.29, .801,.348],
-        [.801,.348, .935,.406, .74,.505, .564,.529],
-        [.564,.529, .294,.566, .110,.583, -.177,.394]
-      ];
-      const stride=32,N=path.length*stride,beam=[];
-      for(let n=0;n<=N;n++){
-        const v=Math.min(path.length-1,Math.floor(n/stride)),u=n/stride-v,b=1-u;
-        const p=path[v],calc=j=>p[j]*b*b*b+3*p[j+2]*u*b*b+3*p[j+4]*b*u*u+p[j+6]*u*u*u;
-        beam.push({u:n/stride,l:calc(0)-.5,h:calc(1),x:0,y:0,ox:0,oy:0});
-      }
-      const specks=Array.from({length:43},()=>[random()*6,random()*2-1,random(),random()]);
-      const first=.377,period=.511;
-      const began={},scaleByDepth=[.218,.198,.227,.218,.269];
-      const lift=[.026,.024,.019,.021,.036];
-      const pointer=p=>Math.min(N,Math.max(0,Math.round(p*stride)));
-      function shape(t,fold,front){
-        const cx=W*.5;
-        for(const p of beam){
-          const {u,l,h}=p;
-          const turn=smooth(fold*1.42-.093*u);
-          const a=.21*sin(t*1.76-u*1.931)+.2*cos(1.1*t+u*2.71);
-          const x=l+.018*sin(2.9*u-2.21*t)+.009*cos(4.23*u+t);
-          const y=h+(.011*sin(u*2.51-t*2.673)+.009*cos(2*u+t*2.341))*D/H;
-          p.x=cx+D*(x*(1-turn)+.176*sin(u*1.16+4.2*fold)*sin(pi*turn));
-          p.y=H*(y*(1-turn)+.255*turn)-D*.068*sin(pi*turn);
-          p.bend=smooth((u-fold*5.5+.42)*2.35)*smooth((front+.055-u)*2.14)*(.036+.0039*u)*cos(u*1.548-.92*t+.68+a)*D*(1-turn);
-          p.lift=smooth((u-fold*5.5+.42)*2.35)*smooth((front+.055-u)*2.14)*(.019+.005*u)*D*(1-turn)*sin(2.371*u-t*1.76+.3);
-        }
-        for(let j=0;j<=N;j++){
-          const p=beam[j],a=beam[Math.max(0,j-1)],b=beam[Math.min(N,j+1)];
-          const dx=b.x-a.x,dy=b.y-a.y,v=p.bend/(Math.sqrt(dx*dx+dy*dy)||1);
-          p.ox=-v*dy;p.oy=v*dx;
-        }
-      }
-      // Draw both faces of the turning ribbon using continuous strips. Two narrow
-      // filaments catch the light along the edges, with a moving strand of gold.
-      function band(lo,hi,a,b,paint,alpha,air=0){
-        if(lo>=hi||alpha<.003)return;
-        c.beginPath();
-        for(let n=lo;n<=hi;n++){
-          const p=beam[n];
-          c.lineTo(p.x+p.ox*a,p.y+p.oy*a+p.lift*air);
-        }
-        for(let n=hi;n>=lo;n--){
-          const p=beam[n];
-          c.lineTo(p.x+p.ox*b,p.y+p.oy*b+p.lift*air);
-        }
-        c.globalAlpha=clamp(alpha);c.fillStyle=paint;c.fill();c.globalAlpha=1;
-      }
-      function thread(lo,hi,edge,width,color,alpha,air=0){
-        if(lo>=hi||alpha<.003)return;
-        c.beginPath();
-        for(let n=lo;n<=hi;n++){
-          const p=beam[n];
-          c.lineTo(p.x+p.ox*edge,p.y+p.oy*edge+p.lift*air);
-        }
-        c.lineWidth=width;c.strokeStyle=color;
-        c.globalAlpha=clamp(alpha);c.stroke();c.globalAlpha=1;
-      }
-      function silk(t,front,fold,opacity){
-        if(opacity<=0)return;
-        shape(t,fold,front);
-        const incoming=pointer(front+.018),a=opacity;
-        const g=c.createLinearGradient(0,H*.14,0,H*.56);
-        g.addColorStop(0,'#eeffff');g.addColorStop(.36,'#74f8ff');
-        g.addColorStop(.72,'#ebffff');g.addColorStop(1,'#6ae1ff');
-        const lo=pointer(Math.max(0,fold*5.5-.4));
-        band(lo,incoming,-1.5,1.5,g,.102*a);
-        band(lo,incoming,-1,1,g,.356*a);
-        band(lo,incoming,-.78,-.48,'#068ee9',.235*a);
-        band(lo,incoming,-.46,-.23,'#f3ffff',.207*a);
-        band(lo,incoming,.4,1,'#28eaff',.42*a);
-        band(lo,incoming,-.78,-1,'#edffff',.42*a);
-        band(lo,incoming,.12,.31,'#069ef7',.23*a);
-        thread(lo,incoming,1,1.3,'#e7ffff',.91*a);
-        thread(lo,incoming,-1,1,'#ffffff',.87*a);
-        thread(lo,incoming,1.27,.74,'#e3ffff',.68*a,.57);
-        thread(lo,incoming,-1.68,.78,'#bcfbff',.57*a,-.34);
-        thread(lo,incoming,.13,3.7,'#ffb938',.42*a,.292);
-        thread(lo,incoming,.13,1.75,'#ffeb9d',.98*a,.292);
-        thread(lo,incoming,.22,.74,'#fffcef',.47*a,.49);
-        for(let n=0;n<7;n++){
-          const p=(t*1.39+n*.976)%6.64;
-          const k=pointer(p),m=pointer(p-.394),edge=n%2?-1:1;
-          if(k>incoming||k<lo)continue;
-          thread(Math.max(m,lo),k,edge,2.12,'#ffffff',.81*a);
-          const q=beam[k];
-          star(q.x+edge*q.ox,q.y+edge*q.oy,3.8,.92*a);
-        }
-        for(const [origin,h,z,b] of specks){
-          const phase=(origin+t*(.29+.39*b))%6;
-          if(phase>front-.05||phase<fold*5.5)continue;
-          const u=phase*stride,i=Math.floor(u),p=beam[i],q=beam[i+1],s=h*2.81;
-          const x=p.x+(q.x-p.x)*(u-i)+p.ox*s,y=p.y+(q.y-p.y)*(u-i)+p.oy*s+D*(.042*sin(phase*6.13+h)-.012);
-          if(y>H*.584)continue;
-          star(x,y,z>.91?4.5:.64+z,a*(.55+.443*sin(t*5+z*17)),b>.5?'#fff3a5':'#edffff');
-        }
-        if(front<6.51){
-          const head=clamp(front/6)*N,n=Math.floor(head),s=head-n;
-          const p=beam[n],q=beam[Math.min(n+1,N)];
-          const x=p.x+(q.x-p.x)*s,y=p.y+(q.y-p.y)*s;
-          c.globalCompositeOperation='lighter';
-          for(let j=0;j<4;j++){
-            const start=pointer(front-.565+j*.136);
-            thread(start,n,0,2.39+j*.88,'#ffb532',(.23+.117*j)*a);
-          }
-          halo('#ffba39',x,y,D*.149,.73*a);halo('#fff1a3',x,y,D*.068,.96*a);
-          c.save();c.translate(x,y);c.rotate(t*3.8);star(0,0,D*.056,a);c.restore();
-          c.globalCompositeOperation='source-over';
-        }
-      }
-
-      // On slow first paints, let the light start from the coin. Recover any
-      // missed time gradually before the reveal, keeping the handoff fixed.
-      let previous=0,delay=0,globeTime=-1;
-      function render(now){
-        if(id!==run)return;
-        const elapsed=Math.max(0,(now-started)/1000);
-        if(elapsed<1.12)delay=Math.min(.54,delay+Math.max(0,elapsed-previous-.05));
-        previous=elapsed;
-        const t=elapsed-delay*(1-smooth((elapsed-1.12)/3.04));
-        if(t<4.715)raf=requestAnimationFrame(render);
-        if(now-prior<14||document.hidden)return;
-        prior=now;
-        if(!W||W!==scr.clientWidth||H!==scr.clientHeight)size();
-        if(!W||!H)return;
-        if(t-globeTime>=.031){greetings(t);globeTime=t;}
-        c.clearRect(0,0,W,H);
-        const finish=smooth((t-3.942)/.36),gather=smooth((t-2.44)/.884);
-        const front=(t-first)/period+1,fold=smooth((t-2.492)/.954);
-        const cx=W*.5-.064*D*(1-gather),cy=H*(.184+.061*gather+(revealY-.245)*finish)-D*.007*sin(t*2.43);
-        const enter=smooth(t/.618),round=smooth((t-2.545)/.88);
-        const yaw=(11+16*enter+9*sin(2.946*t-.315)*enter)*(1-round)+24*round;
-        const pose=.059*sin(3.25*t)*(1-round);
-        const d=D*(.446+.008*sin(t*3.41)+(.1-.049*compact)*gather-(.152-.049*compact)*finish);
-        for(const [x,y,z,seed] of sky){
-          const fy=(y+.59-.014*t*(.5+z))%.59;
-          const amount=clamp((.589-fy)*13)*(.48+.415*sin(3*t+seed));
-          star(x*W,fy*H,z>.858?3.2+2.2*z:.64+z*.74,amount);
-        }
-        const light=sin(pi*clamp((t-3.036)/.877));
-        c.globalCompositeOperation='lighter';
-        halo('#b4faff',cx,cy,D*.47,.224+.32*light);
-        c.globalCompositeOperation='source-over';
-        silk(t,front,fold,smooth(t/.216)*(1-smooth((t-2.779)/.524)));
-        for(let i=0;i<5;i++){
-          const k=order[i],dt=t-first-i*period;
-          if(!ready(k)||dt<-.424||t>3.74)continue;
-          if(!(k in began))began[k]=Math.max(0,t-.045,first+i*period-.424);
-          const u=clamp((t-began[k])/.362);
-          const activation=clamp((dt+.373)/.873);
-          const pop=Math.pow(sin(pi*activation),3);
-          const close=smooth((t-2.526-i*.054)/.402);
-          const scale=(smooth(u)+.133*u*sin(pi*u))*(1-close);
-          if(scale<=.001)continue;
-          // A short approach then a much gentler drift in the direction of the light.
-          const at=stride*(i+1-.204*(1-smooth(u))+.044*sin(dt*3.11));
-          const n=Math.floor(at),p=beam[n],q=beam[n+1],size=scaleByDepth[i];
-          const side=D*size*scale*(1+pop*.242)*(k==='play'?1.091:1);
-          const x=p.x+(q.x-p.x)*(at-n);
-          const y=p.y+(q.y-p.y)*(at-n)-D*(lift[i]+.01*pop+.012*sin(3.55*t+i*2.12))*(1-close);
-          const a=clamp(scale*1.9);
-          halo('#004aa1',x,y+side*.205,side*.706,.69*a);
-          halo('#fff8e1',x,y,side*.813,.56*pop*a);
-          sprite(k,1+24*activation,x,y,side,a,.078*sin(t*3.43+i*.94)+.21*(u-1));
-          if(dt>0&&dt<.583){
-            const e=dt/.583;
-            for(let j=0;j<7;j++){
-              const angle=i*1.97+j*2.391,r=D*size*(.365+.39*Math.sqrt(e))*(1+.18*sin(4*j));
-              const sx=x+cos(angle)*r,sy=y+sin(angle)*r;
-              if(sy<.586*H)star(sx,sy,(j%2?6.75:3.1)*sin(pi*e),a,j%2?'#fff3ae':'#ffffff');
-            }
-          }
-        }
-        if(ready('medal')){
-          spotlight(t,cx,cy);
-          halo('#004f95',cx,cy+d*.112,d*.727,.498);
-          sprite('medal',yaw,cx,cy,d,1,pose);
-          if(!visual.classList.contains('is-ready'))visual.classList.add('is-ready');
-          const glint=.13+.87*(.5+.5*sin(t*4.629))**3;
-          const g=-2.26+.512*sin(t*3.118),x=cx+cos(g)*d*.443,y=cy+sin(g)*d*.466;
-          c.globalCompositeOperation='lighter';
-          halo('#ffeba9',x,y,d*.26,.789*glint);star(x,y,d*.098*glint,.94);
-          c.globalCompositeOperation='source-over';
-          // The last strike sends an ATOS coin back to the mark.
-          const fly=clamp((t-2.473)/.562);
-          if(fly>0&&fly<1){
-            const p=fly;
-            const v=1-p,sx=W*.5+.011*D,sy=.513*H;
-            const ax=cx+.444*D,ay=cy+.136*D;
-            const px=sx*v*v+2*ax*v*p+cx*p*p,py=sy*v*v+2*ay*v*p+cy*p*p;
-            const a=sin(p*pi)**.644;
-            c.globalCompositeOperation='lighter';
-            for(let l=1;l<=5;l++){
-              const u=clamp(p-.033*l),w=1-u;
-              halo('#ffb44d',sx*w*w+2*ax*w*u+cx*u*u,sy*w*w+2*ay*w*u+cy*u*u,D*(.085-l*.008),a*(.71-.121*l));
-            }
-            c.globalCompositeOperation='source-over';
-            sprite('medal',2+28*Math.abs(cos(1.516*pi*p)),px,py,D*.116*a,a,p*1.36);
-          }
-          if(light>0){
-            const p=clamp((t-3.19)/.599);
-            c.save();c.translate(cx,cy);c.beginPath();c.arc(0,0,d*.466,0,pi*2);c.clip();
-            c.rotate(.458);
-            const off=d*(p*1.35-.67),sheen=c.createLinearGradient(off-.133*d,0,off+.13*d,0);
-            for(const [w,col]of [[0,'#fffef000'],[.48,'#fff1c252'],[.63,'#fffdf69c'],[.69,'#fffffc37'],[1,'#fff8eb00']])sheen.addColorStop(w,col);
-            c.globalAlpha=light*.77;c.fillStyle=sheen;c.fillRect(-d,-d,2*d,2*d);c.restore();
-            star(cx+d*.385,cy-d*.258,d*.094*light,light);
-          }
-        }
-      }
-      raf=requestAnimationFrame(render);
-    }
-
-
 
     // ----- The next screen -----
     // The first time a phone draws a screen it has to prepare many small drawing programs, and it shows no new picture
     // until they are ready. So the next screen is drawn ahead of time, see-through and a part at a time, while the film
-    // plays. Then it opens in a round window. The window grows and the screen inside is scaled back by the same amount:
-    // both change by transform only, so nothing is drawn again, neither while it opens nor when it takes over.
-    const TINY=.004,OPEN=1500,FRAMES=120,FAINT='.004';
+    // plays. When the film's coin has landed, the screen fades in around it. Only transforms and the opacity of the whole
+    // screen change then, so nothing is drawn again.
+    const FAINT='.004';
     let guest=null;
     function receive(dest){
       const next=SC[dest]?.el,door=next?.querySelector('.entry-door');
@@ -1564,41 +1110,20 @@ const startAtoshi=(async function() {
       while(known.length){const some=known.splice(0,3);quick.push(()=>some.forEach(step=>step()))}
       scr.launch?.copy?.remove();
       guest={next,door,page,moves:[],later:[],turn:40,steps:[...quick,...steps]};
-      // One look through the round window at half size, so that is prepared as well.
-      guest.steps.push(()=>{door.style.transform='scale(.5)';page.style.transform='scale(2)'});
       door.style.opacity=FAINT;
       next.inert=true;next.classList.add('is-arriving');
     }
-    function placeTarget(){
-      const bounds=scr.getBoundingClientRect(),box=guest?.page.querySelector('.entry-coin').getBoundingClientRect(),w=scr.clientWidth,h=scr.clientHeight;
-      if(!box?.width||!bounds.height)return;
-      for(const el of [scr,flare]){
-        el.style.setProperty('--ore-x',((box.left+box.width/2-bounds.left)/bounds.width*100)+'%');
-        el.style.setProperty('--ore-y',((box.top+box.height/2-bounds.top)/bounds.height*100)+'%');
-      }
-      const {door,page}=guest,share=name=>parseFloat(scr.style.getPropertyValue(name))/100;
-      const x=share('--ore-x')*w,y=share('--ore-y')*h,r=1.23*Math.hypot(w,h)/Math.SQRT2;
-      Object.assign(door.style,{inset:'auto',left:x-r+'px',top:y-r+'px',width:2*r+'px',height:2*r+'px',borderRadius:'50%'});
-      Object.assign(page.style,{inset:'auto',left:r-x+'px',top:r-y+'px',width:w+'px',height:h+'px',transformOrigin:x+'px '+y+'px'});
-    }
-    // The visible height changes when a bar of the browser comes or goes: the screen is measured in its own place again.
-    function fit(){
-      if(!guest||!scr.clientWidth)return;
-      for(const el of [guest.door,guest.page])Object.assign(el.style,{inset:'',width:'',height:'',transformOrigin:''});
-      placeTarget();
-    }
     // One part after the other, each once the phone has shown the last one. A slow phone takes several at a time, so that
-    // it is done shortly before the film ends. Then the screen stays out of the way.
+    // it is done shortly before the coin leaves the word. Then the screen stays out of the way.
     function drawAhead(due,ready){
-      if(guest.moves.length)return;   // the window has opened in the meantime and stays visible
-      const {door,page,steps}=guest,from=performance.now(),left=due-from,time=Math.max(1,left-300);
+      if(guest.moves.length)return;   // the screen has come in in the meantime and stays visible
+      const {door,steps}=guest,from=performance.now(),left=due-from,time=Math.max(1,left-300);
       const parts=steps.splice(0,due?Math.ceil(steps.length*Math.min(1,guest.turn/time)):1);
       guest.resting=!parts.length;
       door.style.opacity=parts.length?FAINT:0;
       if(!parts.length){
-        door.style.transform=page.style.transform='';
         if(ready){
-          schedule(ready,Math.max(0,left));
+          ready();
           if(left>500)schedule(soundFX.warm,60);
         }
         return;
@@ -1617,30 +1142,40 @@ const startAtoshi=(async function() {
       const go=()=>{if(waiting&&id===run){waiting=false;next()}};
       requestAnimationFrame(()=>requestAnimationFrame(()=>safely(go)));setTimeout(safely,longest,go);
     }
-    // For a change to the next screen: before its window opens, or once it has taken over.
+    // For a change to the next screen: before it comes in, or once it has taken over.
     function admit(change){
       if(!guest)change();
       else if(guest.moves.length)guest.later.push(change);
       else{guest.steps.push(change);if(guest.resting)drawAhead(0);}
     }
+    // Goes on when the film has come to a moment. A film that stands still for longer than a second is not waited for.
+    function reach(moment,next){
+      const id=run;
+      let at=-1,since;
+      (function look(){
+        if(id!==run)return;
+        const now=performance.now();
+        if(clip.currentTime!==at){at=clip.currentTime;since=now}
+        if(at>=moment||clip.ended||now-since>1000)return safely(next);
+        requestAnimationFrame(look);
+      })();
+    }
+    // Welcome comes in: its own coin starts exactly where the coin of the opening has landed (or still stands, if the film
+    // got stuck) and glides to its place. The white card rises once the screen is all there, so that nothing shines through.
     function openDoor(){
-      if(!guest)return;
-      const {door,page,steps}=guest;
+      const {door,page,steps}=guest,{film}=scr.launch,{tall,coin}=atoshiOpening;
       steps.splice(0).forEach(step=>step());
-      // cubic-bezier(.54,.03,.18,1), worked out here because the two scales have to match in every frame
-      const ease=t=>{
-        let lo=0,hi=1,u=t;
-        for(let i=0;i<22;i++){u=(lo+hi)/2;if(3*(1-u)*(1-u)*u*.54+3*(1-u)*u*u*.18+u*u*u<t)lo=u;else hi=u;}
-        return 3*(1-u)*(1-u)*u*.03+3*(1-u)*u*u+u*u*u;
-      };
-      const grow=[],back=[];
-      for(let i=0;i<=FRAMES;i++){
-        const s=i===FRAMES?1:Math.max(TINY,ease(i/FRAMES));
-        grow.push({transform:`scale(${s})`});back.push({transform:`scale(${1/s})`});
-      }
+      const from=film&&clip.currentTime<LANDED-.2?{x:.464,y:.415,w:.17}:coin;
+      const stage=scr.getBoundingClientRect(),own=page.querySelector('.entry-subject'),to=own.getBoundingClientRect(),local=scr.clientWidth/stage.width;
+      const k=Math.max(stage.width,stage.height/tall);   // the film fills the screen and is cut around the height of the word
+      const dx=stage.left+stage.width/2+(from.x-.5)*k-to.left-to.width/2,dy=stage.top+.415*stage.height+(from.y-.415)*k*tall-to.top-to.height/2;
       door.style.opacity=1;
-      const timing={duration:OPEN,fill:'both'};
-      guest.moves=[door.animate(grow,timing),page.animate(back,timing)];
+      guest.moves=[
+        door.animate([{opacity:0},{opacity:1}],{duration:280,easing:'ease-out',fill:'both'}),
+        own.animate([{transform:`translate(-50%,-50%) translate(${dx*local}px,${dy*local}px) scale(${from.w*k/to.width})`},{transform:'translate(-50%,-50%)'}],
+          {duration:640,delay:90,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'}),
+        page.querySelector('.entry-options').animate([{transform:'translateY(101%)'},{transform:'none'}],{duration:680,delay:180,easing:'cubic-bezier(.3,.1,.1,1)',fill:'both'})
+      ];
       // The phone's graphics chip does this by itself. Meanwhile the page fills in the account and looks through Home.
       schedule(()=>{warmAccount();ahead.draw('home',0,true)},120);
     }
@@ -1652,38 +1187,38 @@ const startAtoshi=(async function() {
       steps.forEach(step=>attempt('Opening',step));
       qsa('[data-late]',page).forEach(n=>delete n.dataset.late);
       moves.forEach(move=>move.cancel());
-      door.style.cssText=page.style.cssText='';
+      door.style.cssText='';
       next.classList.remove('is-arriving');next.inert=false;
-      flare.classList.remove('is-lit');
       later.forEach(change=>attempt('Opening',change));
     }
     function play(dest,then){
       after=then||null;
-      clear(true);settle();prepare();
-      let elapsed=scr.launch?Math.max(0,performance.now()-scr.launch.at):0;
-      if(!scr.launch)scr.classList.remove('is-playing','is-burst','is-reveal');
-      visual.classList.remove('is-ready');
-      if(calm){schedule(end,Math.max(0,900-elapsed));return;}
-      receive(dest);
-      void scr.offsetWidth;
-      placeTarget();
-      scr.classList.add('is-playing');
-      started=performance.now();
-      if(scr.launch)elapsed=Math.max(0,started-scr.launch.at);
-      // The flash, then the window. On a slow start both wait until the screen is drawn, on the film's last picture.
-      const burst=()=>{
-        // The film began in the meantime: it is shown to its end.
-        const left=scr.launch?scr.launch.at+3900-performance.now():0;
-        if(left>0){schedule(burst,left);return}
-        scr.classList.add('is-burst');flare.classList.add('is-lit');
-        schedule(()=>{scr.classList.add('is-reveal');openDoor()},400);
-        schedule(end,2150);
+      clear();settle();
+      if(!scr.launch)scr.begin();
+      const launch=scr.launch;
+      const land=()=>{
+        scr.classList.add('is-parting');
+        if(guest)openDoor();
+        schedule(end,guest?880:0);
       };
-      const due=performance.now()+3900-elapsed;
-      if(guest)afterPaint(()=>drawAhead(due,burst));else schedule(burst,3900-elapsed);
-      if(!scr.launch)film();
+      // The next screen is drawn: the coin may leave the word.
+      const depart=()=>{
+        if(launch.film){
+          launch.leave();
+          return reach(PART,()=>{scr.classList.add('is-parting');reach(LANDED,land)});
+        }
+        // Without the film: the pictures keep its times, and with reduced motion the finished word stands for a moment.
+        const left=launch.since?launch.since+(calm?1500:3000)-performance.now():60;
+        if(left>0)return schedule(depart,left);
+        if(calm)return end();
+        scr.classList.add('is-parting');launch.leave();schedule(land,840);
+      };
+      if(!launch.film&&!launch.word)schedule(launch.showWord,1100);   // a film that is only late gets this long
+      if(calm)schedule(warmAccount,100);else receive(dest);
+      const gone=launch.film?clip.currentTime*1000:launch.since?performance.now()-launch.since:0,time=Math.max(0,2700-gone);
+      if(guest)afterPaint(()=>drawAhead(performance.now()+time,depart));else depart();
     }
-    return {play:(dest,then)=>safely(()=>play(dest,then)),arm:go=>safely(()=>arm(go)),admit,skip,fit:()=>safely(fit),
+    return {play:(dest,then)=>safely(()=>play(dest,then)),arm:go=>safely(()=>arm(go)),admit,skip,
       stop(){for(const part of [after&&release,clear,settle])if(part)attempt('Opening',part);after=null;},busy(){return !!after;},screen:scr};
   })();
 
@@ -2398,7 +1933,7 @@ const startAtoshi=(async function() {
   // 11. The demo panels beside the phone, and start-up
   // =====================================================================
   var PATH = [
-    ['opening', 'Watch the opening', 'The mining machines bring the ATOSHI coin to life', 'opening'],
+    ['opening', 'Watch the opening', 'The ATOS coin becomes the O of ATOSHI and opens the app', 'opening'],
     ['welcome', 'Create an account or sign in', 'Three steps, or one tap with the sample account', 'auth'],
     ['home', 'Start mining and collect coins', 'Tap the logo, then tap the coins as they arrive', 'mine'],
     ['rewards', 'Check in for today', 'The streak grows and the reward joins the balance', 'checkin'],
@@ -2559,13 +2094,11 @@ const startAtoshi=(async function() {
     var z = Math.min(1, (window.innerHeight - (small ? 60 : 124)) / 868, small ? (window.innerWidth - 4) / 414 : 1);
     $('appPhone').style.setProperty('--appfit', Math.max(0.4, Math.floor(z * 1000) / 1000));
   }
-  window.addEventListener('resize', function () { fit(); fitApp(); Intro.fit(); });
+  window.addEventListener('resize', function () { fit(); fitApp(); });
 
   function appStart() {
     var scr = Intro.screen, dest = S.signedIn ? 'home' : 'welcome', gone = false;
     stack = ['opening'];
-    if(!scr.launch) scr.classList.remove('is-playing', 'is-burst', 'is-reveal');
-    if (!calm) scr.classList.add('is-armed');
     show('opening', 'none');
     function go() {
       if (gone) return;
@@ -2580,7 +2113,6 @@ const startAtoshi=(async function() {
     view = v;
     document.body.dataset.view = v;
     Intro.stop();
-    if(!Intro.screen.launch) Intro.screen.classList.remove('is-armed', 'is-playing', 'is-burst', 'is-reveal');
     closeSheets(true); finishAnim();
     each('.viewswitch button', function (b) { b.classList.toggle('is-on', b.dataset.view === v); b.setAttribute('aria-pressed', b.dataset.view === v); });
     Object.keys(SC).forEach(function (id) { if(v==='app' && SC[id].el.parentNode===clip)return; SC[id].el.classList.remove('is-active'); (v === 'app' ? clip : SC[id].phone).appendChild(SC[id].el); });
@@ -13614,7 +13146,7 @@ window.atoshiReady.then(()=>{
  if(launch){
    if(launch.timeout)setTimeout(launch.timeout,580);
    // The film says when to start. After an error in its script in index.html nobody would, so this does not wait for it.
-   Promise.race([launch.loaded,new Promise(done=>setTimeout(done,600))]).then(()=>setTimeout(()=>{launch.check?.();start()},launch.native&&!launch.skip?40:0));
+   Promise.race([launch.loaded,new Promise(done=>setTimeout(done,600))]).then(()=>setTimeout(()=>{launch.check?.();start()},launch.film&&!launch.skip?40:0));
  }
  else start();
 });

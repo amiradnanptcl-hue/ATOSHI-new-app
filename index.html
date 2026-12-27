@@ -8,7 +8,10 @@
 // it outlasts a reload and is there even when storage is switched off.
 window.atoshiAfresh=why=>{
   if(window.name.includes(why+';'))return false;
-  window.name+=why+';';location.reload();
+  window.name+=why+';';
+  // When the app could not start, the phone may have kept its files from before a release: they are fetched anew first.
+  const files=why==='start'?['./app.js','./app.css'].map(file=>fetch(file,{cache:'reload'}).then(answer=>answer.blob())):[];
+  Promise.race([Promise.all(files),new Promise((_,stop)=>setTimeout(stop,9000))]).catch(()=>{}).then(()=>location.reload());
   return true;
 };
 // When the connection breaks off in the middle of this page, nothing says so and the page is never complete.
@@ -29,13 +32,15 @@ window.atoshiFile=(versions=>path=>{
   if(!['game','rights','life','rewards','profile','invite','gift','offers','wallet','team','walk','circle','chats','wish','mining'].some(k=>query.has(k))){
     const poster=document.createElement('link');
     poster.rel='preload';poster.as='image';
-    const d=new Date(),variant=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%3;
     const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!!navigator.connection?.saveData;
-    // Day and shape are settled here, once, so that the picture loaded ahead, the still and the film always belong together.
-    window.atoshiSky={variant,still,path:'intro/sky-'+(innerWidth<=600&&innerHeight/innerWidth<1.995?'c':'t')+variant};
-    poster.href=still?'./intro/atos-640.webp':atoshiFile(atoshiSky.path+'.webp');
+    // The shape is settled here, once, so that the picture loaded ahead, the stills and the film always belong together:
+    // t for tall phones, c for shorter ones. `tall` is the height of the film for a width of 1, `coin` the place where its
+    // coin lands (centre and width, in shares of the film's picture).
+    const short=innerWidth<=600&&innerHeight/innerWidth<1.995;
+    window.atoshiOpening={still,path:'intro/open-'+(short?'c':'t'),tall:(short?1988:2354)/1080,coin:short?{x:.5,y:.205,w:.43}:{x:.5,y:.215,w:.56}};
+    poster.href=atoshiFile(atoshiOpening.path+(still?'-sky':'')+'.webp');
     const labelFont=document.createElement('link');
-    labelFont.rel='preload';labelFont.as='font';labelFont.type='font/woff2';labelFont.crossOrigin='anonymous';labelFont.href='./intro/satoshi.woff2';
+    labelFont.rel='preload';labelFont.as='font';labelFont.type='font/woff2';labelFont.crossOrigin='anonymous';labelFont.href='./intro/clash.woff2';
     document.head.appendChild(labelFont);
     poster.fetchPriority='high';
     document.head.appendChild(poster);
@@ -102,95 +107,38 @@ body.app-only.is-bare .appview { place-items: start center; }
 body.is-bare .app-phone { margin: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
 body.is-bare .app-clip, body.is-bare .app-clip > .screen { border-radius: 0; }
 body.is-bare .island, body.is-bare .statusbar { display: none; }
-.ore-film{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 61%;opacity:0;pointer-events:none}
-/* Keep a matching frame behind the film until the decoder presents pixels. */
 .app-phone:not(.is-sized){visibility:hidden}
-.ore-stage .ore-emblem{color:white}
-.ore-stage:not(.has-emblem) .ore-emblem{visibility:hidden}
-.ore-cover :is(.ore-horizon,.ore-emblem,.ore-silk,.ore-haze){visibility:hidden}
-.ore-cover .ore-still.decoded{opacity:1;transition:opacity .12s ease-out}
-.ore-cinema video.ore-film{opacity:1;transition:opacity 70ms linear}
-.ore-still{pointer-events:none}
-.ore-cover .ore-story p{transition:opacity .12s ease-out}
-.ore-typesetting .ore-story p{opacity:0}
-.ore-still:not([src]){display:none}
-.ore-cinema :is(.ore-emblem,.ore-horizon,.ore-silk,.ore-haze,.ore-stage canvas){display:none}
-.ore-film::-webkit-media-controls{display:none!important}
-@media(max-aspect-ratio: 4/9){body.is-bare .ore-film{object-fit:fill}}
-@media(min-aspect-ratio: 4/7){body.is-bare .ore-film{object-fit:fill}}
 </style>
 <style>
-/* ATOSHI website sky and sea. The logo and copy are independent of media loading. */
+/* The opening: the word ATOSHI with the ATOS coin as its O, over the connected Earth. It is a film with the letters, the
+   coin and the light of the website film. Its first picture lies below it until the phone shows the film. Where no film
+   can be played, the same movement is made from three pictures (.ore-set). All of it is cut around the height of the word
+   (41.5 %), so the line below it always keeps its distance. */
 @font-face{font-family:AtoshiOpening;src:url(./intro/clash.woff2) format("woff2");font-weight:200 700;font-display:swap}
 @font-face{font-family:AtoshiText;src:url(./intro/satoshi.woff2) format("woff2");font-weight:300 900;font-display:swap}
-.screen.is-splash{container:launch / size;isolation:isolate;cursor:pointer;background:#1088c6}
-.is-splash .ore-view,.ore-stage,.ore-stage canvas,.ore-haze,.ore-silk{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.ore-stage{
- --sky:linear-gradient(100deg,#0fa0b6,#1088c6 46%,#1a6fd0);
- --sea:linear-gradient(100deg,#0a7d95,#0c70b4 46%,#155bb8);
- --sun:#dffcff;--lume:#56fcf6;--at:20%;--rift:-18deg;
- isolation:isolate;background:var(--sky)
-}
-.ore-stage[data-sky="1"]{--sun:#fff2cc;--lume:#74e8ff;--at:74%;--rift:-32deg}
-.ore-stage[data-sky="2"]{--sun:#d3ffff;--lume:#42eae1;--at:48%;--rift:-23deg}
-.ore-stage:before,.ore-stage:after{content:"";position:absolute;inset:0;z-index:-2}
-.ore-stage:before{background:var(--sea);mask-image:linear-gradient(transparent 27%,#000 69%)}
-.ore-stage:after{background:radial-gradient(ellipse 85% 41% at var(--at) 23%,color-mix(in srgb,var(--lume) 57%,transparent),transparent),radial-gradient(ellipse 98% 46% at 48% 76%,#07357777,transparent 76%),radial-gradient(ellipse 83% 37% at 99% 100%,#259aff99,transparent),radial-gradient(ellipse at bottom left,#00e8d250,transparent 41%)}
-.ore-haze{background:radial-gradient(ellipse 49% 24% at 50% 31%,var(--sun),#c3faff5e 36%,transparent 87%);opacity:.66}
-.ore-silk:before,.ore-silk:after{content:"";position:absolute;border-radius:50%;width:202%;height:55%;transform:rotate(var(--rift))}
-.ore-silk:before{top:-13%;left:-51%;box-shadow:0 1px 0 #fff4,0 14px 0 #acfcff19,0 15px 0 #f4ffff22,0 93px 0 #dffbff0d,0 48px 85px #3fdcff55,inset 0 -18px 37px #cff7ff26;background:linear-gradient(180deg,#09389559,transparent 87%)}
-.ore-silk:after{left:-37%;top:54%;background:linear-gradient(178deg,#05268a21 13%,transparent 55%);box-shadow:0 -1px 0 #e8ffff38,0 -26px 0 #ecffff0b,0 -28px 58px #5fd9ff22,0 -73px 0 #dafeff13,inset 0 15px 34px #c9feff0a}
-.ore-stage canvas{height:60.6%;width:100%}
-.is-playing .ore-stage canvas,.is-playing .ore-horizon,.is-playing .ore-story{will-change:transform}
-.ore-emblem{position:absolute;width:min(44.6cqw,25.154cqh);aspect-ratio:1;top:18.4%;left:calc(50% - min(6.4cqw,3.6096cqh));transform:translate(-50%,-50%);filter:drop-shadow(0 9px 12px #06549344)}
-.ore-stage[data-still] .ore-emblem{top:31.75%;left:50%}
-.ore-emblem svg,.ore-emblem img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.ore-emblem svg{inset:4%;width:92%;height:92%;border-radius:50%;background:linear-gradient(#fd6514,#fea214);box-shadow:inset 0 0 0 3px #ffd886}
-.ore-stage:not(.has-emblem) .ore-emblem img,.ore-stage.has-emblem svg,.ore-stage.is-ready .ore-emblem{visibility:hidden}
-.ore-story{position:absolute;z-index:1;top:60.8%;left:0;right:0;color:white;text-align:center}
-.ore-story h1,.ore-story p{margin:0;padding:0;color:inherit}
-.ore-story .ore-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ore-story h1{width:min(77cqw,40.5cqh);margin:auto;line-height:0}
-.ore-name{display:block;overflow:visible;width:100%;height:auto;filter:none}
-.ore-gloss,.ore-pen{opacity:0}
-.ore-story p{font:586 min(5.86cqw,3.12cqh)/1.24 AtoshiText,var(--font-text);letter-spacing:-.022em;margin-top:min(3.89cqw,1.97cqh);text-shadow:0 2px 5px #00377e50}
-.ore-story p>span{display:block;white-space:nowrap}
-.ore-story p>span+span{font-weight:485;font-size:.94em;margin-top:.154em;letter-spacing:-.015em}
-.ore-story p b{display:inline-block;position:relative;color:#ffda74;vertical-align:baseline;font-weight:770}
-.ore-script{display:block;width:7.26em;height:auto;overflow:visible;margin:-.13em 0 -.665em .04em;filter:none}
-.ore-swash{transform-origin:34px 83px}
-html.is-zh .ore-story p{font-family:var(--font-text);letter-spacing:.072em;font-weight:600}
-html.is-zh .ore-story p>span+span{letter-spacing:.072em;font-size:1em}
-html.is-zh .ore-story p b .ore-copy{position:static;clip-path:none}
-html.is-zh .ore-script{display:none}
-.ore-horizon{position:absolute;inset:76% 0 0;pointer-events:none;overflow:hidden}
-.ore-horizon canvas{width:100%;height:100%;display:block}
-.ore-horizon:before{content:"";position:absolute;left:50%;top:56%;width:212cqw;height:212cqw;transform:translateX(-50%);border-radius:50%;box-shadow:0 -1px 2px #f6ffff,0 -4px 16px #61fffaab,0 -5px 47px #79ffff61;background:radial-gradient(ellipse at 52% 0%,#52e7ff,#115ec8 10%,#053192 19%)}
-.ore-horizon.has-sky:before{display:none}
-.is-splash.is-reveal .ore-story,.is-splash.is-reveal .ore-horizon{opacity:0;transform:translateY(9px);transition:opacity .38s ease-in,transform .5s}
-@media(prefers-reduced-motion:no-preference){
- .is-playing .ore-story h1{animation:ore-print .79s cubic-bezier(.17,.86,.24,1) both}
- .is-playing .ore-gloss{animation:ore-shine .97s 3.04s cubic-bezier(.2,.58,.31,.99) both}
- .is-playing .ore-story p>span{animation:ore-line .68s .08s cubic-bezier(.18,.84,.25,1) both}
- .is-playing .ore-story p>span+span{animation-delay:.2s}
- .is-playing .ore-swash{animation:ore-sign .52s 1.08s cubic-bezier(.48,.07,.12,1) both}
- .is-playing .ore-pen{animation:ore-ink 1.02s .31s ease-in-out both;stroke-dasharray:.16 1.2}
-}
-@keyframes ore-sign{0%{transform:scaleX(0);opacity:0}22%{opacity:1}100%{transform:scaleX(1);opacity:1}}
-@keyframes ore-ink{0%{stroke-dashoffset:.17;opacity:0}34%,75%{opacity:.93}100%{stroke-dashoffset:-1;opacity:0}}
-@keyframes ore-shine{0%{transform:translateX(0);opacity:0}23%,60%{opacity:.92}100%{transform:translateX(810px);opacity:0}}
-@keyframes ore-print{from{opacity:.85;transform:translateY(5px) scale(.942)}to{opacity:1;transform:none}}
-@keyframes ore-line{from{opacity:.72;transform:translateY(9px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.ore-flare{display:none}}
-
-.ore-flare{position:absolute;z-index:6;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle closest-side at var(--ore-x,50%) var(--ore-y,28%),#fffceb 0%,#ffbf6347 51%,transparent 100%)}
-.ore-flare.is-lit{animation:ore-glint 1s .13s ease-in-out both}
-@keyframes ore-glint{0%,100%{opacity:0}38%{opacity:.68}}
-/* While the opening plays, Welcome waits in front of the film: drawn, see-through and still. Then it opens in a round
-   window (see the opening in app.js). Its parts are drawn one after the other: data-late lists what is still to come.
+.screen.is-splash[data-intro]{container:launch / size;isolation:isolate;cursor:pointer;background:linear-gradient(97deg,#1b98b0,#2f9fe3 45%,#1a4fb4)}
+.ore-film{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 41.5%;opacity:0;pointer-events:none}
+.ore-film::-webkit-media-controls{display:none!important}
+.ore-still.decoded{opacity:1;transition:opacity .12s ease-out}
+.ore-set{position:absolute;left:50%;top:41.5%;pointer-events:none;opacity:0;transition:opacity .12s ease-out}
+.ore-set.decoded{opacity:1}
+.ore-set img{position:absolute;max-width:none;will-change:transform}
+.ore-cinema video.ore-film{opacity:1;transition:opacity 70ms linear}
+.ore-copy{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ore-story{position:absolute;top:41.5%;left:0;right:0;margin:14.6vw 0 0;margin:14.6cqw 0 0;pointer-events:none;color:white;text-align:center;font:600 5.9vw/1.3 AtoshiOpening,var(--font-text);font:600 5.9cqw/1.3 AtoshiOpening,var(--font-text);text-shadow:0 .06em .5em #0b3f9c73}
+.ore-story span{display:block;white-space:nowrap;opacity:0}
+html.is-zh .ore-story{font-family:var(--font-text);font-size:7.2vw;font-size:7.2cqw;line-height:1.4;letter-spacing:.14em;text-indent:.14em}
+.ore-told .ore-story span{animation:ore-line .75s cubic-bezier(.16,1,.3,1) both}
+.ore-told .ore-story span+span{animation-delay:.14s}
+.ore-typesetting .ore-story{visibility:hidden}
+.is-parting .ore-story{opacity:0;transform:translateY(-1.6cqw);transition:opacity .26s ease-in,transform .3s ease-in}
+@keyframes ore-line{from{opacity:0;transform:translateY(3.2cqw)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ore-told .ore-story span{animation:none!important;opacity:1}}
+/* While the opening plays, Welcome waits in front of the film: drawn, see-through and still. When the film's coin has
+   arrived, Welcome comes in around it, and its own coin takes over from there (see the opening in app.js). Its parts are
+   drawn one after the other: data-late lists what is still to come.
    The sky is the heaviest part and is drawn before the film starts, so this stands here and not in app.css. */
 .entry-door{position:absolute;inset:0;overflow:hidden}
-.entry-door>.entry-page{will-change:transform}
 .app-clip>.screen.is-arriving{display:block;z-index:5;background:none;pointer-events:none}
 .is-arriving>:not(.entry-door){visibility:hidden}
 .is-arriving .entry-door{will-change:transform,opacity}
@@ -199,10 +147,8 @@ html .is-arriving [data-late~=glow],html .is-arriving [data-late~=before-glow]:b
 .is-arriving .entry-page *,.is-arriving .entry-page *:before,.is-arriving .entry-page *:after{animation-play-state:paused!important}
 .is-arriving .entry-sky[data-late~=before-inner]:before{box-shadow:0 -1px 0 #d9ffff44,0 -9px 0 #ceffff14,0 -39px 0 #c1faff0f,0 -21px 53px #6ffeef3b!important}
 .is-arriving .entry-sky[data-late~=before-blur]:before{box-shadow:0 -1px 0 #d9ffff44,0 -9px 0 #ceffff14,0 -39px 0 #c1faff0f!important}
-/* A layer that is already moving keeps the picture it has. Without this the phone draws the screen again, several times
-   larger, at the moment the window starts to grow. */
-.is-arriving .entry-door,.is-arriving .entry-page{animation:entryHold 60s linear infinite}
-@keyframes entryHold{to{translate:0 .001px}}
+/* The coin and the card move by themselves when Welcome comes in, so they are drawn as layers of their own. */
+.is-arriving :is(.entry-subject,.entry-options){will-change:transform}
 .entry-page{
  --top:55px;--bottom:22px;--blue:#2051e4;--night:#0f2245;--muted:#556887;
  position:absolute;inset:0;display:flex;align-items:stretch;flex-direction:column;isolation:isolate;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;
@@ -226,6 +172,7 @@ body.is-bare .entry-page{--top:calc(14px + env(safe-area-inset-top));--bottom:ca
     <linearGradient id="gSun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA94D"/><stop offset="1" stop-color="#E85D0A"/></linearGradient>
     <radialGradient id="gShine" cx=".3" cy=".18" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   </defs>
+  <defs><path id="ore-letters" d="M0 101 45 4H72L118 101H91L82 81H36L27 101ZM45 61H73L59 29Z M105 4H205L195 25H161V101H136V25H95Z M266 2C310 2 327 15 327 53C327 91 309 103 266 103C222 103 205 90 205 53C205 15 222 2 266 2ZM266 24C237 24 231 29 231 53C231 76 237 81 266 81C295 81 301 76 301 53C301 29 295 24 266 24Z M450 32H424C423 24 418 22 394 22C370 22 365 24 365 31C365 38 369 39 380 40L418 43C443 45 452 54 452 72C452 96 439 103 395 103C351 103 339 96 338 71H364C365 80 371 82 395 82C421 82 426 81 426 73C426 67 422 65 409 64L374 61C350 59 339 53 339 33C339 9 354 2 394 2C435 2 449 9 450 32Z M467 4H492V41H537V4H562V101H537V63H492V101H467Z M581 4H606V101H581Z"/></defs>
   <symbol id="mark" viewBox="0 0 600 601"><path d="M592,300.881C592,139.603 461.244,8.881 300,8.881C138.756,8.881 8,139.603 8,300.881C8,462.125 138.723,592.881 300,592.881C461.244,592.881 592,462.158 592,300.881Z" fill="none" stroke="currentColor" stroke-width="18"/><use href="#triad-paths"/></symbol>
   <symbol id="triad" viewBox="60 60 480 481"><use href="#triad-paths"/></symbol>
   <g id="triad-paths" fill="currentColor"><path d="M447.132,355.927C459.044,387.193 466.213,420.55 467.868,455.229C478.125,444.11 487.279,432 495.331,419.009C491.029,389.725 483.088,361.541 471.949,334.789C464.007,342.275 455.735,349.321 447.132,355.927Z"/><path d="M434.338,326.752C442.61,320.037 450.551,312.991 458.051,305.505C419.228,231.853 355.147,172.954 276.397,140.917C269.559,149.064 263.051,157.541 256.985,166.349C335.074,195.743 398.051,253.872 434.338,326.752Z"/><path d="M226.544,156.55C232.5,147.413 238.897,138.495 245.625,130.018C221.691,122.752 196.654,117.908 170.625,115.817C168.529,115.596 166.434,115.486 164.338,115.376C152.096,124.294 140.846,134.422 130.588,145.541C142.941,145.101 155.515,145.431 168.088,146.422C188.272,148.073 207.794,151.486 226.544,156.55Z"/><path d="M203.382,398.752C204.926,409.321 207.022,419.78 209.559,430.018C298.235,434.752 381.507,406.569 447.022,356.037C443.272,346.128 438.971,336.33 434.228,326.862C371.691,377.615 290.184,405.358 203.382,398.752Z"/><path d="M171.728,394.679C138.971,388.954 107.978,378.385 79.522,363.853C83.713,378.165 89.338,392.037 96.066,405.138C121.654,415.266 148.787,422.642 177.132,426.716C174.926,416.257 173.051,405.578 171.728,394.679Z"/><path d="M471.949,334.899C492.684,315.633 511.103,293.945 526.875,270.275C524.89,255.413 521.581,240.881 516.838,227.009C501.287,256.184 481.324,282.605 458.051,305.505C463.125,315.083 467.757,324.881 471.949,334.899Z"/><path d="M203.382,398.752C199.853,374.532 198.86,349.651 200.956,324.22C205.809,265.541 225.882,211.706 256.985,166.459C247.059,162.716 236.912,159.413 226.434,156.661C195.221,204.661 175.147,260.697 170.184,321.688C168.199,346.569 168.75,371.009 171.618,394.789C181.434,396.55 191.471,397.872 201.618,398.642C202.39,398.642 202.831,398.642 203.382,398.752Z"/><path d="M199.301,429.248C191.912,428.697 184.522,427.816 177.243,426.716C183.529,455.45 193.235,482.972 206.029,508.734C219.706,514.899 234.265,519.743 249.265,523.046C231.397,494.532 217.941,463.156 209.559,429.908C206.14,429.798 202.721,429.578 199.301,429.248Z"/><path d="M245.625,130.018C256.103,133.211 266.471,136.844 276.507,140.917C297.463,116.037 322.169,94.349 349.522,76.734C339.375,74.532 329.007,72.881 318.419,72C313.676,71.67 309.044,71.339 304.301,71.339C282.574,88.514 262.831,108.22 245.625,130.018Z"/><path d="M301.103,153.028C298.787,180.881 274.301,201.578 246.397,199.376C218.493,197.064 197.757,172.624 199.963,144.771C202.279,116.917 226.765,96.22 254.669,98.422C282.684,100.734 303.419,125.174 301.103,153.028Z"/><path d="M503.713,336.661C501.397,364.514 476.912,385.211 449.007,383.009C421.103,380.697 400.368,356.257 402.574,328.404C404.89,300.55 429.375,279.853 457.169,282.055C485.294,284.367 506.029,308.807 503.713,336.661Z"/><path d="M242.426,418.349C240.11,446.202 215.625,466.899 187.721,464.697C159.816,462.385 139.081,437.945 141.287,410.092C143.603,382.239 168.088,361.541 195.993,363.743C223.897,366.055 244.632,390.495 242.426,418.349Z"/></g>
@@ -248,19 +195,10 @@ body.is-bare .entry-page{--top:calc(14px + env(safe-area-inset-top));--bottom:ca
     <p class="demo-note">Demo clock: one hour of mining passes in about four seconds, so a 24-hour session takes under two minutes.</p>
   </aside>
   <div class="app-stage"><div class="phone app-phone" id="appPhone"><div class="app-clip" id="appClip"><div class="screen no-tabs is-splash is-active" data-screen="opening" data-intro>
-        <div class="ore-view">
-          <div class="ore-stage" aria-hidden="true">
-            <div class="ore-silk"></div>
-            <div class="ore-haze"></div><video class="ore-film" muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1" aria-hidden="true"></video>
-            <div class="ore-emblem">
-              <svg viewBox="0 0 100 100"><use href="#triad" x="16" y="16" width="68" height="68" fill="white"/></svg>
-              <img alt="" fetchpriority="high" width="360" height="360">
-            </div>
-            <canvas></canvas>
-          </div>
-          <div class="ore-story"><h1 data-notr><span class="ore-copy">ATOSHI</span><svg aria-hidden="true" class="ore-name" viewBox="0 0 606 106" fill="url(#ore-ivory)" fill-rule="evenodd"><defs><linearGradient id="ore-ivory" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".57" stop-color="#fff"/><stop offset="1" stop-color="#d3f1ff"/></linearGradient><path id="ore-letters" d="M0 101 45 4H72L118 101H91L82 81H36L27 101ZM45 61H73L59 29Z M105 4H205L195 25H161V101H136V25H95Z M266 2C310 2 327 15 327 53C327 91 309 103 266 103C222 103 205 90 205 53C205 15 222 2 266 2ZM266 24C237 24 231 29 231 53C231 76 237 81 266 81C295 81 301 76 301 53C301 29 295 24 266 24Z M450 32H424C423 24 418 22 394 22C370 22 365 24 365 31C365 38 369 39 380 40L418 43C443 45 452 54 452 72C452 96 439 103 395 103C351 103 339 96 338 71H364C365 80 371 82 395 82C421 82 426 81 426 73C426 67 422 65 409 64L374 61C350 59 339 53 339 33C339 9 354 2 394 2C435 2 449 9 450 32Z M467 4H492V41H537V4H562V101H537V63H492V101H467Z M581 4H606V101H581Z"/><clipPath id="ore-reflection"><use href="#ore-letters" clip-rule="evenodd"/></clipPath></defs><use href="#ore-letters" transform="translate(0 3)" fill="#62c2ef"/><use href="#ore-letters"/><g clip-path="url(#ore-reflection)"><path class="ore-gloss" d="M-165 102 -112 0H-19L-72 102Z M-62 102 -9 0H4L-49 102Z" fill="#ffd382"/></g></svg></h1><p><span data-zh="挖礦至簡">Mining Made Simple</span> <span><span data-zh="社群">Powered By </span><b><span class="ore-copy" data-zh="為本">Community</span><svg class="ore-script" viewBox="0 0 361 95" aria-hidden="true"><defs><linearGradient id="ore-sunlight" x1="0" x2=".16" y1="0" y2="1"><stop stop-color="#fff0a3"/><stop offset=".6" stop-color="#ffd779"/><stop offset="1" stop-color="#ffb03a"/></linearGradient><path id="ore-ink" pathLength="1" d="M32 25C43 14 46 3 33 5C18 7 3 31 5 46C7 65 26 59 41 42 C48 36 50 28 57 25 C44 25 32 56 46 57 C58 58 70 26 60 25 C53 24 55 48 77 31 L81 25 L69 55 C85 27 110 2 90 51 C103 32 129 2 112 44 C106 60 118 54 133 31 L138 23 L126 53 C144 25 167 0 148 50 C163 28 187 0 169 44 C164 59 178 51 192 22 C174 59 188 61 211 21 C193 61 216 50 234 19 L222 51 C239 24 262 -2 246 38 C240 55 256 48 270 22 C254 58 280 43 303 6 C296 16 283 44 291 46 C298 48 311 31 316 19 C302 56 320 48 336 18 C328 40 317 76 301 76 C291 76 292 63 315 53 L341 33"/></defs><g fill="none" stroke="url(#ore-sunlight)" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.8"><use href="#ore-ink"/><path d="M281 24Q297 21 311 21" stroke="#ffdc7d" stroke-width="4.4"/></g><g fill="#ffdf81"><circle cx="275" cy="9" r="4.3"/></g><path class="ore-swash" fill="url(#ore-sunlight)" d="M34 84C97 65 226 50 282 61 C295 63 292 66 281 66 C191 62 114 75 43 91 Q31 93 34 84"/><use class="ore-pen" href="#ore-ink" fill="none" stroke="#fff8ca" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></b></span></p></div><div class="ore-horizon" aria-hidden="true"><canvas></canvas></div>
-        </div>
-      </div><div class="ore-flare" aria-hidden="true"></div></div></div></div>
+        <video class="ore-film" muted playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" tabindex="-1" aria-hidden="true"></video>
+        <h1 class="ore-copy" data-notr>ATOSHI</h1>
+        <p class="ore-story"><span data-zh="挖礦至簡">Mining Made Simple</span><span data-zh="社群為本">Powered By Community</span></p>
+      </div></div></div></div>
   <aside class="demo-side is-jump" aria-label="Open any screen" style="display:none">
     <h2>Open any screen</h2>
     <div id="demoJump"></div>
@@ -268,10 +206,10 @@ body.is-bare .entry-page{--top:calc(14px + env(safe-area-inset-top));--bottom:ca
 </div>
 
 <script>
-// Begin the daily scene as soon as its own markup is available.
+// Begin the opening as soon as its own markup is available.
 (() => {
  const scr=document.querySelector('[data-intro]'), clip=scr.querySelector('video');
- const visual=scr.querySelector('.ore-stage'), phone=document.getElementById('appPhone');
+ const phone=document.getElementById('appPhone');
  const w=document.documentElement.clientWidth,h=document.getElementById('appview').clientHeight;
  const mobile=w<=600,z=mobile?Math.ceil(w/390*1000)/1000:Math.max(.4,Math.floor(Math.min(1,(h-24)/868,(w-8)/414)*1000)/1000);
  document.body.classList.toggle('is-bare',mobile);
@@ -295,75 +233,112 @@ body.is-bare .entry-page{--top:calc(14px + env(safe-area-inset-top));--bottom:ca
      words.__zh={en,zh:words.data};
    }
  }
- let ready;
- const launch=scr.launch={loaded:new Promise(r=>ready=r),native:false,skip:false,at:performance.now()};
- const tap=()=>{launch.skip=true;ready()};
- scr.addEventListener('click',tap);
- launch.detach=()=>scr.removeEventListener('click',tap);
- const poster=visual.querySelector('img'),{variant,still,path}=atoshiSky;
- visual.dataset.sky=variant;
- visual.toggleAttribute('data-still',still);
- poster.onload=()=>visual.classList.add('has-emblem');
- poster.onerror=()=>{poster.hidden=true;visual.classList.add('has-emblem');visual.querySelector('.ore-emblem svg').style.visibility='visible'};
+
+ const {still,path}=atoshiOpening,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  // The film also comes 720 pixels wide: for screens that show no more, for slow lines, and where the large one cannot be played.
  // (In a tab opened in the background some browsers still give the page no width.)
  const plays=level=>clip.canPlayType('video/mp4; codecs="avc1.6400'+level+'"');
- // The large film has 4 Mbit a second and the app comes in beside it: below 6 it would stop on the way.
- const line=navigator.connection,quick=!/[23]g/.test(line?.effectiveType)&&!(line?.downlink<6);
+ const line=navigator.connection,quick=!/[23]g/.test(line?.effectiveType)&&!(line?.downlink<4);
  const large=quick&&(mobile?w||screen.width:390*z)*devicePixelRatio>800&&plays(path.includes('-t')?'32':'2A');
- if(still||!(large||plays('20'))){
-   poster.src='./intro/atos-640.webp';ready();return;
- }
- const cover=new Image();
- cover.className='ore-film ore-still';cover.alt='';cover.fetchPriority='high';
- clip.before(cover);
- scr.classList.add('is-playing','ore-cover');
- if(document.fonts&&!document.fonts.check('586 22px AtoshiText')){
-   scr.classList.add('ore-typesetting');
-   const revealText=()=>scr.classList.remove('ore-typesetting');
-   document.fonts.load('586 22px AtoshiText').then(revealText,revealText);
-   setTimeout(revealText,360);
- }
- cover.onload=()=>{if(!launch.closed&&!launch.native)cover.classList.add('decoded')};
- cover.src=atoshiFile(path+'.webp');
- launch.media=true;
- launch.uncover=()=>{cover.remove();scr.classList.remove('ore-cover')};
- const unavailable=()=>{if(!launch.native){launch.failed=true;ready()}};
- clip.addEventListener('error',unavailable,{once:true});
- clip.muted=true;
- clip.src=atoshiFile(path+(large?'':'-720')+'.mp4');
- // Keep the still until the first frame is submitted to the compositor.
- const present=()=>{
-   if(launch.closed)return;
-   if(!launch.native&&clip.readyState>=2&&!clip.paused){
-      launch.native=true;launch.at=performance.now()-clip.currentTime*1000;
-   }
-   if(launch.native){scr.classList.add('ore-cinema');ready()}
+ const film=!still&&(large||plays('20'));
+ // From this second on the word stands complete. The coin leaves it a moment later: if the app is not ready by then, the film waits here.
+ const COMPLETE=2.95;
+ // For phones that play no film (iPhones in low-power mode, for one): the sky, the letters and the coin as pictures, moved
+ // along the paths of the film (speed-work/opening/open.py). Lengths are hundredths of the film's width, times are seconds.
+ const pieces=()=>{
+   const {tall,coin}=atoshiOpening,u=Math.max(scr.clientWidth,scr.clientHeight/tall)/100;
+   const set=document.createElement('div');set.className='ore-set ore-still';
+   Object.assign(set.style,{perspective:240*u+'px',perspectiveOrigin:`0 ${8.5*tall*u}px`});
+   const add=(file,x,y,w,h,style)=>{
+     const img=new Image();img.alt='';img.fetchPriority='high';img.src=atoshiFile(file+'.webp');
+     Object.assign(img.style,{left:x*u+'px',top:y*u+'px',width:w*u+'px',height:h*u+'px'},style);
+     set.append(img);return img;
+   };
+   const soft=(x,p)=>x<=0?0:x>=1?1:x<.5?(2*x)**p/2:1-(2-2*x)**p/2;
+   add(path+'-sky',-50,-41.5*tall,100,100*tall);
+   // Each letter: where it stands in the strip, how far from the middle of the screen, how wide it is.
+   const letters=[[0,-37.78,15.19],[15.74,-26.11,14.17],[30.46,5,14.35],[45.37,20.65,11.94],[57.87,34.54,3.24]].map(([x,left,w],i)=>[
+     add('intro/open-letters',left-x,-7.21,61.11,13.06,{clipPath:`inset(0 ${(61.11-x-w)*u}px 0 ${x*u}px)`,transformOrigin:(x+w/2)*u+'px 50%'}),
+     t=>{
+       const at=(t-.36-.075*i)/1.05,far=at<0?1:at>1?0:(1-at)**4,away=soft((t-3.36)/.92,3);
+       return {opacity:Math.max(0,Math.min(1,at*9)),transform:`translate3d(${(i<2?-60:60)*away*u}px,${-11*far*u}px,${65*far*u}px) rotateY(${62*far}deg) rotateX(${-16*far}deg)`};
+     }]);
+   const size=coin.w*100,moves=[...letters,[add('intro/hero',-size/2,-size/2,size,size),t=>{
+     const small=soft((t-.04)/1.12,3),up=soft((t-3.3)/.84,3),arc=Math.sin(Math.PI*up),mix=(big,o,end)=>(big+(o-big)*small)*(1-up)+end*up;
+     // Both sides of the coin look the same: after a quarter of a turn the picture goes on from the other side.
+     const turn=(360*soft((t-.02)/1.26,2.2)+180*soft((t-3.3)/.9,2.2)+90)%180-90;
+     return {turn,transform:`translate(${(mix(.8,-3.3,(coin.x-.5)*100)+5*arc)*u}px,${mix(-.5,-1.3,(coin.y-.415)*tall*100)*u}px) scale(${mix(42.3,16.9,size)/size*(1+.09*arc)}) rotateY(${turn}deg) rotate(${mix(-9,2.6,-9)}deg)`};
+   }]];
+   const run=(from,to)=>moves.forEach(([img,at])=>{
+     const n=Math.round((to-from)*40),way=Array.from({length:n+1},(_,i)=>at(from+(to-from)*i/n));
+     img.animate(way.map(({turn=0,...now},i)=>({...now,easing:Math.abs((way[i+1]?.turn??turn)-turn)>90?'step-end':'linear'})),{duration:reduced?0:(to-from)*1000,fill:'both'});
+   });
+   clip.before(set);
+   return {set,loaded:Promise.all([...set.children].map(img=>img.decode())),run};
  };
- if(clip.requestVideoFrameCallback)clip.requestVideoFrameCallback(present);
- clip.addEventListener("playing",()=>{
-    if(!launch.closed&&!launch.native){
-      launch.native=true;
-      launch.at=performance.now()-1000*clip.currentTime;
-      if(!clip.requestVideoFrameCallback)requestAnimationFrame(present);
-      else setTimeout(present,120);
-    }
- },{once:true});
- const playing=clip.play();
- if(playing)playing.catch(unavailable);
- // The film has the line to itself until its first picture is there. The rest of the app follows then, after half a
- // second at the latest. On a line that is known to be slower the app comes at once, and the film can start later.
- if(quick)launch.underway=new Promise(go=>{
-   clip.addEventListener('loadeddata',go,{once:true});launch.loaded.then(go);setTimeout(go,500);
- });
- // A timer may fire before the media event queue on a busy device.
- // Check decoded media before falling back to the canvas renderer.
- launch.check=()=>{if(!launch.native && !clip.paused && clip.readyState>=2){
-    launch.at=performance.now()-clip.currentTime*1000;
-    launch.native=true;
-    requestAnimationFrame(present);
- }};
- launch.timeout=()=>{launch.check();ready()};
+ // Starts the opening, now and whenever it is played again. `launch` says how far it is:
+ // film = the film is on the screen, word = the pictures take its place, since = from when on; closed = the opening is over.
+ scr.begin=()=>{
+   let ready;
+   const launch=scr.launch={loaded:new Promise(done=>ready=done),film:false,word:false,skip:false,media:film};
+   const tap=()=>{launch.skip=true;ready()};
+   scr.addEventListener('click',tap);
+   launch.detach=()=>scr.removeEventListener('click',tap);
+   launch.showWord=()=>{
+     if(launch.film||launch.word||launch.closed)return;
+     launch.word=true;clip.pause();
+     const {set,loaded,run}=pieces(),up=()=>{
+       if(launch.since||launch.closed)return;
+       launch.since=performance.now();
+       set.classList.add('decoded');run(0,1.8);
+       setTimeout(()=>{if(!launch.closed)scr.classList.add('ore-told')},reduced?0:1150);ready();
+     };
+     loaded.then(up,up);setTimeout(up,2500);
+     launch.leave=()=>run(3.3,4.3);
+   };
+   if(document.fonts&&!document.fonts.check('600 22px AtoshiOpening')){
+     const show=()=>scr.classList.remove('ore-typesetting');
+     scr.classList.add('ore-typesetting');
+     document.fonts.load('600 22px AtoshiOpening').then(show,show);setTimeout(show,1800);
+   }
+   if(!film)return launch.showWord();
+   const cover=new Image();
+   cover.className='ore-film ore-still';cover.alt='';cover.fetchPriority='high';
+   cover.onload=()=>cover.classList.add('decoded');
+   cover.src=atoshiFile(path+'.webp');clip.before(cover);
+   const unavailable=()=>launch.showWord();
+   clip.addEventListener('error',unavailable,{once:true});
+   clip.muted=true;
+   clip.src=atoshiFile(path+(large?'':'-720')+'.mp4');
+   // The still picture stays until the first picture of the film is on its way to the screen.
+   const present=()=>{
+     if(launch.film||launch.word||launch.closed||clip.paused||clip.readyState<2)return;
+     launch.film=true;scr.classList.add('ore-cinema');ready();
+     (function wait(){
+       if(launch.closed)return;
+       if(clip.currentTime>1.12)scr.classList.add('ore-told');
+       if(clip.currentTime<COMPLETE)return requestAnimationFrame(wait);
+       if(!launch.go){clip.pause();launch.waiting=true}
+     })();
+   };
+   if(clip.requestVideoFrameCallback)clip.requestVideoFrameCallback(present);
+   clip.addEventListener('playing',()=>setTimeout(present,clip.requestVideoFrameCallback?120:20),{once:true});
+   clip.play()?.catch(unavailable);
+   // The app is ready: the coin may leave the word.
+   launch.leave=()=>{
+     launch.go=true;
+     if(launch.waiting)clip.play()?.catch(()=>{});
+   };
+   // The film has the line to itself until its first picture is there. The rest of the app follows then, after half a
+   // second at the latest. On a line that is known to be slower the app comes at once, and the film can start later.
+   if(quick)launch.underway=new Promise(go=>{
+     clip.addEventListener('loadeddata',go,{once:true});launch.loaded.then(go);setTimeout(go,500);
+   });
+   // On a busy phone a timer can come before the news that the film is running.
+   launch.check=present;
+   launch.timeout=()=>{present();ready()};
+ };
+ scr.begin();
 })();
 
 </script>
@@ -442,8 +417,8 @@ window.atoshiSteps=page=>[
       frame.replaceChildren(copy);
       const next=()=>{
         if(!steps.length||launch.skip||launch.closed||!frame.isConnected)return done();
-        if(launch.native||opening.querySelector('.ore-still.decoded')){steps.shift()();launch.drawn++}
-        requestAnimationFrame(only||!launch.native?next:()=>requestAnimationFrame(()=>setTimeout(next,60)));
+        if(launch.film||opening.querySelector('.ore-still.decoded')){steps.shift()();launch.drawn++}
+        requestAnimationFrame(only||!launch.film?next:()=>requestAnimationFrame(()=>setTimeout(next,60)));
       };
       next();
     });
@@ -462,7 +437,7 @@ window.atoshiSteps=page=>[
 <main class="board" style="display:none">
   <header class="board-head">
     <h1>Atoshi app redesign</h1>
-    <p>All the screens side by side. Switch to "Live app" at the top to use them as one working phone. The page is light, as in the live app: white cards carry every list and form, and the live app's royal blue is the colour of the top of Home, of header cards, of main buttons and of the open tab. Atoshi orange is kept for the logo, the coins, progress and every button that earns ATOS. The opening plays as a short sequence, the welcome screen explains the app in three pictures, and on Home the coins are live. All names and figures are sample data.</p>
+    <p>All the screens side by side. Switch to "Live app" at the top to use them as one working phone. The page is light, as in the live app: white cards carry every list and form, and the live app's royal blue is the colour of the top of Home, of header cards, of main buttons and of the open tab. Atoshi orange is kept for the logo, the coins, progress and every button that earns ATOS. The opening shows the word ATOSHI with the ATOS coin as its O, the welcome screen explains the app in three pictures, and on Home the coins are live. All names and figures are sample data.</p>
     <nav class="jump" aria-label="Sections">
       <a href="#start">Start</a><a href="#home">Home</a><a href="#money">Money</a><a href="#people">Rewards and people</a><a href="#you">You</a><a href="#tabs">Video, Life, Game</a><a href="#system">Design system</a>
     </nav>
@@ -473,7 +448,7 @@ window.atoshiSteps=page=>[
     <div class="group-head"><h2>Start</h2><p>The 3D opening, then welcome, sign in and sign up. The form fields are drawn, not live, so nothing here collects a password.</p></div>
     <div class="stage">
 
-      <figure class="device"><div class="phone"></div><figcaption><b>Opening</b>A ribbon of light connects daily check-in, games, shopping, gifts and mining. The sky and sequence change each day. The community, Rewards Hall, Life and Games join the closing scene. <a href="#" data-role="intro-replay">Play it again</a></figcaption></figure>
+      <figure class="device"><div class="phone"></div><figcaption><b>Opening</b>The ATOS coin turns over the connected Earth, the letters fly in around it and it becomes the O of ATOSHI. Below stands the tagline. Then the coin leaves the word and lands on the welcome screen. <a href="#" data-role="intro-replay">Play it again</a></figcaption></figure>
 
 <figure class="device"><div class="phone"><div class="screen no-tabs is-welcome">
         <div class="entry-door"><div class="entry-page">

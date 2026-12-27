@@ -6197,13 +6197,6 @@ html.is-zh .entry-page h2{font-family:var(--font-text);letter-spacing:normal;fon
 .entry-google .bs-panel :is(h3,button){text-transform:none}
 .entry-page h2{letter-spacing:-.013em}
 .entry-card .entry-profile{color:var(--night)}
-.ore-stage{background-blend-mode:normal}
-.screen.is-splash[data-intro]{background:#1088c6}
-.ore-emblem{color:white}
-@media (prefers-reduced-motion:no-preference){
-  .is-playing:not(.ore-cinema) .ore-stage:not(.is-ready) .ore-emblem{animation:entryAnticipate 1.6s ease-in-out infinite}
-}
-@keyframes entryAnticipate{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -4px;rotate:2deg}}
 /* Sign-in choices. Keep the form and the welcome card at the same positions. */
 .entry-page .entry-options{
   isolation:isolate;background:linear-gradient(180deg,#f7fcff 0%,white 32%,white 75%,#f3f7ff);
