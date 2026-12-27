@@ -21,9 +21,9 @@ With ATOSHI you mine ATOS on your phone, invite friends, collect daily rewards, 
 
 ## The app in one minute
 
-The player starts silent. Turn the sound on to hear the music.
+The player starts silent. Turn the sound on to hear the voiceover.
 
-https://github.com/user-attachments/assets/2de14c2c-b42e-4eba-91ca-078a2cfeec9e
+https://github.com/user-attachments/assets/95300379-a633-4a65-8589-338de1048c8e
 
 ## What you can do
 
