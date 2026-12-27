@@ -2769,6 +2769,9 @@ body.is-bare .hm-foot { padding-bottom: calc(93px + env(safe-area-inset-bottom))
  :is(.is-active,.is-ahead) .hm-atmos i+i+i{animation-duration:53s;animation-delay:-45s}
 }
 @keyframes highWind{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+/* The mountain is loaded first, then its clouds: they fade in once they are there (see "homePicture" in app.js). */
+.hm-atmos i,.hm-atmos:before,.hm-foothill:before{transition:opacity .9s}
+.hm-scene.is-due .hm-atmos i,.hm-scene.is-due :is(.hm-atmos,.hm-foothill):before{background-image:none;opacity:0}
 @media(max-height:724px) {
  body.is-bare .screen.is-hm .hm-scene,body.is-bare .intro-home .hm-scene{--summit-size:auto 121%}
 }

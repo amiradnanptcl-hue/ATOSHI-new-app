@@ -310,6 +310,14 @@ const startAtoshi=(async function() {
     return coinFile;
   }
   if(!shareFrames)bringCoinSound();
+  // Home's own picture is what a newcomer sees first after Welcome. On a weak connection it would share the line with the
+  // strips on Welcome, its own clouds and the pictures of the other screens, so it goes before all of them. Whoever wants
+  // it can ask at any time: it is loaded once the app knows which picture it is (see "backdrop").
+  const homePicture=(()=>{
+    let ask,end,asked=false;
+    const wanted=new Promise(go=>{ask=go}),loaded=new Promise(done=>{end=done});
+    return {wanted,end,bring(){asked=true;ask();return loaded},get there(){return asked?loaded:Promise.resolve()}};
+  })();
   // Short, nonverbal UI sounds. Only a trusted action can start device audio.
   const soundFX=(()=>{
     const storeKey='atoshi.ui.sounds.v1';
@@ -630,12 +638,14 @@ const startAtoshi=(async function() {
   function bringTheRest(){
     PIC_WAITS='';bringPictures(tbShared);
     if(navigator.connection?.saveData)return;
-    for(const id of ['rewards','life','invite','game','account','mining','team','profile'])ahead.draw(id,2500);
-    setTimeout(function some(){
-      const left=qsa('img[data-later]');
-      left.slice(0,6).forEach(img=>{img.removeAttribute('data-later');img.fetchPriority='low';img.loading='eager'});
-      if(left.length>6)setTimeout(some,150);
-    },1200);
+    homePicture.there.then(()=>{
+      for(const id of ['rewards','life','invite','game','account','mining','team','profile'])ahead.draw(id,2500);
+      setTimeout(function some(){
+        const left=qsa('img[data-later]');
+        left.slice(0,6).forEach(img=>{img.removeAttribute('data-later');img.fetchPriority='low';img.loading='eager'});
+        if(left.length>6)setTimeout(some,150);
+      },1200);
+    });
   }
   // On the board of all screens a tap scrolls to the screen it opens.
   function boardGo(id) {
@@ -840,6 +850,7 @@ const startAtoshi=(async function() {
       hold,
       // `keep` leaves the screen in place, drawn and unseen, until it is opened. Otherwise only its programs stay.
       draw:(id,delay,keep)=>safely(()=>{
+        if(id==='home')homePicture.bring();
         // Without "inert" (Chrome before 102, iPhones before iOS 15.5) an unseen screen would take the taps meant for the open one.
         if(!ONLY||failed||!('inert' in HTMLElement.prototype)||plan.some(p=>p.id===id))return;
         plan.push({id,keep});
@@ -2062,6 +2073,8 @@ const startAtoshi=(async function() {
   var LATER = { 'Upgrade': 'Levels and upgrades', 'Wish Wall': 'The Wish Wall, one of the ways to earn Verified ATOS,', 'Chats': 'Chats' };
   var LANGS = ['English', '中文', 'Bahasa Indonesia', 'Français', 'Español', 'Tiếng Việt'];
 
+  // A new account has chosen no background yet: it starts on the mountain, also on a phone where another one was set.
+  function firstLook() { if (backdrop.id !== 'default') backdrop.set('default'); }
   function enter() {
     S.signedIn = true; S.done.auth = true;
     if (A.finishGiftLogin) A.finishGiftLogin(cur()==='signup');
@@ -2149,11 +2162,11 @@ const startAtoshi=(async function() {
     setCountry: function (c) { su.country = c; R.signup(); },
     resend: function () { R.signup(); feedback('saved', 'A new code is on its way'); },
     suKyc: function () {
-      S.signedIn = true; S.done.auth = true; registerReferral();if(A.finishGiftLogin) A.finishGiftLogin(true); changed();
+      firstLook();S.signedIn = true; S.done.auth = true; registerReferral();if(A.finishGiftLogin) A.finishGiftLogin(true); changed();
       if (view === 'app') { stack = ['home']; show('home', 'fade'); }
       nav.push('kyc');
     },
-    suLater: function () { registerReferral();enter(); },
+    suLater: function () { firstLook();registerReferral();enter(); },
 
     // ----- Identity check -----
     kycStep: function () {
@@ -2469,10 +2482,10 @@ const startAtoshi=(async function() {
         }catch{ /* The original illustration stays visible on a slow or offline connection. */ }
       });
     }
-    // The film comes first: until it is complete or has failed, nothing else may hold it up. Then the coin sound, for those
-    // who start mining at once (the strips give it 4 s at most), and then the strips, half a megabyte. At the latest all this
-    // begins when Welcome opens.
-    const bringArt=()=>{bringCoinSound().then(prepareArt,prepareArt);setTimeout(prepareArt,4000)};
+    // The film comes first: until it is complete or has failed, nothing else may hold it up. Then Home's picture and the coin
+    // sound, for those who start mining at once (the strips give them 10 s at most), and then the strips, half a megabyte.
+    // At the latest all this begins when Welcome opens.
+    const bringArt=()=>{Promise.all([bringCoinSound(),homePicture.bring()]).then(prepareArt,prepareArt);setTimeout(prepareArt,10000)};
     function afterFilm(){
       const film=SC.opening.el.querySelector('video'),got=film.buffered;
       if(film.hasAttribute('src')&&!film.error&&!(got.length&&got.end(got.length-1)>film.duration-.1))setTimeout(afterFilm,250);
@@ -7036,6 +7049,9 @@ const startAtoshi=(async function() {
   // It is drawn a quarter higher than the screen. Screens of up to 1,800 pixels get it at three quarters of the size.
   const smallScreen = Math.max(screen.width, screen.height) * devicePixelRatio <= 1800;
   TH.h_scene = smallScreen ? './a/home-1404.webp' : './a/2b01bb6c68ea.webp';
+  // The same picture, 208 by 333 points and slightly blurred. It comes with the app itself and lies under the large one, so
+  // Home opens on the mountain from its first moment, also on a weak connection or when the large one gets lost on the way.
+  const SOFT = 'data:image/webp;base64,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';
   // It is the default. Six moving worlds, and a photo of the user's own, are chosen on Profile: "Change Background".
   // The choice is kept on this phone. The photo never leaves it.
   const SCENES = {
@@ -7107,9 +7123,12 @@ const startAtoshi=(async function() {
       el.style.setProperty('--bd-shade', k === 'photo' ? own.shade : '');
       el.style.setProperty('--bd-low', k === 'photo' ? own.low : '');
     }
+    const lay = k => {
+      const url = file(k);
+      css.textContent = '.hm-scene{background-image:' + (url ? 'url("' + url + '")' + (k === 'default' ? ',url("' + SOFT + '")' : '') : 'none') + '}';
+    };
     function paint() {
-      const url = file(id);
-      css.textContent = '.hm-scene{background-image:' + (url ? 'url("' + url + '")' : 'none') + '}';
+      lay(id);
       if (home && (id !== 'photo' || photo)) dress(home, id);
       roll();
     }
@@ -7121,11 +7140,29 @@ const startAtoshi=(async function() {
     const ready = store('readonly', s => s.get('photo')).then(p => { if (p && !photo) hold(p); }, () => {}).then(() => {
       if (id === 'photo') { if (!photo) id = 'default'; paint(); }
     });
-    if (id === 'photo') setTimeout(() => { if (!photo) css.textContent = '.hm-scene{background-image:url("' + TH.h_scene + '")}'; }, 1500);
+    if (id === 'photo') setTimeout(() => { if (!photo) lay('default'); }, 1500);
+    // The mountain, then its clouds, larger than the picture itself. Until they are there the scene is "due" and its sky is
+    // clear. After 12 seconds everything else may start as well.
+    let due = false;
+    homePicture.wanted.then(() => {
+      const load = url => new Promise(done => {
+        const img = new Image();
+        img.fetchPriority = 'high';
+        img.onload = e => { lostPictures.found(e); done(); };
+        img.onerror = e => { lostPictures.missed(e); done(); };
+        img.src = url;
+      });
+      const url = file(id), sky = id === 'default' ? ['summit', 'altus'] : [];
+      const end = () => { due = false; home?.classList.remove('is-due'); homePicture.end(); };
+      if (!url) return end();
+      due = true; home?.classList.add('is-due');
+      setTimeout(end, 12000);
+      load(url).then(() => Promise.all(sky.map(k => load(atoshiFile('mine/' + k + '.webp'))))).then(end);
+    });
     return {
       get id() { return id; }, get photo() { return photo; }, ready, file, thumb, dress, film, moves,
-      home(el) { home = el; paint(); new MutationObserver(roll).observe(SC.home.el, { attributes: true, attributeFilter: ['class'] }); },
-      set(k) { id = k; keep(); paint(); },
+      home(el) { home = el; home.classList.toggle('is-due', due); paint(); new MutationObserver(roll).observe(SC.home.el, { attributes: true, attributeFilter: ['class'] }); },
+      set(k) { id = k; keep(); paint(); this.changed?.(); },
       async keepPhoto(p) { hold(p); try { await store('readwrite', s => s.put(p, 'photo')); return true; } catch { return false; } },
       async dropPhoto() { if (id === 'photo') this.set('default'); hold(null); try { await store('readwrite', s => s.delete('photo')); } catch {} }
     };
@@ -12977,6 +13014,7 @@ function installHomeCoinB49(I) {
     };
     label();
     backdrop.ready.then(label);
+    backdrop.changed=label;
     new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 
     // A photo from the phone: turned the right way up, brought down to the size of a screen, and without the place and
