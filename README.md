@@ -23,7 +23,7 @@ With ATOSHI you mine ATOS on your phone, invite friends, collect daily rewards, 
 
 The player starts silent. Turn the sound on to hear the voiceover.
 
-https://github.com/user-attachments/assets/95300379-a633-4a65-8589-338de1048c8e
+https://github.com/user-attachments/assets/63e71937-9222-44d0-a531-412da5456dd3
 
 ## What you can do
 
@@ -46,7 +46,7 @@ Select a picture to open that part of the app.
     <td width="50%" valign="top">
       <a href="https://atoshi-app.vercel.app/?invite"><img src="docs/features/invite.jpg" width="100%" alt="Invite Friends with invite code, QR code and share buttons"></a>
       <h3>Invite friends</h3>
-      <p>Share a link, a code or a poster. Once a friend passes KYC Level 2, you both receive 23,000 Verified ATOS.</p>
+      <p>Share a link, a code or a poster. Once a friend passes KYC Level 2, you both receive 23,000 ATOS (Verified).</p>
     </td>
     <td width="50%" valign="top">
       <a href="https://atoshi-app.vercel.app/?rewards"><img src="docs/features/rewards.jpg" width="100%" alt="Rewards Hall with the daily check-in and the treasure chest"></a>
@@ -56,9 +56,9 @@ Select a picture to open that part of the app.
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://atoshi-app.vercel.app/?wallet"><img src="docs/features/wallet.jpg" width="100%" alt="Wallet with verified, verifying and arriving ATOS"></a>
+      <a href="https://atoshi-app.vercel.app/?wallet"><img src="docs/features/wallet.jpg" width="100%" alt="Wallet with ATOS (Verified), ATOS (Verifying) and ATOS (Arriving)"></a>
       <h3>Follow every ATOS</h3>
-      <p>The wallet keeps verified, verifying and arriving ATOS apart, with price history and Red Packet gifts. Verified ATOS are withdrawn 1 to 1.</p>
+      <p>The wallet keeps ATOS (Arriving), ATOS (Verifying) and ATOS (Verified) apart, with price history and Red Packet gifts. ATOS (Verified) is withdrawn 1 to 1 as ERC-20 ATOS.</p>
     </td>
     <td width="50%" valign="top">
       <a href="https://atoshi-app.vercel.app/?life"><img src="docs/features/life.jpg" width="100%" alt="ATOSHI Life with shopping, flights, hotels and car rentals"></a>
