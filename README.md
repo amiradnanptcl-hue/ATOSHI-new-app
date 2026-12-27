@@ -1,79 +1,146 @@
-<a href="https://amiradnanptcl-hue.github.io/ATOSHI-new-app/">
+<a href="https://atoshi-app.vercel.app/">
   <picture>
     <source media="(max-width: 600px)" srcset="docs/cover-mobile.jpg">
-    <img src="docs/cover.jpg" width="100%" alt="ATOSHI — Mine. Earn. Play. Open the mobile web demo.">
+    <img src="docs/cover.jpg" width="100%" alt="ATOSHI, mine ATOS on your phone. Five phones show the Home, Rewards and Game screens.">
   </picture>
 </a>
+<br><br>
 
 <p align="center">
-  <strong><a href="https://atoshi-app.vercel.app/">Vercel</a></strong> ·
-  <strong><a href="https://amiradnanptcl-hue.github.io/ATOSHI-new-app/">GitHub Pages</a></strong> ·
-  <a href="https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?lang=zh">繁體中文</a> ·
-  <a href="#run-locally">Setup</a>
+  <a href="https://atoshi-app.vercel.app/"><img src="docs/buttons/open.png" height="50" alt="Open the app"></a>&nbsp;
+  <a href="https://amiradnanptcl-hue.github.io/ATOSHI-new-app/docs/atoshi-app-in-one-minute.mp4"><img src="docs/buttons/film.png" height="50" alt="Watch the film"></a>&nbsp;
+  <a href="https://atoshi-app.vercel.app/?lang=zh"><img src="docs/buttons/zh.png" height="50" alt="Open the app in Traditional Chinese"></a>
 </p>
 
-# ATOSHI
+# ATOSHI app
 
-Explore the ATOSHI mobile web prototype in English or Traditional Chinese. Start a mining session, collect a daily reward, create an invitation poster, or browse the game catalog.
+With ATOSHI you mine ATOS on your phone, invite friends, collect daily rewards, shop, travel and play. This repository holds the interactive prototype of the app: more than 40 screens in one web page that opens in any phone browser, in English and Traditional Chinese.
 
-**Demo only.** Accounts and balances are samples. Mining, purchases, withdrawals, gifts and partnership applications are simulated. Use sample details when trying the forms.
+> [!NOTE]
+> This is a demo. Accounts and balances are samples. Mining, purchases, withdrawals, gifts and partnership applications are simulated, so please use sample details in the forms.
 
-## App tour
+## The app in one minute
 
-Select any screenshot to see it at full size.
+The player starts silent. Turn the sound on to hear the music.
 
-<p align="center">
-  <a href="docs/screens/home.jpg"><img src="docs/screens/home.jpg" width="32%" alt="An ATOS mining session on the mountain home screen"></a>
-  <a href="docs/screens/rewards.jpg"><img src="docs/screens/rewards.jpg" width="32%" alt="Daily check-in, weekly rewards and treasure chest"></a>
-  <a href="docs/screens/invite.jpg"><img src="docs/screens/invite.jpg" width="32%" alt="Invite friends by link, QR code or poster"></a>
-</p>
+https://github.com/user-attachments/assets/2de14c2c-b42e-4eba-91ca-078a2cfeec9e
 
-<p align="center">
-  <a href="docs/screens/wallet.jpg"><img src="docs/screens/wallet.jpg" width="32%" alt="Wallet balance and ATOS verification status"></a>
-  <a href="docs/screens/life.jpg"><img src="docs/screens/life.jpg" width="32%" alt="Shopping and travel in ATOSHI Life"></a>
-  <a href="docs/screens/game.jpg"><img src="docs/screens/game.jpg" width="32%" alt="Featured game, game catalog and partnership link"></a>
-</p>
+## What you can do
+
+Select a picture to open that part of the app.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://atoshi-app.vercel.app/"><img src="docs/features/mine.jpg" width="100%" alt="Home while mining: the ATOS coin with small coins around it"></a>
+      <h3>Mine once a day</h3>
+      <p>Tap the coin on Home and a 24-hour session begins. Small coins fill up around it. Tap each one when its time is up.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://atoshi-app.vercel.app/?mining"><img src="docs/features/force.jpg" width="100%" alt="Mining Details with the current rate and Force"></a>
+      <h3>Raise your Force</h3>
+      <p>Force makes mining faster. Mining Details shows your rate, the Force on its way and what another level would bring.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://atoshi-app.vercel.app/?invite"><img src="docs/features/invite.jpg" width="100%" alt="Invite Friends with invite code, QR code and share buttons"></a>
+      <h3>Invite friends</h3>
+      <p>Share a link, a code or a poster. Once a friend passes KYC Level 2, you both receive 23,000 Verified ATOS.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://atoshi-app.vercel.app/?rewards"><img src="docs/features/rewards.jpg" width="100%" alt="Rewards Hall with the daily check-in and the treasure chest"></a>
+      <h3>Collect daily rewards</h3>
+      <p>Check in seven days in a row, open the treasure chest and spin the lottery wheel.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://atoshi-app.vercel.app/?wallet"><img src="docs/features/wallet.jpg" width="100%" alt="Wallet with verified, verifying and arriving ATOS"></a>
+      <h3>Follow every ATOS</h3>
+      <p>The wallet keeps verified, verifying and arriving ATOS apart, with price history and Red Packet gifts. Verified ATOS are withdrawn 1 to 1.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://atoshi-app.vercel.app/?life"><img src="docs/features/life.jpg" width="100%" alt="ATOSHI Life with shopping, flights, hotels and car rentals"></a>
+      <h3>Shop and travel</h3>
+      <p>ATOSHI Life leads to partner stores, flights, hotels and car rentals, and earns ATOS and Force on eligible orders.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://atoshi-app.vercel.app/?game"><img src="docs/features/game.jpg" width="100%" alt="ATOSHI Game with BlockCourt as the main game"></a>
+      <h3>Play</h3>
+      <p>BlockCourt is the main game and <a href="https://blockcourt.vercel.app/game">already live</a>. More games follow below it, and studios can apply through Game Partnership.</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://atoshi-app.vercel.app/?lang=zh"><img src="docs/features/lang.jpg" width="100%" alt="Home in English and in Traditional Chinese"></a>
+      <h3>Switch the language</h3>
+      <p>The whole app speaks English and 繁體中文. Change it on the first screen or in Profile.</p>
+    </td>
+  </tr>
+</table>
+
+## Choose your world
+
+Home comes with seven backgrounds, and six of them move: New York, Mars City, Space Station, Blockchain, Future City and Tech Core. A photo of your own works too. Open Profile and select Change Background.
+
+<img src="docs/worlds.jpg" width="100%" alt="Seven phones side by side: Mountain, New York, Mars City, Space Station, Blockchain, Future City and Tech Core">
+
+https://github.com/user-attachments/assets/4c50b178-eb36-4179-826e-8b1dea790bda
+
+## More screens
 
 <details>
-<summary><strong>View 9 more screens</strong> · Account, team, mining, offers, gifts and game development</summary>
+<summary>Show twelve more screens</summary>
+<br>
 
 <p align="center">
-  <a href="docs/screens/launch.jpg"><img src="docs/screens/launch.jpg" width="32%" alt="English sign-in screen with the ATOS coin"></a>
-  <a href="docs/screens/profile.jpg"><img src="docs/screens/profile.jpg" width="32%" alt="Profile and account settings"></a>
-  <a href="docs/screens/team.jpg"><img src="docs/screens/team.jpg" width="32%" alt="Team members and their mining activity"></a>
+  <img src="docs/screens/launch.webp" width="32%" alt="Welcome and sign-in">
+  <img src="docs/screens/profile.webp" width="32%" alt="Profile">
+  <img src="docs/screens/team.webp" width="32%" alt="Team and its mining activity">
 </p>
-
 <p align="center">
-  <a href="docs/screens/mining.jpg"><img src="docs/screens/mining.jpg" width="32%" alt="Mining session and Force breakdown"></a>
-  <a href="docs/screens/earn.jpg"><img src="docs/screens/earn.jpg" width="32%" alt="Monthly referral rewards and progress"></a>
-  <a href="docs/screens/offers.jpg"><img src="docs/screens/offers.jpg" width="32%" alt="Offers Hub with available bonuses"></a>
+  <img src="docs/screens/mining.webp" width="32%" alt="Mining Details">
+  <img src="docs/screens/earn.webp" width="32%" alt="Earn Center">
+  <img src="docs/screens/offers.webp" width="32%" alt="Offers Hub">
 </p>
-
 <p align="center">
-  <a href="docs/screens/poster.jpg"><img src="docs/screens/poster.jpg" width="32%" alt="A shareable invitation poster with a QR code"></a>
-  <a href="docs/screens/gift.jpg"><img src="docs/screens/gift.jpg" width="32%" alt="Red Packet gift amount and package controls"></a>
-  <a href="docs/screens/game-partner.jpg"><img src="docs/screens/game-partner.jpg" width="32%" alt="Game Partnership overview and video player entry"></a>
+  <img src="docs/screens/poster.webp" width="32%" alt="Invitation poster with QR code">
+  <img src="docs/screens/price.webp" width="32%" alt="ATOS price history with sample data">
+  <img src="docs/screens/gift.webp" width="32%" alt="Red Packet, ATOS as a gift">
+</p>
+<p align="center">
+  <img src="docs/screens/walk.webp" width="32%" alt="Healthy Exercise, mining while walking">
+  <img src="docs/screens/rights.webp" width="32%" alt="Rights Zone with the cards">
+  <img src="docs/screens/partner.webp" width="32%" alt="Game Partnership">
 </p>
 
 </details>
 
-## Try a feature
+## Go straight to a screen
 
-| Area | Open in the demo |
+Each of these links opens the app on one screen. Add `&lang=zh` to see it in Traditional Chinese.
+
+| Area | Screens |
 | --- | --- |
-| Mining | [Mining Details](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?mining) · [Team](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?team) · [Offers Hub](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?offers) |
-| Rewards | [Rewards Hall](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?rewards) · [Earn Center](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?rewards=earn) |
-| Invitations | [Invite Friends](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?invite) · [Choose a poster](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?invite=poster) · [Reward rules](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?invite=rules) |
-| Wallet | [Balances](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?wallet) · [ATOS price history](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?wallet=price) · [Red Packet](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?gift) |
-| ATOSHI Life | [Shopping](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?life) · [Flights](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?life=flights) · [Hotels](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?life=hotels) · [Car rentals](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?life=cars) |
-| Gaming | [Game catalog](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?game) · [遊戲中心](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?game&lang=zh) |
-| Account | [Profile](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?profile) · [Rights](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?rights) · [Healthy Exercise](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/?walk) |
+| Mining | [Mining Details](https://atoshi-app.vercel.app/?mining), [Team](https://atoshi-app.vercel.app/?team), [Offers Hub](https://atoshi-app.vercel.app/?offers), [Healthy Exercise](https://atoshi-app.vercel.app/?walk) |
+| Rewards | [Rewards Hall](https://atoshi-app.vercel.app/?rewards), [Earn Center](https://atoshi-app.vercel.app/?rewards=earn) |
+| Invitations | [Invite Friends](https://atoshi-app.vercel.app/?invite), [Invitation poster](https://atoshi-app.vercel.app/?invite=poster), [Reward rules](https://atoshi-app.vercel.app/?invite=rules) |
+| Wallet | [Balances](https://atoshi-app.vercel.app/?wallet), [ATOS price history](https://atoshi-app.vercel.app/?wallet=price), [Red Packet](https://atoshi-app.vercel.app/?gift) |
+| ATOSHI Life | [Shopping](https://atoshi-app.vercel.app/?life), [Flights](https://atoshi-app.vercel.app/?life=flights), [Hotels](https://atoshi-app.vercel.app/?life=hotels), [Car rentals](https://atoshi-app.vercel.app/?life=cars) |
+| Games | [ATOSHI Game](https://atoshi-app.vercel.app/?game), [遊戲中心](https://atoshi-app.vercel.app/?game&lang=zh) |
+| Account | [Profile](https://atoshi-app.vercel.app/?profile), [Rights Zone](https://atoshi-app.vercel.app/?rights) |
 
-To see **Game Partnership**, open the game catalog and tap the banner below the featured game. The full video plays in an embedded YouTube player. A local 20-second overview is available in both languages.
+## How it is built
 
-## Run locally
+- **One page.** Plain HTML, CSS and JavaScript. No framework, no packages in the browser, no API keys.
+- **Made for phones.** The first picture is on screen before the app's code has arrived. On Vercel every picture, film and sound carries a version in its address, so a phone that comes back does not load it again.
+- **Real 3D, light to play.** The moving worlds are 3D scenes, drawn frame by frame for this app and packed in two sizes, so smaller phones load smaller files. They play only while Home is open and stay still with data saver or reduced motion.
+- **Two languages, one code.** English and Traditional Chinese stand side by side in the source.
 
-Use Python 3 to serve the repository. The app needs no package installation, build step or API keys.
+## Run it on your computer
+
+You need Python 3 and nothing else.
 
 ```sh
 git clone https://github.com/amiradnanptcl-hue/ATOSHI-new-app.git
@@ -81,7 +148,7 @@ cd ATOSHI-new-app
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Open [localhost on port 3000](http://127.0.0.1:3000/) and use a phone-sized viewport. Sharing depends on browser support and may open the system share sheet.
+Then open [127.0.0.1:3000](http://127.0.0.1:3000/) in a phone-sized window.
 
 ## Project layout
 
@@ -89,21 +156,24 @@ Open [localhost on port 3000](http://127.0.0.1:3000/) and use a phone-sized view
 | --- | --- |
 | `index.html` | The page itself, the opening and the loader for the two files below |
 | `app.js`, `app.css` | Screens, navigation, translations, demo state and styles |
-| `a/`, `intro/`, `mine/` | Shared assets, audio, fonts, opening animation and mining artwork |
-| `hall/`, `reward/`, `offers/`, `invite/` | Reward artwork, offers and invitation designs |
-| `game/`, `life/` | Game art, partnership videos and shopping media |
-| `profile/`, `rights/`, `side/`, `wallet/` | Account, membership, community and wallet assets |
-| `scene/` | Backgrounds for Home, chosen on Profile under Change Background |
+| `a/`, `intro/`, `mine/` | Shared pictures, sounds, fonts, opening film and mining artwork |
+| `hall/`, `reward/`, `offers/`, `invite/` | Rewards, offers and invitation designs |
+| `game/`, `life/` | Game art, partnership videos and shopping pictures |
+| `profile/`, `rights/`, `side/`, `wallet/` | Account, membership, community and wallet pictures |
+| `scene/` | The backgrounds of Home and their [credits](scene/credits.txt) |
 | `tools/` | Makes the smaller copy that Vercel serves |
-| `docs/` | Repository covers and screenshots |
+| `docs/` | Pictures and films of this page |
 
 ## Publishing
 
-The files in the repository run as they are, on your computer and on GitHub Pages. Vercel serves a smaller copy of them: `tools/build.mjs` removes comments and gives every file address a version, so phones can keep the files and open the app without asking for them again.
+A push to `main` publishes the app in both places at once:
 
-Keep asset paths relative to `index.html`. File names built in JavaScript go through `assetAt('folder/name.webp')`; the build stops if one is written another way.
+- **[atoshi-app.vercel.app](https://atoshi-app.vercel.app/)** runs on Vercel. The build, `tools/build.mjs`, makes the code smaller and gives every picture, film and sound a version. `vercel.json` holds the settings.
+- **[GitHub Pages](https://amiradnanptcl-hue.github.io/ATOSHI-new-app/)** serves the files as they are in this repository. The [Pages workflow](.github/workflows/pages.yml) moves `gh-pages` forward to `main`. Make no changes on `gh-pages` itself.
 
-To see the copy that Vercel serves:
+A push to any other branch gives a private test address on Vercel.
+
+To see the copy that Vercel serves on your computer:
 
 ```sh
 npm ci --prefix tools --ignore-scripts
@@ -111,6 +181,4 @@ node tools/build.mjs
 python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
 ```
 
-Push changes to `main`. The [Pages workflow](.github/workflows/pages.yml) fast-forwards `gh-pages` and checks that GitHub has queued a build. It skips the mirror if the Pages source changes. Keep `gh-pages` free of independent edits.
-
-For automatic Vercel deployments, connect this repository to the existing `atoshi-app` project and select `main` for production. Use the repository root and leave the build settings empty; `vercel.json` holds them. The Vercel configuration skips the Pages mirror and excludes the screenshot gallery from the app.
+Keep file paths relative to `index.html`. File names built in JavaScript go through `assetAt('folder/name.webp')`; the build stops if one is written another way.
