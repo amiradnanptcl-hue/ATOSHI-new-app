@@ -34,10 +34,7 @@
   --ok-tint: #D9F4E6;
   --danger: #C62828;
   --danger-tint: #FDE8E8;
-  /* The ATOS family. Colours measured from the coins printed in the FAQ Manual, page 4. */
-  --t-verifying: linear-gradient(180deg, #1189F4 0%, #0765F0 50%, #033CE6 100%);
-  --t-verified: #CC0101;
-  --t-chain: linear-gradient(180deg, #FB7414 0%, #F88A19 50%, #F79C1C 100%);
+  /* Every kind of ATOS is the one orange coin (--disc). ATOX, another token, keeps the green of the FAQ Manual. */
   --t-atox: #056419;
 }
 /* ---------- Theme: a medium light blue is the app, orange is Atoshi ----------
@@ -164,7 +161,7 @@ button { font: inherit; color: inherit; }
 /* The ATOS coin: a small Atoshi logo with a struck rim */
 .coin { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border: 0; padding: 0; background: none; border-radius: 50%; cursor: pointer; animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; transition: transform .35s ease-in, opacity .3s; }
 /* The coin stays flat and lit from the same side. Only its emblem turns, in place, like a wheel. No flipping. */
-.coin-face { position: absolute; inset: 0; border-radius: 50%; color: #fff; display: grid; place-items: center; background: radial-gradient(circle at 32% 26%, #FFDCA0 0%, #FFA94D 34%, #F47B20 68%, #DC560A 100%); box-shadow: 0 0 0 1.5px #CF4E08, inset 0 0 0 3px rgba(255, 255, 255, .45), 0 10px 14px -6px rgba(180, 60, 0, .8); }
+.coin-face { position: absolute; inset: 0; border-radius: 50%; color: #fff; display: grid; place-items: center; background: radial-gradient(circle at 32% 20%, rgba(255, 214, 140, .55) 0%, rgba(255, 214, 140, 0) 46%), linear-gradient(180deg, #FE6515 0%, #FF7C12 43%, #FF9213 70%, #FEA415 100%); box-shadow: 0 0 0 1.5px #EE6A0C, inset 0 0 0 3px rgba(255, 255, 255, .45), 0 0 0 7px rgba(255, 146, 19, .18), 0 10px 14px -6px rgba(214, 100, 8, .7); }
 .coin-face svg { width: 25px; height: 25px; animation: coinspin 7s linear infinite; animation-delay: calc(var(--spin-delay, 0s) * -1); }
 .coin.is-static .coin-face svg { animation: none; }
 /* The sign turns inside a box: a phone's graphics chip moves a box by itself, but never an SVG picture. The other
@@ -174,8 +171,6 @@ button { font: inherit; color: inherit; }
 @keyframes coinspin { to { transform: rotate(360deg); } }
 .coin-amt { position: absolute; left: 50%; top: 39px; transform: translateX(-50%); height: 19px; padding: 0 7px; border-radius: 10px; background: #fff; color: var(--ink); font: 700 11.5px/19px var(--font-display); white-space: nowrap; font-variant-numeric: tabular-nums; box-shadow: 0 2px 6px rgba(11, 27, 58, .22); }
 .coin-badge { position: absolute; right: -6px; top: -6px; width: 21px; height: 21px; border-radius: 50%; background: #fff; color: var(--accent-ink); font: 700 9px/21px var(--font-display); text-align: center; box-shadow: 0 0 0 1.5px var(--accent); }
-.coin.is-lucky .coin-face { background: radial-gradient(circle at 32% 26%, #F25A5A 0%, #D90A0A 40%, #CC0101 70%, #A80000 100%); box-shadow: 0 0 0 1.5px #8E0A0A, inset 0 0 0 3px rgba(255, 255, 255, .42), 0 0 0 7px rgba(232, 54, 46, .2), 0 10px 14px -6px rgba(142, 10, 10, .7); }
-.coin.is-lucky .coin-amt { color: #B80D0D; }
 .coin.is-static { position: relative; left: 0; top: 0; animation: none; cursor: default; flex: none; margin: 4px 8px 22px 4px; display: block; }
 /* Start: the logo blooms, rings spread out, a light runs round the track, then coins begin to circle */
 .screen.is-idle .live-only, .screen.is-live .idle-only { display: none; }
@@ -209,9 +204,8 @@ button { font: inherit; color: inherit; }
 .balance-num.is-bump { animation: bump .38s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes bump { 40% { transform: scale(1.07); } }
 /* A coin on its way from the orbit to the balance */
-.fly { position: absolute; z-index: 9; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; pointer-events: none; background: radial-gradient(circle at 32% 26%, #FFDCA0 0%, #FFA94D 34%, #F47B20 68%, #DC560A 100%); box-shadow: 0 0 0 1.5px #CF4E08, inset 0 0 0 3px rgba(255, 255, 255, .45), 0 10px 18px -6px rgba(180, 60, 0, .8); }
+.fly { position: absolute; z-index: 9; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; pointer-events: none; background: radial-gradient(circle at 32% 20%, rgba(255, 214, 140, .55) 0%, rgba(255, 214, 140, 0) 46%), linear-gradient(180deg, #FE6515 0%, #FF7C12 43%, #FF9213 70%, #FEA415 100%); box-shadow: 0 0 0 1.5px #EE6A0C, inset 0 0 0 3px rgba(255, 255, 255, .45), 0 10px 18px -6px rgba(214, 100, 8, .75); }
 .fly svg { width: 25px; height: 25px; }
-.fly.is-lucky { background: radial-gradient(circle at 32% 26%, #F25A5A 0%, #D90A0A 40%, #CC0101 70%, #A80000 100%); box-shadow: 0 0 0 1.5px #8E0A0A, inset 0 0 0 3px rgba(255, 255, 255, .42), 0 10px 18px -6px rgba(142, 10, 10, .75); }
 .gain { position: absolute; right: 2px; top: 12px; font: 700 17px/1 var(--font-display); letter-spacing: 0; color: var(--warm-ink); opacity: 0; pointer-events: none; }
 .gain.is-on { animation: gain 1s ease-out; }
 .strip { display: grid; grid-template-columns: repeat(3, 1fr); margin: 4px 0 12px; padding: 10px 4px; border-radius: 18px; background: rgba(255, 255, 255, .78); }
@@ -297,17 +291,12 @@ button { font: inherit; color: inherit; }
 .banner.is-warm { background: var(--warm-tint); }
 .banner.is-warm .ic { color: var(--warm-ink); }
 .banner a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
-/* An ATOS coin as the manual draws it: a coloured disc, a thin white ring inside it, the white mark in the middle */
-.token { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; }
-.token::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1.4px solid rgba(255, 255, 255, .96); }
+/* The ATOS coin, as on the website: the logo's orange, a thin golden rim and the white mark. It is the same coin for
+   ATOS (Arriving), ATOS (Verifying), ATOS (Verified) and ERC-20 ATOS; the name beside it says which kind it is. */
+.token { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; background: var(--disc); }
+.token::before { content: ""; position: absolute; inset: 5.5%; border-radius: 50%; border: 1px solid rgba(255, 224, 150, .85); }
 .token svg { width: 25px; height: 25px; }
-.token.is-arriving::before { display: none; }
-.token.is-sm::before { inset: 2.5px; border-width: 1px; }
-.token.is-verified { background: var(--t-verified); }
-.token.is-verifying { background: var(--t-verifying); }
-.token.is-chain { background: var(--t-chain); }
 .token.is-atox { background: var(--t-atox); }
-.token.is-arriving { color: var(--ink-3); box-shadow: inset 0 0 0 2px var(--line); background: var(--bg); }
 .token.is-sm { width: 26px; height: 26px; }
 .token.is-sm svg { width: 17px; height: 17px; }
 .meter { display: flex; align-items: baseline; justify-content: space-between; margin-top: 12px; }
@@ -611,8 +600,8 @@ button { font: inherit; color: inherit; }
 .prod-body { padding: 10px 12px 12px; }
 .prod-body b { display: block; font: 600 14px/1.3 var(--font-text); }
 .prod-price { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; font: 700 16px/1 var(--font-display); font-variant-numeric: tabular-nums; }
-.gameicon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: #fff; flex: none; background: var(--t-verifying); }
-.gameicon.is-2 { background: var(--t-chain); }
+.gameicon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: #fff; flex: none; background: linear-gradient(180deg, #1189F4 0%, #0765F0 50%, #033CE6 100%); }
+.gameicon.is-2 { background: linear-gradient(180deg, #FB7414 0%, #F88A19 50%, #F79C1C 100%); }
 .gameicon.is-3 { background: var(--t-atox); }
 .gameicon.is-4 { background: linear-gradient(150deg, #20407C, #0B1B3A); }
 
@@ -685,7 +674,7 @@ button { font: inherit; color: inherit; }
 .agree { padding: 13px 14px; border-radius: 18px; margin: 14px 0 0; }
 .banner { background: var(--banner); box-shadow: var(--card-shadow); }
 .banner.is-warm { background: #FFF1E3; }
-.day, .bar, .tag.is-mute, .token.is-arriving { background: var(--well); }
+.day, .bar, .tag.is-mute { background: var(--well); }
 .signout { background: #fff; box-shadow: var(--card-shadow); }
 /* Big type on the canvas: white, with a soft shadow to lift it off the blue */
 .statusbar, .titlebar h2, .auth h3, .balance-num, .profile h3, .splash-text .wordmark, .welcome-art .wordmark { color: var(--on); }
@@ -1279,7 +1268,6 @@ svg [data-late~=all]{display:none!important}
 .qa-stack .avatar { font-size: 9px; letter-spacing: -.02em; }
 .qa-stack .qa-add { border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; animation: qaadd 2.4s ease-out infinite; }
 .qa-stack .qa-add .ic { width: 13px; height: 13px; }
-.qa-stack .token::before { inset: 2.5px; border-width: 1px; }
 .qa-stack .token svg { width: 16px; height: 16px; }
 @keyframes qaadd { 0% { box-shadow: 0 0 0 2px rgba(255, 255, 255, .95), 0 0 0 2px rgba(11, 27, 58, .45); } 70%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, .95), 0 0 0 10px rgba(11, 27, 58, 0); } }
 /* Six tiles, each with its own colour */
@@ -1795,6 +1783,8 @@ body.is-bare .vtap { inset: 60px 0 148px; }
 /* ================= Traditional Chinese ================= */
 html.is-zh, html.is-zh body, html.is-zh .screen { --font-display: "Clash Display", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif; --font-text: "Satoshi", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif; }
 html.is-zh .screen *, html.is-zh .app-clip * { word-spacing: 0 !important; letter-spacing: 0 !important; }
+/* the display face has a very narrow space: "ATOS (…)" needs the same room as in English */
+html.is-zh .screen :is(.titlebar h2, .wa-sheet h3, .wlx-stage-h b, .air-heading b, .coin-amt) { word-spacing: .16em !important; }
 html.is-zh .screen, html.is-zh .app-clip { line-break: strict; }
 
 /* ================= Portraits in place of initials ================= */
@@ -2030,7 +2020,6 @@ body.is-bare .screen:has(.vcats:not([hidden])) .vwallet { top: 112px; }
 .cw-track { fill: none; stroke: rgba(255, 255, 255, .42); stroke-width: 2.2; stroke-dasharray: 2 5; }
 .cw-ring { position: absolute; inset: 0; color: #FFD27A; }
 .coin-wait[data-kind="team"] .cw-ring { color: #BFE2FF; }
-.coin-wait[data-kind="lucky"] .cw-ring { color: #FFB3A8; }
 .cw-start, .cw-seam { fill: currentColor; }
 /* the ring that fills: a half ring turns behind each window, the second one once the first half is full */
 .cw-half { position: absolute; inset: 0 0 0 50%; overflow: hidden; }
@@ -2912,14 +2901,12 @@ body.is-bare .hm-foot { padding-bottom: calc(93px + env(safe-area-inset-bottom))
 
 /* ---------- shared bits: the Verified coin and the figures ---------- */
 /* the coin carries the unit; it stays quiet on the stage and in the list, and full size only on You */
-.is-rk-v2 > .scroll .rk-coin, .is-rk-v2 > .dock .rk-coin { position: relative; display: inline-grid; place-items: center; flex: none; width: 14px; height: 14px; border-radius: 50%; background: #CC0101; color: #fff; }
-.is-rk-v2 > .scroll .rk-coin::before, .is-rk-v2 > .dock .rk-coin::before { content: ""; position: absolute; inset: 1.4px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .92); }
-.is-rk-v2 > .scroll .rk-coin svg, .is-rk-v2 > .dock .rk-coin svg { display: block; width: 8.5px; height: 8.5px; }
+.is-rk-v2 > .scroll .rk-coin, .is-rk-v2 > .dock .rk-coin { display: inline-grid; place-items: center; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--disc); color: #fff; }
+.is-rk-v2 > .scroll .rk-coin svg, .is-rk-v2 > .dock .rk-coin svg { display: block; width: 9.5px; height: 9.5px; }
 .is-rk-v2 > .scroll .rk-score .rk-coin { width: 13px; height: 13px; }
-.is-rk-v2 > .scroll .rk-score .rk-coin svg { width: 7.8px; height: 7.8px; }
+.is-rk-v2 > .scroll .rk-score .rk-coin svg { width: 9px; height: 9px; }
 .is-rk-v2 > .dock .rk-me-score .rk-coin { width: 16px; height: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
-.is-rk-v2 > .dock .rk-me-score .rk-coin::before { inset: 1.6px; }
-.is-rk-v2 > .dock .rk-me-score .rk-coin svg { width: 9.5px; height: 9.5px; }
+.is-rk-v2 > .dock .rk-me-score .rk-coin svg { width: 11px; height: 11px; }
 .is-rk-v2 > .scroll .rk-num, .is-rk-v2 > .dock .rk-num { --lh: 1.2em; position: relative; display: inline-flex; height: var(--lh); line-height: var(--lh); white-space: nowrap; }
 .is-rk-v2 > .scroll .rk-sr, .is-rk-v2 > .dock .rk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; -webkit-user-select: none; user-select: none; }
 .is-rk-v2 > .scroll .rk-roll, .is-rk-v2 > .dock .rk-roll { display: inline-flex; align-items: flex-start; }
@@ -3711,8 +3698,6 @@ body.is-bare .screen.hd-scr.oh-open .ptoast { bottom: calc(22px + env(safe-area-
    of the FAQ Manual (page 4): orange #FB7414 at the top to golden orange #F79C1C at the bottom. It applies wherever
    the Atoshi coin is drawn (--disc); the small mined coins round the ring get the same golden orange ----- */
 :root { --disc: linear-gradient(180deg, #FB7414 0%, #F98818 50%, #F79C1C 100%); --disc-shadow: rgba(214, 110, 10, .5); }
-.coin:not(.is-lucky):not(.is-team) .coin-face { background: radial-gradient(circle at 32% 26%, #FFE3A6 0%, #F9A62A 36%, #F98818 70%, #F26F16 100%);
-  box-shadow: 0 0 0 1.5px #E0680C, inset 0 0 0 3px rgba(255, 255, 255, .45), 0 0 0 7px rgba(249, 136, 24, .18), 0 10px 14px -6px rgba(200, 96, 8, .7); }
 /* ----- end of Coin colour (7 December) ----- */
 
 /* ----- Home sky (5 December): the redesign made in design_lab/homesky (see feature-map.md). ----- */
@@ -5255,8 +5240,6 @@ body.is-bare .screen.lf > .scroll { padding-top:calc(10px + env(safe-area-inset-
    the client sent: orange #FE6515 at the top, through #FF7C12 and #FF9213, to golden #FEA415 at the bottom. It is
    the mining circle, the mined coins and each small coin mark in the app ----- */
 :root { --disc: linear-gradient(180deg, #FE6515 0%, #FF7C12 43%, #FF9213 70%, #FEA415 100%); --disc-shadow: rgba(226, 110, 8, .5); }
-.coin:not(.is-lucky):not(.is-team) .coin-face { background: radial-gradient(circle at 32% 20%, rgba(255, 214, 140, .55) 0%, rgba(255, 214, 140, 0) 46%), linear-gradient(180deg, #FE6515 0%, #FF7C12 43%, #FF9213 70%, #FEA415 100%);
-  box-shadow: 0 0 0 1.5px #EE6A0C, inset 0 0 0 3px rgba(255, 255, 255, .45), 0 0 0 7px rgba(255, 146, 19, .18), 0 10px 14px -6px rgba(214, 100, 8, .7); }
 .bs-body .cyc-coin, .sh-coin, .oh-hero-coin, .cas-sheet .cas-pcoin { background: linear-gradient(180deg, #FE6515 0%, #FF7C12 43%, #FF9213 70%, #FEA415 100%); }
 .screen[data-screen="life"].lx .lgains span::before { background: linear-gradient(180deg, #FE6515 0%, #FF7C12 43%, #FF9213 70%, #FEA415 100%); }
 .tm-coin { fill: #FF8413; }
@@ -5306,7 +5289,7 @@ body.is-bare .air .titlebar{padding-top:calc(env(safe-area-inset-top) + 12px)}
 .air-heading{color:white;text-shadow:0 2px 8px #0346ae47;max-width:53%;position:relative;z-index:2;pointer-events:none}
 .air-heading p{margin:0;font:700 clamp(16px,4.75cqw,21px)/1.15 AtoshiText,sans-serif}
 .air-heading strong{display:block;font:600 clamp(45px,12.7cqw,65px)/1.04 var(--air-font);letter-spacing:-.035em;margin:5px 0 0}
-.air-heading b{display:block;font:600 clamp(17px,5.1cqw,23px)/1.3 var(--air-font)}
+.air-heading b{display:block;font:600 clamp(17px,5.1cqw,23px)/1.3 var(--air-font);word-spacing:.16em}
 .air-heading>span{display:block;max-width:42cqw;margin-top:10px;font:600 clamp(12px,3.38cqw,15px)/1.32 AtoshiText,sans-serif;text-wrap:pretty}
 .air [data-air] .air-scene{position:absolute;right:-3.7cqw;width:50cqw;max-width:266px;aspect-ratio:1;top:47%;translate:0 -50%;touch-action:pan-y;opacity:1}
 .air-scene:disabled{cursor:default}
@@ -5520,6 +5503,7 @@ body.is-bare .air .titlebar{padding-top:calc(env(safe-area-inset-top) + 12px)}
 .wlx-stop .token { position: relative; width: 40px; height: 40px; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1), box-shadow .3s; box-shadow: 0 0 0 4px #EEF2FF; }
 .wlx-stop .token svg { width: 24px; height: 24px; }
 .wlx-stop small { font: 600 12px/1.1 var(--font-text); white-space: nowrap; transition: color .2s; }
+.wlx-stop small span { display: block; line-height: 1.25; }
 .wlx-stop.is-on .token { transform: translateY(-3px) scale(1.14); box-shadow: 0 0 0 4px #fff, 0 0 0 6px rgba(47, 91, 240, .35), 0 12px 16px -8px rgba(24, 52, 150, .6); }
 .wlx-stop.is-on small { color: #0B1B3A; }
 .wlx-stop:not(.is-on):not(.is-past) .token { filter: saturate(.75); opacity: .86; }
@@ -5788,8 +5772,12 @@ body.is-bare .screen:is(.wa,.ds)>.scroll{padding-top:calc(8px + env(safe-area-in
 .wa-totals{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:18px var(--edge) 11px}
 .wa-totals b{font:590 clamp(20px,5.85cqw,26px)/1.14 var(--tit);letter-spacing:-.012em}
 .wa-totals span{font:640 clamp(12px,3.4cqw,15px)/1.32 var(--face);color:var(--muted)}
-.wa-line{display:flex;height:6px;margin:0 var(--edge) 6px;gap:2px;overflow:hidden;border-radius:10px;background:#e4edfc}
-.wa-line i:nth-child(1){background:var(--t-verified)}.wa-line i:nth-child(2){background:var(--t-verifying)}.wa-line i:nth-child(3){background:#a787fa}
+/* the three kinds as blocks of one orange, in the order of the list below: full, light, outlined */
+.wa-line{display:flex;height:7px;margin:0 var(--edge) 6px;gap:3px}
+.wa-line:empty{border-radius:4px;background:#e4edfc}
+.wa-line i{min-width:4px;border-radius:4px;background:linear-gradient(90deg,#fe6515,#ff9213)}
+.wa-line i:nth-child(2){background:#ffc183}
+.wa-line i:nth-child(3){background:#fff3e2;box-shadow:inset 0 0 0 1px #ffc183}
 .wa .wa-list{margin:0;list-style:none;padding:0 var(--edge);overflow:hidden}
 .wa .wa-list.rows{background:transparent;box-shadow:none;border:0;border-radius:0}
 .wa-list li+li{border-top:1px solid var(--hair)}
@@ -5797,6 +5785,7 @@ body.is-bare .screen:is(.wa,.ds)>.scroll{padding-top:calc(8px + env(safe-area-in
 .wa-list li>svg{width:15px;color:#97a8c3;flex:none;margin-left:-6px}
 .wa-list li b{display:block;font:720 clamp(14px,4.05cqw,17px)/1.27 var(--face)}
 .wa-list li small{display:block;color:var(--muted);font:530 clamp(11px,3.22cqw,13.8px)/1.3 var(--face);margin-top:3px}
+.wa .wa-list[style] li b{font-size:min(var(--row,clamp(14px,4.05cqw,17px)),calc(55.5cqw/(7.72 + .56*var(--n))))}
 
 .wa-quote .wa-limit{display:flex;align-items:center;margin:5px 0 14px;color:#465d81;font:560 14px/1.4 var(--face)}
 .wa-quote .wa-limit button{margin-left:auto;border:0;font-weight:700;color:#1b55ce;padding:9px 12px;background:#edf4ff;border-radius:12px}
@@ -5812,21 +5801,14 @@ body.is-bare .screen:is(.wa,.ds)>.scroll{padding-top:calc(8px + env(safe-area-in
 .wa-info .wa-lead{display:flex;gap:14px;align-items:center;padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid #e2eaf7}
 .wa-info .wa-lead>.wa-mark{width:46px}
 .wa-info .wa-lead>b{font:670 15px/1.4 var(--face);color:var(--navy)}
-.wa-info .wa-lead small{display:none}
 .wa-info .wa-method svg{margin-top:2px}
 @container(max-width:350px){.wa .wa-why{width:22px}.wa .wa-list .wa-why svg{width:15px}.wa .wa-list .wa-qty b{font-size:12.9px}}
+@container(max-width:356px){.wa .wa-list{--row:13px}}
 
 .wa-qty{margin-left:auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.wa-mark{position:relative;display:grid;place-items:center;width:clamp(34px,9.85cqw,44px);aspect-ratio:1;border-radius:50%;flex:none}
-.wa-mark>svg{width:79%;height:79%;color:white;fill:currentColor}
+.wa-mark{position:relative;display:grid;place-items:center;width:clamp(34px,9.85cqw,44px);height:auto;aspect-ratio:1;border-radius:50%;flex:none}
+.wa-mark>svg{width:67%;height:67%;fill:currentColor}
 .wa-mark>img{width:100%;height:100%;object-fit:contain;border-radius:50%;box-shadow:0 1px 6px #162c651c}
-.wa-verified{background:var(--t-verified)}
-.wa-verifying{background:var(--t-verifying)}
-.wa-arriving{background:linear-gradient(150deg,#c8acff,#8150ee)}
-.wa-arriving>svg{width:60%;fill:none}
-.wa .wa-mark small{position:absolute;bottom:-2px;right:-2px;width:17px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#15976a;border:1.5px solid #fff}
-.wa .wa-verifying small{background:#133e97}
-.wa-mark small svg{width:12px;height:12px;color:white;stroke-width:2.7}
 .wa .wa-guide{justify-content:center;margin:13px auto 0;min-height:44px}
 .wa-guide svg:last-child{width:14px}
 :is(.wa,.ds) .wa-sheet .bs-panel{background:linear-gradient(#ebf4ff,#fff 58%);color:var(--navy);padding-inline:22px}
@@ -5874,9 +5856,6 @@ body.is-bare .screen.asset-page.has-dock>.scroll,.screen.asset-page.has-dock>.sc
 .wa-equivalent{font:580 15px/1.4 var(--face);color:#e1f4ff}
 .wa-medal{position:absolute;right:5.1%;top:23%;padding:6px;background:#fff3;border:1px solid #fff8;border-radius:50%;box-shadow:0 8px 18px -6px #102a945c}
 .wa-medal .wa-mark{width:clamp(44px,15cqw,70px);box-shadow:0 3px 9px #0f30965c,inset 0 0 0 1px #fffc;background-color:white}
-.wa-medal .wa-verified{background:var(--t-verified)}
-.wa-medal .wa-mark small{position:absolute;bottom:-2px;right:-2px;width:22px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#15976a;border:2px solid white}
-.wa-medal .wa-verifying small{background:#1642b8}
 .asset-page .wa-history{display:flex;gap:6px;align-items:center;padding:0 12px;margin-top:15px;height:38px;background:#fff2;border:1px solid #fff5;border-radius:22px;font:650 14px var(--face)}
 .wa-history svg{width:16px}
 .wa-history svg:last-child{width:13px}
@@ -6840,11 +6819,12 @@ body.is-bare .screen.rs-sub{--safe:calc(9px + env(safe-area-inset-top))}
 .rx-slice span{width:27%;height:24%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;top:5.6%;left:36.5%;gap:.45cqw}
 .rx-slice img{width:10.25cqw;height:10.25cqw;filter:drop-shadow(0 1px 1px #14277538)}
 .rx-slice b{font:600 5.5cqw/.95 var(--face)}
-.rx-slice small{font:800 3.22cqw/1.07 AtoshiText,sans-serif;display:flex;align-items:center;gap:.4cqw}
+.rx-slice small{font:800 3.22cqw/1.07 AtoshiText,sans-serif;white-space:nowrap}
 .rx-slice.benefit b{font:850 3.18cqw/1.1 AtoshiText,sans-serif;letter-spacing:-.055em}
 .rx-slice.benefit small{font-size:3.15cqw}
-.rx-slice small svg{height:3cqw;width:3cqw;border-radius:50%;background:#1667df;color:white}
-.rx-slice.dark small svg{background:white;color:#143fa7}
+.rx-slice.atos span{top:4.5%}
+.rx-slice.atos b i{font:800 3.1cqw/1 AtoshiText,sans-serif;margin-left:.6cqw}
+.rx-slice.atos small{font-size:2.85cqw}
 .rx-lottery .rx-pointer{position:absolute;width:20%;height:20%;top:-5.25%;left:40%;transform-origin:50% 39.5%;transform:translateZ(16px);filter:drop-shadow(0 4px 2px #48140162)}
 .rx-lottery .rx-wheel .rx-go{position:absolute;top:37.75%;left:37.75%;width:24.5%;height:24.5%;border-radius:50%;background:radial-gradient(circle,#ff790d 46%,#ffc02b 60%,transparent 64%);filter:drop-shadow(0 5px 3px #31155959);transform:translateZ(14px);overflow:hidden}
 .rx-wheel .rx-go:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 38%,#fff8 49%,transparent 62%);transform:translateX(-135%);pointer-events:none}
