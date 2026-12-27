@@ -596,8 +596,15 @@ const startAtoshi=(async function() {
   const refreshOnEntry=new Set(['withdraw','gift','rights','price','partner','game','rankings','notices']);
   const sharedUpdates=new Set(['account','life','rewards','hd','bonus']);
   const outside=id=>['opening','welcome','signup','signin'].includes(id);
+  const barColour=document.querySelector('[name=theme-color]');
   function show(id, how) {
     phoneHistory(how==='pop');
+    // The opening, Welcome and sign-in have the colour of their sky around them, in the phone's own bars too, and the app
+    // itself its royal blue.
+    const sky=['opening','welcome','signin'].includes(id);
+    document.documentElement.classList.toggle('is-entry',sky);
+    if(id!=='opening')document.documentElement.classList.remove('is-direct');
+    barColour.content=sky?'#0F83C0':'#2F5BF0';
     var next = SC[id].el, prev = qsa(':scope > .screen.is-active', clip)[0];
     finishAnim();
     if (prev === next) { markJump(); return; }
@@ -694,7 +701,7 @@ const startAtoshi=(async function() {
     const FAINT='.004',known=new Set(),plan=[];
     // What these screens otherwise only build when they are opened.
     const build={home(){R.hd.hdApi.ensure();R.hd()},game(){R.game()},life(){R.life()},mining(){miningCards.refresh()}};
-    let job=null,timer=0,busyUntil=0,failed=false,quick=false;
+    let job=null,timer=0,busyUntil=0,stillUntil=0,failed=false,quick=false;
     // An error in here must not cost the visitor anything: the unseen screens are put back and no more are drawn.
     function safely(part){
       try{part()}catch(e){
@@ -706,6 +713,8 @@ const startAtoshi=(async function() {
     // After a touch, and while something moves that people are watching, nothing is drawn ahead. The breaks are shorter
     // until the first screen of the app itself is open, because Home may be asked for at any moment.
     const hold=ms=>{busyUntil=Math.max(busyUntil,performance.now()+ms)};
+    // While one of Welcome's pictures moves, the page may go on building the unseen screen, only nothing of it is drawn.
+    const still=ms=>{stillUntil=Math.max(stillUntil,performance.now()+ms)};
     for(const type of ['pointerdown','pointerup','pointercancel','keydown','scroll'])
       addEventListener(type,()=>hold(PIC_WAITS?450:1100),{capture:true,passive:true});
 
@@ -800,7 +809,8 @@ const startAtoshi=(async function() {
         job.all=job.roots.flatMap(el=>qsa('*',el).filter(e=>!e.closest('defs,symbol,title')));
       }
       if(!job.ready)return survey();
-      if(Intro.busy())return later(60);
+      const moving=SC.welcome.el.querySelector('.bs.is-on')?0:stillUntil-performance.now();
+      if(Intro.busy()||moving>0){look('');return later(Math.min(200,Math.max(60,moving)))}
       if(job.steps.length===1&&waiting(job.pictures))return later(120);
       const from=performance.now(),next=job.steps.shift();
       if(!next){
@@ -820,8 +830,9 @@ const startAtoshi=(async function() {
         const took=performance.now()-from;
         quick=took<90;
         if(took<90&&job.steps.length)return step();
-        // That held the phone up, or it was the last one: the phone gets a while to itself.
-        look('');shown(()=>later(took/2));
+        // That held the phone up, or it was the last one: the phone gets a while to itself. Not on Welcome, where nothing
+        // moves at this moment and Home had better be finished before the next picture comes.
+        look('');shown(()=>later(outside(cur())?0:took/2));
       });
     }
     function begin(){
@@ -847,7 +858,9 @@ const startAtoshi=(async function() {
       job=null;plan.shift();later(200);
     }
     return {
-      hold,
+      hold,still,
+      // How far this screen is: 1 = not begun or being built, 2 = being drawn, 3 = done, or not drawn ahead at all.
+      stage:id=>failed||!plan.some(p=>p.id===id)||plan[0].id===id&&job?.posed?3:plan[0].id===id&&job?.ready?2:1,
       // `keep` leaves the screen in place, drawn and unseen, until it is opened. Otherwise only its programs stay.
       draw:(id,delay,keep)=>safely(()=>{
         if(id==='home')homePicture.bring();
@@ -1053,7 +1066,7 @@ const startAtoshi=(async function() {
     const scr=SC.opening.el,clip=scr.querySelector('video');
     // Moments of the film in seconds: the line below the word goes, the coin has landed.
     const PART=3.24,LANDED=4.12;
-    let timers=[],after=null,run=0;
+    let timers=[],after=null,run=0,tired=false;
     // An error in the opening must not keep anyone out of the app: it ends there.
     function safely(part){try{part()}catch(e){console.error('Opening',e);skip()}}
     function schedule(fn,ms){timers.push(setTimeout(safely,ms,fn));}
@@ -1070,6 +1083,7 @@ const startAtoshi=(async function() {
     function end(){
       const fn=after;after=null;
       S.done.opening=true;
+      tired=guest?.cost>120;
       for(const part of [clear,fn,settle,release,markPath])if(part)attempt('Opening',part);
       setTimeout(soundFX.warm,60);
       if(needsAccountRender) setTimeout(warmAccount,350);
@@ -1094,9 +1108,9 @@ const startAtoshi=(async function() {
 
     // ----- The next screen -----
     // The first time a phone draws a screen it has to prepare many small drawing programs, and it shows no new picture
-    // until they are ready. So the next screen is drawn ahead of time, see-through and a part at a time, while the film
-    // plays. When the film's coin has landed, the screen fades in around it. Only transforms and the opacity of the whole
-    // screen change then, so nothing is drawn again.
+    // until they are ready. So the next screen is drawn ahead of time, see-through and a part at a time, while the word
+    // stands still. When the film's coin has landed, the screen fades in around it. Only transforms and the opacity of the
+    // whole screen change then, so nothing is drawn again.
     const FAINT='.004';
     let guest=null;
     function receive(dest){
@@ -1109,14 +1123,17 @@ const startAtoshi=(async function() {
       const steps=atoshiSteps(page),known=steps.splice(0,scr.launch?.drawn||0),quick=[];
       while(known.length){const some=known.splice(0,3);quick.push(()=>some.forEach(step=>step()))}
       scr.launch?.copy?.remove();
-      guest={next,door,page,moves:[],later:[],turn:40,steps:[...quick,...steps]};
+      guest={next,door,page,moves:[],later:[],turn:40,cost:scr.launch?.cost||0,steps:[...quick,...steps]};
       door.style.opacity=FAINT;
       next.inert=true;next.classList.add('is-arriving');
     }
-    // One part after the other, each once the phone has shown the last one. A slow phone takes several at a time, so that
-    // it is done shortly before the coin leaves the word. Then the screen stays out of the way.
+    // One part after the other, each once the phone has shown the last one, and only while nothing moves (see "rest" in
+    // index.html). A slow phone takes several at a time, so that it is done shortly before the coin leaves the word. Then the
+    // screen stays out of the way.
     function drawAhead(due,ready){
       if(guest.moves.length)return;   // the screen has come in in the meantime and stays visible
+      const wait=scr.launch?.rest?.();
+      if(wait)return schedule(()=>drawAhead(due,ready),wait);
       const {door,steps}=guest,from=performance.now(),left=due-from,time=Math.max(1,left-300);
       const parts=steps.splice(0,due?Math.ceil(steps.length*Math.min(1,guest.turn/time)):1);
       guest.resting=!parts.length;
@@ -1124,16 +1141,25 @@ const startAtoshi=(async function() {
       if(!parts.length){
         if(ready){
           ready();
-          if(left>500)schedule(soundFX.warm,60);
+          if(left>150&&guest.turn<70)schedule(prepare,40);
         }
         return;
       }
       parts.forEach(part=>part());
       const own=guest;
       afterPaint(()=>{
-        own.turn=(own.turn+performance.now()-from)/2;
-        schedule(()=>drawAhead(due,ready),Math.min(110,Math.max(0,time/(steps.length+1)-own.turn)));
+        const took=performance.now()-from;
+        own.turn=(own.turn+took)/2;
+        own.cost+=Math.min(300,Math.max(0,took-34));
+        schedule(()=>drawAhead(due,ready),0);
       },parts.length>1?1500:250);
+    }
+    // There is time left before the coin leaves the word, and the film needs nobody: the sound engine is built, the page fills
+    // in the account and looks through Home. Otherwise all this waits until Welcome has landed (see "end").
+    function prepare(){
+      const {buffered,duration}=clip;
+      soundFX.warm();warmAccount();
+      if(!scr.launch.film||buffered.length&&buffered.end(buffered.length-1)>duration-.1)ahead.draw('home',0,true);
     }
     // Two frames on, the phone has the last picture. The timer is for a page in the background, which gets no frames.
     function afterPaint(next,longest=250){
@@ -1142,10 +1168,10 @@ const startAtoshi=(async function() {
       const go=()=>{if(waiting&&id===run){waiting=false;next()}};
       requestAnimationFrame(()=>requestAnimationFrame(()=>safely(go)));setTimeout(safely,longest,go);
     }
-    // For a change to the next screen: before it comes in, or once it has taken over.
+    // For a change to the next screen: before the coin leaves the word, or once the screen has taken over.
     function admit(change){
       if(!guest)change();
-      else if(guest.moves.length)guest.later.push(change);
+      else if(guest.moves.length||scr.classList.contains('is-parting'))guest.later.push(change);
       else{guest.steps.push(change);if(guest.resting)drawAhead(0);}
     }
     // Goes on when the film has come to a moment. A film that stands still for longer than a second is not waited for.
@@ -1176,7 +1202,8 @@ const startAtoshi=(async function() {
           {duration:640,delay:90,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'}),
         page.querySelector('.entry-options').animate([{transform:'translateY(101%)'},{transform:'none'}],{duration:680,delay:180,easing:'cubic-bezier(.3,.1,.1,1)',fill:'both'})
       ];
-      // The phone's graphics chip does this by itself. Meanwhile the page fills in the account and looks through Home.
+      // The phone's graphics chip does this by itself, and nothing else is drawn meanwhile. The page fills in the account and
+      // builds Home, so that Home can be drawn right after the landing.
       schedule(()=>{warmAccount();ahead.draw('home',0,true)},120);
     }
     // The next screen has taken over, or the opening was left early: it becomes an ordinary screen again.
@@ -1215,10 +1242,13 @@ const startAtoshi=(async function() {
       };
       if(!launch.film&&!launch.word)schedule(launch.showWord,1100);   // a film that is only late gets this long
       if(calm)schedule(warmAccount,100);else receive(dest);
-      const gone=launch.film?clip.currentTime*1000:launch.since?performance.now()-launch.since:0,time=Math.max(0,2700-gone);
+      const gone=launch.film?clip.currentTime*1000:launch.since?performance.now()-launch.since:0,time=Math.max(0,2800-gone);
       if(guest)afterPaint(()=>drawAhead(performance.now()+time,depart));else depart();
     }
-    return {play:(dest,then)=>safely(()=>play(dest,then)),arm:go=>safely(()=>arm(go)),admit,skip,
+    return {
+      // Whether Welcome was hard work: the phone had to prepare a lot that was new to it, and Home will be the same. Asked once.
+      tired(){const was=tired;tired=false;return was},
+      play:(dest,then)=>safely(()=>play(dest,then)),arm:go=>safely(()=>arm(go)),admit,skip,
       stop(){for(const part of [after&&release,clear,settle])if(part)attempt('Opening',part);after=null;},busy(){return !!after;},screen:scr};
   })();
 
@@ -2000,6 +2030,9 @@ const startAtoshi=(async function() {
 
     const firstDelay=2000,repeatDelay=3000;
     let current=0,firstPass=true,active=false,timer=null,down=null,dragged=false;
+    // On its very first visit a phone takes long for all that is new to it, and Home is still to be drawn after the landing.
+    // Then the two never disturb each other: nothing is drawn while a picture on Welcome moves, and the other way round.
+    let busy=false;
     // Keep the stills in place until each small Blender sequence is decoded.
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     let primed=false;
@@ -2015,6 +2048,7 @@ const startAtoshi=(async function() {
           Intro.admit(()=>{
             host.appendChild(image);
             host.parentNode.classList.add('has-'+host.dataset.strip);
+            if(busy&&host.closest('.entry-piece.on')&&!el.classList.contains('is-calm'))ahead.still(1650);
           });
         }catch{ /* The original illustration stays visible on a slow or offline connection. */ }
       });
@@ -2032,6 +2066,7 @@ const startAtoshi=(async function() {
     function change(i){
       if(i===dots.length)firstPass=false;
       current=(i+dots.length)%dots.length;
+      if(busy)ahead.still([1650,1150,1300][current]);   // so long the new picture moves
       dots.forEach((btn,n)=>{
         const active=n===current;
         btn.setAttribute('aria-pressed',String(active));
@@ -2040,15 +2075,35 @@ const startAtoshi=(async function() {
         pictures[n].classList.toggle('on',active);
       });
     }
-    function pause(){clearTimeout(timer);timer=null}
+    function pause(){clearTimeout(timer);timer=null;el.classList.remove('is-calm')}
+    // Nothing on Welcome moves until Home is drawn. If Home's pictures are still on their way, Welcome does not wait.
+    function calmly(){
+      const since=performance.now();
+      el.classList.add('is-calm');
+      (function look(){
+        const stage=ahead.stage('home');
+        if(stage<3&&performance.now()-since<(stage<2?700:3000))return timer=setTimeout(look,50);
+        ahead.still(1650);schedule();
+      })();
+    }
     function schedule(){
       pause();
       if(!active||motion.matches||document.hidden||down!==null)return;
-      timer=setTimeout(()=>{
+      const since=performance.now();
+      const next=()=>{
         if(!active||document.hidden)return;
-        if(!el.querySelector('.bs.is-on'))change(current+1);
-        schedule();
-      },firstPass?firstDelay:repeatDelay);
+        // While a picture stands still, the phone may be drawing Home. Then it stands a little longer.
+        if(busy&&ahead.stage('home')<3&&performance.now()-since<3600)return timer=setTimeout(next,100);
+        // Two frames on, whatever was being drawn is done, and the change runs without a break.
+        const turn=timer;
+        if(busy)ahead.still(1650);
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          if(timer!==turn||!active)return;
+          if(!el.querySelector('.bs.is-on'))change(current+1);
+          schedule();
+        }));
+      };
+      timer=setTimeout(next,firstPass?firstDelay:repeatDelay);
     }
     function select(i){change(i);schedule()}
     dots.forEach((d,i)=>{
@@ -2073,7 +2128,11 @@ const startAtoshi=(async function() {
     deck.addEventListener('click',()=>{if(!dragged)select(current+1)});
     document.addEventListener('visibilitychange',schedule);
     motion.addEventListener?.('change',()=>{if(active)prepareArt();schedule()});
-    ENTER.welcome=function(){active=true;bringArt();schedule()};
+    ENTER.welcome=function(){
+      active=true;bringArt();
+      busy=Intro.tired()&&!motion.matches;
+      if(busy)calmly();else schedule();
+    };
     LEAVE.welcome=function(){active=false;down=null;dragged=false;pause()};
   })();
 

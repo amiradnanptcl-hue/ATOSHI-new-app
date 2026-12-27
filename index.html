@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F83C0">
 <script>
 // Loads the page afresh, once for each reason, so it can never go round in circles. The name of the tab keeps the note:
 // it outlasts a reload and is there even when storage is switched off.
@@ -37,6 +38,7 @@ window.atoshiFile=(versions=>path=>{
     // t for tall phones, c for shorter ones. `tall` is the height of the film for a width of 1, `coin` the place where its
     // coin lands (centre and width, in shares of the film's picture).
     const short=innerWidth<=600&&innerHeight/innerWidth<1.995;
+    document.documentElement.className=short?'is-entry is-short':'is-entry';
     window.atoshiOpening={still,path:'intro/open-'+(short?'c':'t'),tall:(short?1988:2354)/1080,coin:short?{x:.5,y:.205,w:.43}:{x:.5,y:.215,w:.56}};
     poster.href=atoshiFile(atoshiOpening.path+(still?'-sky':'')+'.webp');
     const labelFont=document.createElement('link');
@@ -46,6 +48,8 @@ window.atoshiFile=(versions=>path=>{
     document.head.appendChild(poster);
   }else{
     // A direct link has no opening to show meanwhile: its styles, script and fonts come first.
+    document.documentElement.className='is-direct';
+    document.querySelector('[name=theme-color]').content='#2F5BF0';
     for(const [as,href] of [['style','./app.css'],['script','./app.js'],['font','./intro/clash.woff2'],['font','./intro/satoshi.woff2']]){
       const link=document.createElement('link');
       link.rel='preload';link.as=as;link.fetchPriority='high';
@@ -76,7 +80,6 @@ window.atoshiFile=(versions=>path=>{
 <meta name="twitter:image:alt" content="The word ATOSHI with the gold ATOS coin as its O, in front of the app on a phone">
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="apple-touch-icon" href="./icon.png">
-<meta name="theme-color" content="#2F5BF0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="application-name" content="ATOSHI">
@@ -108,6 +111,14 @@ body.is-bare .app-phone { margin: 0; border-radius: 0; box-shadow: none; backgro
 body.is-bare .app-clip, body.is-bare .app-clip > .screen { border-radius: 0; }
 body.is-bare .island, body.is-bare .statusbar { display: none; }
 .app-phone:not(.is-sized){visibility:hidden}
+/* What the phone draws first is the opening's own sky, never a plain colour: it stands in the page itself, 195 pixels wide,
+   in the two shapes of the film (made from open-t-sky.webp and open-c-sky.webp). It lies below the opening and, on a phone,
+   below the whole page, for the moments before the opening is there. The last colour is that of the phone's own bars. */
+.screen.is-splash[data-intro],html.is-entry body.app-only{background:url(data:image/webp;base64,UklGRjQIAABXRUJQVlA4ICgIAADwRQCdASrDAKkBPs1mqU8kIyu2obY5ItgZielu3dXj6jW2itJeui9PSo33+evtVVVd6LR/mThwBRoe0fVBbLqbP3+eVWqvft4Ow5/YQOcTzsMyUzDrxzcZtVsYb9OVs433Xrx3biuv6meWd0ifRhCnOIGAQXBs2PoX6iSj+tpxhy6e5vcak+H/E4Ha65J1UFU0lXTowJK+XvHNIIYsEWozE81X2FwlY5TcxhsuzvBlRODnbCqmCyI0Xp3AyOP4sEr4X+fn/voAxZr2K3NscoWo6F6CnYj4I8ylctkdC2l4Z1/KCmMef9Miw/qdPAcfy3Z1v1jiRepRzdB3W7xOn/4OF6yfrT4FvUl7zm/GVcPZAasj94UXhfZ3RbPP0p1WTTD35UoNSqvPzbkf/kinbGVtrRLA3R3dd75Y09vvzZSCBcgYgEmwPWtonx0Ku6D5Buqgffv+qUBaZ8n0Z0l2iVwQyTbbiNLIBnpW0ARS4rzFp/mV8iSNRHZgdjFIZ2UA05ClHb0sVpI9TKtmNis8Ucli0Li842PksVPEBHkj8xV8iENyVRfgAEs+dJSt9BdFby8VRYi9H7/0K92HMPtZsKIXFxlYz/+YfwdyrTLE8L47hHzmdi24WAQ8nqWymSDznTyAil4y8eKfles+0HTw5iqH8fwU2BOhQp7/E1Vf8VUKMMEQei0P/z1KqqIZEdLDyhn9XmxTiDQoP1yHsG1Ez2aEtX1gHRv0Fg3v8b2bf9Yyh5h2P925116AAP7gvv8Xewjfnnf/4tD+3n/BrkOfnrDy98WJpmwpvYZ/EzuHk8ha4FeCrKetM5gvUxlRpdibMtAktppgEIGhSrg2M1K5gmOHo+9LokMsZLTN5YIjV8ayCpcIapX0z2LH1QPHg71/8Vv0/EIVD8oU8odfwLbunm8YuGLiTwDF56BISxQL2NNdPfDXtd+gouZpI/2p2I5eXjynZmHxA8nUY5q9BammjD8Iu69xZdIl63A+ZKWR/KWBQmNosAbKbrLUYZnI9Ar7Q7YxXD8lQe7rE/yANI+zFIOm5UmbXaAWpT1JZgNNGGslh3JjIwSwigr+3BQlPfF2YP1DTEvVnNgYga0HsXynNaSWRrGC+ErUsT9ZYTvWY2J6kPrusVK/Lql/rRiOISr2vI1yAbnW8jkkQnfnNCMET5ekIqOn24fjimFyh/B8CRvaZp7myQzRhStRl2/S9DQplDZyzjSvvcmA6Wnr96AKWaqC3zGFrRhXM8Zl77rWvagT14cNvSsAHSSvySHqnpXCC1ETHr+rRY/vpwZxmmp7w5euJdlJePgsyddnIcuuNHdG6Wf6cpFs3/3/Fv06pMNf2UoaLBmHous1oHHUef+8pR95sldsKbWVnueJMFs6z1glPsu94YQYxwJt0q5WgG27kM8RT6Or2Imf3lGydecanDg5rLGbICTT/v2tln6Os/zEe6b0U6WFYWvocEMp8D4DYBkOJkOxh8k1onFfP8UYS2RgDpyIoJnfjTGocLE0KJiYyOIFTUCGm6JCC3Dhc3rTd0uCpWlCO4Ewme0C8ja3OoxtwTDJcdVsGjpmhLhe0aI4rLtKUEcsyBJJu4FHMRm1jPvRSdsU4QzbKYuqKwKEFv+q8+OjDrXkrpfGzl/fD91jRWY0FK0C5UojQ2lbHA566hKzgK6afw+3LueNGNAgS56WarZjaArI8YN42riLUBWQhDJ+0v84pQCo4VFKyjL1SXVnfPElRGFnqHhlQgX+T6d/A//dXnKAO0r2EJxK1AAT8R4VbByoEtj+b/+0RtiU4GhhxJBXexSs047AebAPccVDll/5SzDcNFi50itkUgix3MZi1zrKb5wxJDCTg74onCgjQgMIwPvxBOnaJ98D+GfiAUVuVuJCNpGyYgYIsYFoNr1kGz7TOKvOZLyyUtv/u6P3W0WG4ULlK49BQf9DJsZ+ouP2rUoXAH/E8xo28xbBLDyeMcTxrZyfREw6armJsmeNZoLCwLLjaRcjfFFlHSUk/1ldSDAj8nfchJqaWVdPACziNnPq5xTA6yVEw8Z2q9UfYhnSGZxJ5jlY7KvMUctoEWQlkZDddhRA4pmZZpHzYxYGYUZWVgIH21ZZUdOrhwJZY7ByYK9zVSK838/jRENY8l3mlRsC0Nor6MUNiPXHxElbXjn/LYC08127++C13gURkGqHqYzS0JWgK7HBJr43UKFlzX2sPb+QTR/DazwVDMlJ2xA2m/U/ayPtSq8vVgrcFPkYqHGWMMF7VapEFtpoEqL9EsmhoFlLSqW23uACE8T8fcdTay7kU0i2ZFPWdMiZudv6NAvTlC27u/DamLHg4iWP936jmTvQYN4x5dxyDbvYIOjqbGai9r4bBq+t55R1Cg3MN7puZpey2gHBknuL04lg+LDBkNP2x2xY6GawOiYo4gZxI5dFz3G4nmcPj9KQP2Fo8v6XaSpGQLzpb/NLs3CcXPJa50Nv8uPXsBJBYtF0xq2VP3HvqXig+pSkKP2g1TWetwGwQKLO2OM4RzZdRUOjdNVHZL9g/hw6SZd05vfi3geygm7AM1OZu38NMtvhTyWRumc/ap3Ask6209qVWev5JkraYE2VTHzys1DizuA2hrbluaShk3tydD0g1jwN2Z7BsZtMrfKRxkiu5EZzKslyPfduRUAAz+VfCbUOQNaGzBqwByxeL3VOCING8t5Q3EEdf2R3aEmfLKRpuhne/ntJSWgUjd3q9vVPXnBMwPdu6XxhK5zaQ5JnCy1lU89/9fb6NdolEaRRWJI0beODKoWvKTIAAAA=) 50% 41.5%/cover no-repeat,linear-gradient(transparent 73%,#6fd6eecc 82%,#0d66b0 87%,#0853a4),linear-gradient(90deg,#1c96b2,#2a9fd6 35%,#2383d3 58%,#1753b7) #0F83C0;background-blend-mode:normal}
+html.is-short .screen.is-splash[data-intro],html.is-short.is-entry body.app-only{background-image:url(data:image/webp;base64,UklGRg4GAABXRUJQVlA4IAIGAADwLQCdASqjACwBPs1mqk6kIyuxobRpYjgZieluvgKr/Vmw3RiqEVTjddAbOTtlVQ997R/mSf5IP/d2yHFFR7TlvhSLNPFKbXzwTFOY0EXkVob9Va0+1aFxv02vQz+stFZBQtCrcsyLmq4R4XVre32cR15ZzgWvFZcvp9u1mqAqOPSIRCgy0TNcPFJgUrMOSjM6gads6nyhiGND1jazIepTNGh+lcX+e0Lc09IDkZBtwT6g4P9ig8HJDfMjP5JZs7Z6EKZSlO97gkmeogvJkb5J76/sNpKkIPAuVI78k8Jwd4sl39ZnP7YpLNB5UN8ImOMMjDtzrFEdkNu35itNi+JrP/FuglEVKjxNVzqhAFQaW4TeaEXfgRoc3UKGTswS5CkNQKyqz50xezm8ruIgU0/LREO9M0SrunRAeuyxUr4cIcDb/U8uzthiLRO4jRShE1cYNjfZ4EXJKlLRVpAylcba9bKkryz0kTbI39zgJ8Vn7ierNlRJfV9gAP6Qsv8XewjvvCX/8Wh/bz/g1uYd+em9TAJMFXnoSKf40qRfKZYDNh/K2TpIKfJVkMBAP5vc0UAKue1i3tjav9nMc28eOohjUMUiOepo6EzKn/tKK2MPVamCmmZTk5475sGQbuAMrz1schFkEkbITmP7euhC6rnyzdTLheUzA1rixevsKEWUwz84L2nAspreTXDZqqRAUwa1DTDv7cXH/ymDEZn5PIwH4shDNNLYmnOdJUKbzkuE/X1MIGpkFdwJO2b5f4WF4uAPHILdQg1M9r4AQjFCqi/lTES7JQVhMxCBisEm9ueE6kIlmMWwVqAecMGvPGidAu24KS044ev4vHkMIRNQFdkVbnnmzRp4XnoAUg37ZyWb5WkQf7jtq5njM9hgBb7+YviT54mEiE8iALQuCY67GpIiE2+/FevlP9e4Na8ak74znDVb/KMX8tCwHvEoWFR4k4S38+uxDViVVJVWfwm4oFEwMTrPf/dcw7miFFVQNwDUm0xScEao5e007OZRYJrVEZcEukzKmIXbx2qCUNEbzXCfdEEjKKMExls4M5mSAwPbj6HN1zo1RuRMRS5CLWT7HBjCohCObIxX4XC2FteV+Md7KzG8X30lvXs4+01JNZu5b5WFB/yoGdK9qt3Kb9YDXPngPCX2afmlsqPsecRd0HmCXL/Swwmz4GYml6yVwcvIi/RC6RCbXEEYRFsHix2tw6bESemS1IOxwRSRrEtCytdzbQKCF01RC6GafhqI1iyqDwpTpf/iRbnCgBB3TCvKtJ5d8BkZNdYbhZASiu3cJjNfjF+tNNlq4diEYIK0w6aj261Ns00j9FzHtT7K95QQ+Tej1YcT23x3kGKyM34dMhv73Of8MGknhvFL6IWK0fpTZvPaszRX9mLJgNzPoh3SwcWn3rQ86gz0YScw5qmFmkkKDugMaPSOLZKHxgLFYbiBCgLIQPawONCOwncZasr9AONoDZCbAibljrDYP2WEO0ujwpuICvyO88dPsRX5Z2zrKiLCWFfZ+oncflStXGswGd2qcM4rVZ2sMrZe5jn6nea6fIUVT7wCmqvMu+IGOcDNlf2WYeUcS2z0JFdqsT+FB4emqqc/YM4mZWwBTHm7KkNjHaAGr5B3oWJI8EQbiovmTsqYm5qQTY6yJQv/tJJnMfxL8tsnWkwcuoQsqQ+d2PiB+yeMOedxoA/uS35dFGp5LBdSqHUcBgZMNacQhmri88ysxBIcaKSjko2jHEtbMD6zapQbxXi8JLv8CUoHR9LmJqPIKYmc8FXgjDc1Ac6eb+7/1KX0Fzx3lRiYui4GJEoCYzm+hSKtsku6PYrO4XMDkrj9ALsb8aLm7cecQAH7GOSXfTnRxJ6VQzYydnfkv1PY5TiQ4J9Vpow2Xn7IpYbSKmsPRO/Fr3H9TGWYyJhrfziWTJQPMGYzuIlHYYC16HGmu/WFo0ZT2rcssQwvV9Yd5nCND++9QMEcnzHquiC9IgV1MiOx/6+qlxsSBOlTgZRPierSaIJy043bTtSJAnEwpzqvCnYoRMnqKvWQCJcBhIAAAA==),linear-gradient(transparent 70%,#6fd6eecc 80%,#0d66b0 87%,#0853a4),linear-gradient(90deg,#1c96b2,#2a9fd6 35%,#2383d3 58%,#1753b7)}
+@media(min-width:601px){html.is-entry body.app-only{background:#e8eef7}}
+/* A direct link waits for its screen on the light ground that the screen itself has. */
+@media(max-width:600px){html.is-direct body.app-only{background:#f4f6f9}}
 </style>
 <style>
 /* The opening: the word ATOSHI with the ATOS coin as its O, over the connected Earth. It is a film with the letters, the
@@ -116,11 +127,11 @@ body.is-bare .island, body.is-bare .statusbar { display: none; }
    (41.5 %), so the line below it always keeps its distance. */
 @font-face{font-family:AtoshiOpening;src:url(./intro/clash.woff2) format("woff2");font-weight:200 700;font-display:swap}
 @font-face{font-family:AtoshiText;src:url(./intro/satoshi.woff2) format("woff2");font-weight:300 900;font-display:swap}
-.screen.is-splash[data-intro]{container:launch / size;isolation:isolate;cursor:pointer;background:linear-gradient(97deg,#1b98b0,#2f9fe3 45%,#1a4fb4)}
+.screen.is-splash[data-intro]{container:launch / size;isolation:isolate;cursor:pointer}
 .ore-film{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 41.5%;opacity:0;pointer-events:none}
 .ore-film::-webkit-media-controls{display:none!important}
-.ore-still.decoded{opacity:1;transition:opacity .12s ease-out}
-.ore-set{position:absolute;left:50%;top:41.5%;pointer-events:none;opacity:0;transition:opacity .12s ease-out}
+.ore-still.decoded{opacity:1;transition:opacity .24s ease-out}
+.ore-set{position:absolute;left:50%;top:41.5%;pointer-events:none;opacity:0;transition:opacity .24s ease-out}
 .ore-set.decoded{opacity:1}
 .ore-set img{position:absolute;max-width:none;will-change:transform}
 .ore-cinema video.ore-film{opacity:1;transition:opacity 70ms linear}
@@ -141,14 +152,15 @@ html.is-zh .ore-story{font-family:var(--font-text);font-size:28px;font-size:7.2c
 .entry-door{position:absolute;inset:0;overflow:hidden}
 .app-clip>.screen.is-arriving{display:block;z-index:5;background:none;pointer-events:none}
 .is-arriving>:not(.entry-door){visibility:hidden}
-.is-arriving .entry-door{will-change:transform,opacity}
 .is-arriving [data-late~=all],.is-arriving [data-late~=all] *,.is-arriving [data-late~=before]:before,.is-arriving [data-late~=after]:after{visibility:hidden!important}
 html .is-arriving [data-late~=glow],html .is-arriving [data-late~=before-glow]:before,html .is-arriving [data-late~=after-glow]:after{box-shadow:none!important}
-.is-arriving .entry-page *,.is-arriving .entry-page *:before,.is-arriving .entry-page *:after{animation-play-state:paused!important}
+:is(.is-arriving,.is-calm) .entry-page *,:is(.is-arriving,.is-calm) .entry-page *:before,:is(.is-arriving,.is-calm) .entry-page *:after{animation-play-state:paused!important}
 .is-arriving .entry-sky[data-late~=before-inner]:before{box-shadow:0 -1px 0 #d9ffff44,0 -9px 0 #ceffff14,0 -39px 0 #c1faff0f,0 -21px 53px #6ffeef3b!important}
 .is-arriving .entry-sky[data-late~=before-blur]:before{box-shadow:0 -1px 0 #d9ffff44,0 -9px 0 #ceffff14,0 -39px 0 #c1faff0f!important}
-/* The coin and the card move by themselves when Welcome comes in, so they are drawn as layers of their own. */
-.is-arriving :is(.entry-subject,.entry-options){will-change:transform}
+/* The coin and the card move by themselves when Welcome comes in, so they are drawn as layers of their own. They stay layers:
+   to put them back into the page the phone would have to draw all of Welcome again, just when its pictures start to move. */
+.is-welcome .entry-door{will-change:transform,opacity}
+.is-welcome :is(.entry-subject,.entry-options){will-change:transform}
 .entry-page{
  --top:55px;--bottom:22px;--blue:#2051e4;--night:#0f2245;--muted:#556887;
  position:absolute;inset:0;display:flex;align-items:stretch;flex-direction:column;isolation:isolate;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;
@@ -243,6 +255,9 @@ body.is-bare .entry-page{--top:calc(14px + env(safe-area-inset-top));--bottom:ca
  const film=!still&&(large||plays('20'));
  // From this second on the word stands complete. The coin leaves it a moment later: if the app is not ready by then, the film waits here.
  const COMPLETE=2.95;
+ // Until this second the coin, the letters and the line below them are on their way. Then nothing moves until the coin
+ // leaves the word.
+ const STILL=1.62;
  // For phones that play no film (iPhones in low-power mode, for one): the sky, the letters and the coin as pictures, moved
  // along the paths of the film (speed-work/opening/open.py). Lengths are hundredths of the film's width, times are seconds.
  const pieces=()=>{
@@ -296,6 +311,16 @@ body.is-bare .entry-page{--top:calc(14px + env(safe-area-inset-top));--bottom:ca
      loaded.then(up,up);setTimeout(up,2500);
      launch.leave=()=>run(3.3,4.3);
    };
+   // The first time a phone draws something it can miss a few pictures of whatever moves. So the next screen is only drawn
+   // while the opening stands still: before the film, and once the word is complete. This says how many milliseconds that
+   // takes from now. A film that has to wait for data stands still as well.
+   let seen,since;
+   launch.rest=()=>{
+     const now=performance.now(),at=clip.currentTime;
+     if(!launch.film)return Math.max(0,(launch.since?launch.since+STILL*1000:launch.shown?launch.shown+260:0)-now);
+     if(at!==seen){seen=at;since=now}
+     return now-since>300?0:Math.max(0,(STILL-at)*1000);
+   };
    if(document.fonts&&!document.fonts.check('600 22px AtoshiOpening')){
      const show=()=>scr.classList.remove('ore-typesetting');
      scr.classList.add('ore-typesetting');
@@ -304,7 +329,7 @@ body.is-bare .entry-page{--top:calc(14px + env(safe-area-inset-top));--bottom:ca
    if(!film)return launch.showWord();
    const cover=new Image();
    cover.className='ore-film ore-still';cover.alt='';cover.fetchPriority='high';
-   cover.onload=()=>cover.classList.add('decoded');
+   cover.onload=()=>{launch.shown=performance.now();cover.classList.add('decoded')};
    cover.src=atoshiFile(path+'.webp');clip.before(cover);
    const unavailable=()=>launch.showWord();
    clip.addEventListener('error',unavailable,{once:true});
@@ -313,6 +338,8 @@ body.is-bare .entry-page{--top:calc(14px + env(safe-area-inset-top));--bottom:ca
    // The still picture stays until the first picture of the film is on its way to the screen.
    const present=()=>{
      if(launch.film||launch.word||launch.closed||clip.paused||clip.readyState<2)return;
+     // It takes the place of the still picture at once, or as gently as that would have come in.
+     clip.style.transitionDuration=Math.max(70,launch.shown?launch.shown+240-performance.now():240)+'ms';
      launch.film=true;scr.classList.add('ore-cinema');ready();
      (function wait(){
        if(launch.closed)return;
@@ -397,15 +424,15 @@ window.atoshiSteps=page=>[
   nodes.forEach(n=>n.dataset.late=stages.join(' '));
   return stages.map((_,i)=>()=>nodes.forEach(n=>{if(stages[i+1])n.dataset.late=stages.slice(i+1).join(' ');else delete n.dataset.late}));
 });
-// So on a first visit a copy of Welcome is drawn, without its pictures. The sky comes first, while the still picture is up,
-// and the rest once the styles are there: behind the running film with a pause after each part, so that the film keeps
-// moving. The copy goes when the app has started and does the same with Welcome itself (see "receive" in app.js).
+// So on a first visit a copy of Welcome is drawn, without its pictures: the sky right after the page itself, before the film
+// starts, and the rest once the styles are there, always while nothing moves (see "rest" above). The copy goes when the app
+// has started and does the same with Welcome itself (see "receive" in app.js).
 // iPhones bring their drawing programs along.
 {
   const opening=document.querySelector('[data-intro]'),launch=opening.launch;
   if(launch?.media&&!CSS.supports('-webkit-touch-callout','none')){
     const frame=launch.copy=document.createElement('div');
-    launch.drawn=0;
+    launch.drawn=launch.cost=0;
     const draw=only=>new Promise(done=>{
       if(!frame.isConnected)return done();
       const copy=document.querySelector('.is-welcome').cloneNode(true),page=copy.querySelector('.entry-page');
@@ -417,10 +444,15 @@ window.atoshiSteps=page=>[
       frame.replaceChildren(copy);
       const next=()=>{
         if(!steps.length||launch.skip||launch.closed||!frame.isConnected)return done();
-        if(launch.film||opening.querySelector('.ore-still.decoded')){steps.shift()();launch.drawn++}
-        requestAnimationFrame(only||!launch.film?next:()=>requestAnimationFrame(()=>setTimeout(next,60)));
+        const wait=launch.rest();
+        if(wait)return setTimeout(next,wait);
+        // `cost`: how much longer than its frames a part takes, in all. So long the phone prepares what is new to it.
+        const from=performance.now(),shown=()=>{launch.cost+=Math.min(300,Math.max(0,performance.now()-from-(only?17:34)));next()};
+        steps.shift()();launch.drawn++;
+        requestAnimationFrame(only?shown:()=>requestAnimationFrame(shown));
       };
-      next();
+      // The page itself is shown first.
+      requestAnimationFrame(()=>requestAnimationFrame(next));
     });
     atoshiReady.parsed.then(()=>{
       frame.className='app-clip';frame.inert=true;frame.setAttribute('aria-hidden','true');

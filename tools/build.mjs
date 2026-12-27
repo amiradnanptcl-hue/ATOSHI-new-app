@@ -6,8 +6,8 @@
 //      the files for good and still get the new ones the moment something changes. The plain addresses keep working, so
 //      nobody who has the app open during a release loses a picture;
 //   2. makes app.css and app.js smaller and names them after their content;
-//   3. writes index.html with those names in it, without the comments, and with a policy that lets only the page's own
-//      scripts run.
+//   3. writes index.html with those names in it, without the comments and smaller as well, so that all the opening needs
+//      to begin arrives with the first data, and with a policy that lets only the page's own scripts run.
 // It stops if a file is missing or a path in the code would not get a version.
 //
 //   npm ci --prefix tools --ignore-scripts && node tools/build.mjs
@@ -70,6 +70,15 @@ async function shrink(code, loader) {
   return (await esbuild.transform(code, { loader, charset: 'utf8', legalComments: 'none', target: 'esnext', logLevel: 'silent', ...how })).code;
 }
 
+// The same for the scripts and styles that stand in the page itself.
+async function shrinkInside(html) {
+  const parts = html.split(/(<(?:script|style)>[\s\S]*?<\/(?:script|style)>)/);
+  return (await Promise.all(parts.map(async part => {
+    const own = part.match(/^<(script|style)>([\s\S]*)<\/\1>$/);
+    return own ? '<' + own[1] + '>' + (await shrink(own[2], own[1] === 'style' ? 'css' : 'js')).trim() + '</' + own[1] + '>' : part;
+  }))).join('');
+}
+
 function policyFor(html) {
   const own = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
     .map(match => "'sha256-" + createHash('sha256').update(match[1]).digest('base64') + "'");
@@ -99,7 +108,7 @@ const cssName = 'app.' + short(css) + '.css', jsName = 'app.' + short(js) + '.js
 html = withVersions(html, 'index.html').replaceAll('./app.css', './' + cssName).replaceAll('./app.js', './' + jsName);
 if (!html.includes('({/* versions */})')) throw new Error('index.html: the place for the versions is gone');
 html = html.replace('({/* versions */})', '(' + JSON.stringify(versions) + ')');
-html = html.replace(/[ \t]*<!--[\s\S]*?-->\n?/g, '');
+html = await shrinkInside(html.replace(/[ \t]*<!--[\s\S]*?-->\n?/g, ''));
 html = html.replace('<meta charset="utf-8">\n', line => line + '<meta http-equiv="Content-Security-Policy" content="' + policyFor(html) + '">\n');
 if (!html.includes('Content-Security-Policy')) throw new Error('index.html: the place for the policy is gone');
 
