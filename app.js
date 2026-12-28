@@ -226,7 +226,7 @@ const startAtoshi=(async function() {
     'Opening': 'opening', 'Welcome': 'welcome', 'Sign in': 'signin', 'Create account': 'signup',
     'Home, mining': 'homelive', 'Home, ready to start': 'home', 'Mining Details': 'mining', 'Home, Bonus': 'bonus', 'Rankings': 'rankings', 'Notices': 'notices',
     'Account': 'account', 'Withdraw': 'withdraw', 'Records': 'records', 'Gift': 'gift', 'Rights zone': 'rights', 'USDT rewards': 'usdt', 'Quota Boost': 'boost', 'Wish Wall': 'wish', 'Chat group': 'chats', 'Coin page': 'coin', 'USDT deposit': 'deposit', 'ATOS price': 'price', 'Wallet addresses': 'addresses', 'Payment password': 'paypass', 'Game Partnership': 'partner', 'Partnership application': 'gapply', 'ATOSHI Pay': 'pay', 'Contact Support': 'support', 'Settings': 'settings', 'Walking card': 'walk', 'Watch and Earn': 'vearn', 'Video profile': 'vprofile', 'Reviewer': 'vreview', 'Reviewer deposit': 'vdeposit',
-    'Rewards': 'rewards', 'Treasure Chest':'treasure', 'Lottery':'lottery', 'Reward Rules':'rules', 'Invite': 'invite', 'Team': 'team', 'Security Circle': 'circle',
+    'Rewards': 'rewards', 'Treasure Chest':'treasure', 'Lottery':'lottery', 'Reward Rules':'rules', 'Rewards Hall Rules':'hallrules', 'Invite': 'invite', 'Team': 'team', 'Security Circle': 'circle',
     'Identity check': 'kyc', 'Profile': 'profile', 'Video': 'video', 'Life': 'life', 'Game': 'game'
   };
   var SC = {};
@@ -673,7 +673,7 @@ const startAtoshi=(async function() {
     each('.device.is-target', function (x) { x.classList.remove('is-target'); });
     void d.offsetWidth; d.classList.add('is-target');
   }
-  var PARENT = { treasure:'rewards', lottery:'rewards', rules:'rewards', withdraw: 'account', records: 'account', gift: 'account', kyc: 'profile' };
+  var PARENT = { treasure:'rewards', lottery:'rewards', rules:'rewards', hallrules:'rewards', withdraw: 'account', records: 'account', gift: 'account', kyc: 'profile' };
   var ROOTS = { home: 1, bonus: 1, rewards: 1, video: 1, life: 1, game: 1, welcome: 1, opening: 1 };
   var nav = {
     push: function (id) { if (view !== 'app') return boardGo(id); if (cur() === id) return; stack.push(id); show(id, 'push'); },
@@ -1944,7 +1944,7 @@ const startAtoshi=(async function() {
     ['withdraw', 'Withdraw to a wallet', '1 ATOS (Verified) becomes 1 ERC-20 ATOS in your own wallet', 'withdraw'],
     ['gift', 'Send gift packages', 'ATOS (Verified) in packages your friends open', 'gift']
   ];
-  var GROUPS = [['Start', ['opening', 'welcome', 'signin', 'signup']], ['Home', ['home', 'bonus', 'mining', 'rankings', 'notices']], ['Money', ['account', 'withdraw', 'records', 'gift', 'rights', 'usdt', 'boost', 'coin', 'deposit', 'price', 'addresses', 'paypass']], ['Rewards and people', ['rewards','treasure','lottery','rules', 'invite', 'team', 'circle', 'wish', 'chats', 'walk']], ['You', ['profile', 'kyc', 'settings', 'pay', 'support']], ['Other tabs', ['video', 'life', 'game', 'partner', 'gapply', 'vearn', 'vprofile', 'vreview', 'vdeposit']]];
+  var GROUPS = [['Start', ['opening', 'welcome', 'signin', 'signup']], ['Home', ['home', 'bonus', 'mining', 'rankings', 'notices']], ['Money', ['account', 'withdraw', 'records', 'gift', 'rights', 'usdt', 'boost', 'coin', 'deposit', 'price', 'addresses', 'paypass']], ['Rewards and people', ['rewards','treasure','lottery','rules','hallrules', 'invite', 'team', 'circle', 'wish', 'chats', 'walk']], ['You', ['profile', 'kyc', 'settings', 'pay', 'support']], ['Other tabs', ['video', 'life', 'game', 'partner', 'gapply', 'vearn', 'vprofile', 'vreview', 'vdeposit']]];
   var NAMES = { home: 'Home', bonus: 'Bonus', mining: 'Force', kyc: 'Identity check' };
   $('demoPath').innerHTML = PATH.map(function (p) { return '<li data-done="' + p[3] + '"><button data-jump="' + p[0] + '"><span>' + p[1] + '<small>' + p[2] + '</small></span></button></li>'; }).join('');
   $('demoJump').innerHTML = GROUPS.map(function (g) { return '<div class="jumpgroup"><b>' + g[0] + '</b><div class="jumplist">' + g[1].map(function (id) { return '<button data-jump="' + id + '">' + (NAMES[id] || SC[id].name) + '</button>'; }).join('') + '</div></div>'; }).join('');
@@ -3590,7 +3590,7 @@ const startAtoshi=(async function() {
   };
   INFO.bcrules = function () {
     return ['Boost Challenge rules', '<p><b>Basic Rules</b></p>' + dots(['You can complete 1 basic task + 1 hidden task per day. The task cycle resets every day at 12:00 AM.', 'Completing any basic task will advance the daily progress to 100% and unlock basic ATOS rewards.', 'Meeting specific conditions will trigger hidden tasks, earning additional ATOS rewards.']) +
-      '<p><b>Task 1: Invite New Users to Register Daily</b><br>Invite new users to register and bind your invitation code. The rewards will be issued as ‘pending’ status. When the invited friend completes KYC1 verification, the rewards will be unlocked and issued to the transferable red envelope status.</p><p>Tip: This invitation reward is an additional gift for inviting new users, and it will be combined with the original 25,000 ATOS reward for inviting friends.</p>' +
+      '<p><b>Task 1: Invite New Users to Register Daily</b><br>Invite new users to register and bind your invitation code. The rewards will be issued as ‘pending’ status. When the invited friend completes KYC1 verification, the rewards will be unlocked and issued to the transferable red envelope status.</p><p>Tip: This invitation reward is an additional gift for inviting new users, and it will be combined with the original 23,000 ATOS reward for inviting friends.</p>' +
       '<p><b>Task 2: Invite Friends to Help Daily</b><br>Copy your invitation code and send it to social media (such as WhatsApp, Telegram, Twitter, Facebook, etc.). When your friends copy the code and open the Atoshi Global app, it will automatically recognize the code and pop up a help window. Your friends can click the ‘Help’ button to complete the help task.</p>' +
       '<p><b>Task 3: Use Task 3 to Accelerate Daily Task Completion</b><br>Using Task 3 will also complete the welfare challenge and earn rewards, but this task will not trigger hidden tasks.</p>' +
       '<div class="banner"><i data-ic="info"></i><span>Notes: Completing tasks daily will increase the platform’s contribution value. The higher the contribution value, the higher the priority for withdrawal.</span></div>'];
@@ -10818,11 +10818,6 @@ function installAssistSheetB49(I) {
     const topRow=REWARD.rates.length-1;
     const rateRange=vip=>T(rateAt(0,vip)+'% to '+rateAt(topRow,vip)+'%',rateAt(0,vip)+'% 至 '+rateAt(topRow,vip)+'%');
     const memberKind=vip=>vip?'VIP':T('Standard','一般');
-    const levelName=row=>{
-      const from=REWARD.rates[row][0],next=REWARD.rates[row+1]?.[0];
-      return !row?T('Under '+whole(next),'未滿 '+whole(next)):next?whole(from)+' – '+cents(next-.01):T(whole(from)+' and above',whole(from)+' 以上');
-    };
-    const nextLevel=()=>T(cents(REWARD.rates[1][0])+' USDT to go until '+rateAt(1,0)+'%','再消費 '+cents(REWARD.rates[1][0])+' USDT 即可升至 '+rateAt(1,0)+'%');
 
     // ----- Earn Center -----
     // A wallet with four cards: each card is one way to earn. A press on a card takes it out and shows how it works;
@@ -10854,7 +10849,7 @@ function installAssistSheetB49(I) {
     };
     const mark=k=>k==='atos'?coin:k==='usdt'?art('earn/usdt'):paths[k]?icon(k):`<i data-ic="${k}"></i>`;
     function earnPage(){
-      const track=REWARD.rates.map(([from,r],i)=>`<li><b>${r}%</b><small>${i?whole(from):T('You','你')}</small></li>`).join('');
+      const now=rateAt(0,0),next=rateAt(1,0),need=whole(REWARD.rates[1][0]);
       return `<section class="ec-stage${earn.landed||calm?'':' is-new'}">
         <header><h2>${T('Four Ways To Earn','四種賺取方式')}</h2><p>${T('Tap a card to see how it works.','點一張卡片，看看怎麼賺。')}</p></header>
         ${art('earn/back','ec-back')}
@@ -10866,7 +10861,7 @@ function installAssistSheetB49(I) {
             <p>${w.more}</p><button class="ec-go" data-act="ecGo:${w.key}">${w.go}${icon('arrow')}</button></div>
         </article>`).join('')}
         <div class="ec-wallet">${art('earn/wallet')}<div class="ec-sum">
-          <h3>${T('In One Month','一個月')}</h3>
+          <h3>${T('In One Month','一個月')}<button class="ec-info" data-act="ecWhy" aria-haspopup="dialog" aria-label="${T('How this adds up','這個數字怎麼來')}"><i data-ic="info"></i></button></h3>
           <p aria-hidden="true"><span><b></b> ATOS</span><span><b></b> USDT</span></p>
           <div class="ec-count"><button data-act="ecFriends:-1" aria-label="${T('One friend less','減少一位好友')}">${icon('minus')}</button>
             <output></output><button data-act="ecFriends:1" aria-label="${T('One friend more','增加一位好友')}">${icon('plus')}</button></div>
@@ -10874,12 +10869,19 @@ function installAssistSheetB49(I) {
       </section>
       <section class="ec-now rs-group"><h3>${T('My Rewards This Month','本月獎勵')}</h3>
         <button class="ec-money" data-act="go:usdt">${[T('Credited','已入帳'),T('Pending','待入帳')].map(l=>`<span>${l}<b>0.00 <small>USDT</small></b></span>`).join('')}${icon('arrow')}</button>
-        <button class="ec-rate" data-act="rules"><span>${T('My reward rate','我的獎勵比例')}${icon('arrow')}</span><ol>${track}</ol><em>${nextLevel()}</em></button></section>
+        <button class="ec-rate" data-act="rules"><span>${T('My Reward Rate','我的獎勵比例')}${icon('arrow')}</span>
+          <strong>${now}%</strong><span>${T(`A friend shops for ${ORDER} USDT, you get ${REWARD.of(ORDER,now)} USDT.`,`好友消費 ${ORDER} USDT，你得 ${REWARD.of(ORDER,now)} USDT。`)}</span>
+          <span class="ec-next"><i></i><b>${next}%</b><span>${T(`Shop for ${need} USDT yourself and get ${next}%.`,`自己消費滿 ${need} USDT，就能得 ${next}%。`)}</span></span></button></section>
       <button class="ec-vip" data-act="rules:vip">${art('side/rights')}<strong>${T('Become A VIP','成為 VIP')}</strong>
         <span>${T(`${rateRange(1)} of friends’ orders, plus ${REWARD.spot} USDT on every day you win a spot.`,`好友訂單的 ${rateRange(1)}，獲得每日名額當天再得 ${REWARD.spot} USDT。`)}</span></button>`;
     }
     function layOut(){
       put(q('.rs-earn'),earnPage());
+      const wallet=q('.ec-wallet'),leather=wallet.querySelector('img');
+      if(!leather.naturalWidth){                                                       // a plain blue wallet until its picture is there
+        wallet.classList.add('is-bare');
+        leather.addEventListener('load',()=>wallet.classList.remove('is-bare'),{once:true});
+      }
       showFriends();showSum(0);takeOut(-1);
       if(!q('.is-new'))return;
       earn.shown=earn.goal=null;                                                       // the first look counts from nothing
@@ -10935,6 +10937,52 @@ function installAssistSheetB49(I) {
       drop('atos',0,-20);drop('usdt',120,20);nudge(FALL-60);
       setTimeout(()=>showSum(560),FALL-140);
     };
+    // How the month on the wallet adds up: a strip for each card, in its colour, and the sum below them.
+    // The number of friends can be changed here as well; the wallet follows.
+    function monthParts(){
+      const n=earn.friends,sum=monthly(n),low=rateAt(0,0),friends=T(n===1?'1 friend':n+' friends',n+' 位好友');
+      const parts=[
+        ['mine',T(`${short(rate())} ATOS an hour × 24 hours × ${MONTH} days`,`每小時 ${short(rate())} ATOS × 24 小時 × ${MONTH} 天`),whole(sum.atos-watched-JOIN*n)+' ATOS'],
+        ['watch',T(`${watchTime} minutes of short videos, counted once`,`觀看短影音 ${watchTime} 分鐘，只計一次`),watched+' ATOS'],
+        ['invite',friends+` × ${whole(JOIN)} ATOS`,whole(JOIN*n)+' ATOS'],
+        ['shop',friends+` × ${ORDER} USDT × ${low}%`,whole(sum.usdt)+' USDT']
+      ];
+      return `<ul>${ways().map((w,i)=>`<li class="ec-${w.key}">${art('earn/'+w.key)}<span><b>${w.name}</b>${parts[i][1]}</span><strong>${parts[i][2]}</strong></li>`).join('')}</ul>
+        <p class="ew-sum"><span>${T('In One Month','一個月')}</span><b>${whole(sum.atos)} <small>ATOS</small></b><b>${whole(sum.usdt)} <small>USDT</small></b></p>`;
+    }
+    A.ecWhy=()=>{
+      if(earn.out>=0)return;
+      soundFX.cue('tap');
+      const dialog=sheet({title:T('How This Adds Up','這個數字怎麼來'),cls:'rs-sheet ec-why',html:`<div data-notr>
+          <div class="ew-count"><span>${T('Friends you invite','你邀請的好友')}</span><button data-keep data-act="ecWhyFriends:-1" aria-label="${T('One friend less','減少一位好友')}">${icon('minus')}</button><output></output><button data-keep data-act="ecWhyFriends:1" aria-label="${T('One friend more','增加一位好友')}">${icon('plus')}</button></div>
+          <div class="ew-parts"></div>
+          <p class="ew-note">${T('An example, not a promise. What you earn depends on your Force, your friends and what they buy.','以上為示例，並非承諾。實際收益取決於你的原力、好友人數及他們的消費。')}</p></div>`,
+        actions:[[T('Got It','知道了'),'btn-primary']]});
+      dialog.querySelector('h3').setAttribute('data-notr','');
+      dialog.querySelector('.bs-actions').setAttribute('data-notr','');
+      const write=()=>{
+        const n=earn.friends,[less,more]=dialog.querySelectorAll('.ew-count button');
+        dialog.querySelector('output').textContent=n;
+        less.setAttribute('aria-disabled',String(n===0));more.setAttribute('aria-disabled',String(n===10));
+        dialog.querySelector('.ew-parts').innerHTML=monthParts();
+      };
+      A.ecWhyFriends=k=>{
+        const n=Math.min(10,Math.max(0,earn.friends+ +k));
+        if(n===earn.friends)return;
+        soundFX.cue('tap');
+        earn.friends=n;write();showFriends();showSum(0);
+      };
+      write();
+      // The keyboard goes into the window, stays there and comes back to the small i.
+      const close=dialog.close,panel=dialog.querySelector('.bs-panel'),buttons=[...dialog.querySelectorAll('button')];
+      dialog.close=()=>{close.call(dialog);q('.ec-info').focus({preventScroll:true});};
+      dialog.addEventListener('keydown',e=>{
+        if(e.key!=='Tab')return;
+        const last=buttons.length-1,i=buttons.indexOf(document.activeElement);
+        if(e.shiftKey?i<=0:i===last){e.preventDefault();buttons[e.shiftKey?last:0].focus();}
+      });
+      panel.tabIndex=-1;panel.style.outline='none';panel.focus({preventScroll:true});
+    };
     A.ecCard=k=>{soundFX.cue('tap');takeOut(+k===earn.out?-1:+k);};
     A.ecGo=key=>({mine:()=>nav.tab('home'),watch:()=>nav.tab('video'),invite:()=>nav.push('invite'),shop:()=>A.rules('')})[key]();
     function takeOut(n){
@@ -10960,6 +11008,31 @@ function installAssistSheetB49(I) {
       earn.ready=Promise.all(fetchAll(['wallet','back','drops',...keys]));
       earn.ready.then(()=>fetchAll(['usdt',...keys.map(k=>k+'-scene')]));
     }
+    // The first time this half is laid out, the phone has to shape all its letters, and a slow one stands still for up to a
+    // second. So an unseen copy goes through that beforehand, piece by piece, while the Hall is open: the phone remembers them.
+    let copy=null,shaped='',turning=0;
+    const forget=()=>{copy?.remove();copy=null;};
+    function rehearse(){
+      const language=T('en','zh');
+      if(mode||copy||shaped===language||!root.classList.contains('is-active'))return;
+      const mine=copy=q('.rs-earn').cloneNode(true);
+      const parts=[...mine.querySelectorAll('header,h3,.ec-strip,.ec-how>*,.ec-sum,.ec-money,.ec-rate,.ec-vip')];
+      parts.forEach(part=>{part.style.display='none';});
+      mine.classList.add('is-copy');mine.hidden=false;
+      q('.rs-earn').after(mine);
+      const next=()=>{
+        if(copy!==mine)return;
+        const at=performance.now(),part=at<turning?null:parts.shift();             // not while the trophy turns
+        if(at<turning)return void setTimeout(next,200);
+        if(part&&root.classList.contains('is-active')){
+          part.style.display='';mine.scrollHeight;
+          return void setTimeout(next,20+(performance.now()-at)/3);
+        }
+        if(!part)shaped=language;
+        forget();
+      };
+      next();
+    }
     // The first look: the cards rise out of the wallet, the first ATOS and USDT fall in and the month adds up. Once, without a sound.
     function land(){
       if(earn.landed||mode!==1||!root.classList.contains('is-active'))return;
@@ -10979,11 +11052,12 @@ function installAssistSheetB49(I) {
       })));
     }
     A.rsRules=()=>{
-      if(!mode)return A.info('rewards');
-      A.rules('');
+      if(mode)A.rules('');else A.hallRules();
     };
     function showPage(n){
       mode=n;
+      forget();
+      if(mode)shaped=T('en','zh');
       root.classList.toggle('rs-in-earn',!!mode);
       segment.style.setProperty('--page',mode);
       segment.querySelectorAll('button').forEach((b,i)=>{
@@ -10991,7 +11065,7 @@ function installAssistSheetB49(I) {
         b.setAttribute('aria-pressed',String(i===mode));
       });
       segment.setAttribute('aria-label',T('Rewards','獎勵'));
-      q('.rs-rules').setAttribute('aria-label',mode?T('Earn Center rules','收益中心規則'):T('Reward rules','獎勵規則'));
+      q('.rs-rules').setAttribute('aria-label',mode?T('Earn Center rules','收益中心規則'):T('Rewards Hall rules','獎勵大廳規則'));
       q('.rs-daily').hidden=!!mode;q('.rs-earn').hidden=!mode;
       land();
     }
@@ -11013,7 +11087,7 @@ function installAssistSheetB49(I) {
       last=key;
       if(cur()==='treasure'||view==='board')refreshChestTasks();
       tbShared.classList.toggle('has-daily',!S.checked||STREAKS.some(canClaim));
-      cup.setAttribute('aria-label',calm?T('Reward rules','獎勵規則'):T('Rotate streak trophy','旋轉連續簽到獎盃'));
+      cup.setAttribute('aria-label',calm?T('Rewards Hall rules','獎勵大廳規則'):T('Rotate streak trophy','旋轉連續簽到獎盃'));
       renderWeek();
       drawExtras();
       q('.rs-after').innerHTML=`<button class="rs-week-total" data-act="rsDetails:week">${coin}<span>${T('This Week’s Rewards','本週獎勵')}<b>${atos(weekly())} <small>ATOS</small></b></span>
@@ -11092,6 +11166,7 @@ function installAssistSheetB49(I) {
       if(!frames||motion.matches||document.hidden||!root.classList.contains('is-active'))return;
       cancelAnimationFrame(raf);
       const at=performance.now(), begin=angle;
+      turning=at+(returning?400:1120);
       function tick(now){
         if(motion.matches||document.hidden||!root.classList.contains('is-active')){draw(16);return;}
         const t=Math.max(0,Math.min(1,(now-at)/(returning?400:1120)));
@@ -11128,10 +11203,10 @@ function installAssistSheetB49(I) {
     cup.addEventListener('pointerup',letGo);
     cup.addEventListener('pointercancel',letGo);
     cup.addEventListener('click',async e=>{
-      if(motion.matches){A.info('rewards');return;}
+      if(motion.matches){A.hallRules();return;}
       if(e.detail&&moved)return;
       await loadAngles();
-      if(frames)turn();else if(root.classList.contains('is-active'))A.info('rewards');
+      if(frames)turn();else if(root.classList.contains('is-active'))A.hallRules();
     });
     // Keep each activity in the app's existing navigation stack, preserving the Hall's scroll position.
     function surface(id){return SC[id].el.querySelector(':scope > .scroll');}
@@ -11175,9 +11250,9 @@ function installAssistSheetB49(I) {
     R.boost();
 
     // ----- Reward Rules -----
-    // The rules of the live app for friends' purchases. The table of rates is the calculator as well: a press on a rate shows
-    // what a friend's order pays at it. All numbers come from REWARD.
-    const rr={row:0,vip:0,order:100,shown:0,frame:0};
+    // The rules of the live app for friends' purchases, told for someone who sees them for the first time: what a friend's order
+    // pays, how the share grows, what a VIP gets. The finer points wait behind five questions. All numbers come from REWARD.
+    const rr={vip:0,order:100,shown:0,frame:0};
     const rrOrders=[10,25,50,100,250,500,1000,2500,5000];
     // The example of the live rules: a day with 10,000 USDT gross profit.
     function exampleDay(){
@@ -11185,65 +11260,56 @@ function installAssistSheetB49(I) {
       const pool=profit*REWARD.share/100,direct=orders.reduce((sum,[base,rate])=>sum+REWARD.of(base,rate),0),rest=pool-direct;
       return {profit,orders,pool,direct,rest,spots:Math.floor(rest/REWARD.spot)};
     }
+    const question=(name,answer,group)=>`<details name="${group}"><summary>${name}${icon('down')}</summary><div>${answer}</div></details>`;
     function rulesPage(){
-      const day=exampleDay(),sum=day.orders.map(([base,rate])=>whole(base)+' × '+rate+'%').join(' + ');
+      const day=exampleDay(),low=rateAt(0,0),from=row=>whole(REWARD.rates[row][0]);
       const split=+(day.direct/day.pool*100).toFixed(2),near=+(split*REWARD.share/100).toFixed(2); // where the two parts meet, in percent
-      const rate=(row,vip)=>`<td><button type="button" data-act="rrRate:${row}${vip}" aria-label="${rateAt(row,vip)}%, ${memberKind(vip)}, ${levelName(row)} USDT">${rateAt(row,vip)}%</button></td>`;
       const times=[
-        [T('Last Month','上個月'),T('The friends you invited shop. What they spend in total decides your rank.','受邀好友的消費總額決定你的排名。')],
-        [T('This Month','本月'),T(`The top ${REWARD.top}% are VIPs.`,`排名前 ${REWARD.top}% 的會員成為 VIP。`)],
-        [T('Every Day','每天'),T(`Daily spots go to the VIPs, from the highest total to the lowest. A spot pays ${REWARD.spot} USDT that day.`,`每日名額依上月好友消費總額由高至低分配給 VIP，每個名額當日可得 ${REWARD.spot} USDT。`)]
+        [T('This Month','本月'),T('Your friends shop. The app adds up what they spend.','好友購物，系統累計他們的消費。')],
+        [T('Next Month','下個月'),T(`The ${REWARD.top}% of members whose friends spent the most are VIPs.`,`好友消費排名前 ${REWARD.top}% 的會員成為 VIP。`)],
+        [T('Every Day','每天'),T(`Some VIPs get a daily spot. It pays ${REWARD.spot} USDT that day.`,`部分 VIP 獲得每日名額，當天可得 ${REWARD.spot} USDT。`)]
       ];
-      const count=[
-        ['',T('Daily total rewards','每日獎勵總額'),whole(day.pool)+' USDT',T(`${REWARD.share}% of the daily gross profit: ${whole(day.profit)} × ${REWARD.share}%`,`每日毛利的 ${REWARD.share}%：${whole(day.profit)} × ${REWARD.share}%`)],
-        ['rr-direct',T('Direct referral rewards','直接推薦獎勵'),whole(day.direct)+' USDT',T('All rewards for friends’ purchases that day, each one its reward base × the inviter’s rate: ','當日所有好友購物獎勵的總和，每筆為獎勵基數 × 邀請人的獎勵比例：')+sum],
-        ['rr-spots',T('Daily VIP spots','每日 VIP 名額'),T(day.spots+' spots',day.spots+' 個名額'),T(`What is left, in spots of ${REWARD.spot} USDT, rounded down: (${whole(day.pool)} − ${whole(day.direct)}) ÷ ${REWARD.spot}`,`其餘金額依每個名額 ${REWARD.spot} USDT 分配，無條件捨去：(${whole(day.pool)} − ${whole(day.direct)}) ÷ ${REWARD.spot}`)]
+      const sum=[
+        [T(`${REWARD.share}% of the day’s gross profit is for rewards`,`當日毛利的 ${REWARD.share}% 用於獎勵`),`${whole(day.profit)} × ${REWARD.share}%`,whole(day.pool)+' USDT'],
+        [T('First, friends’ orders are paid','先發放好友購物獎勵'),day.orders.map(([base,rate])=>whole(base)+' × '+rate+'%').join(' + '),'− '+whole(day.direct)+' USDT'],
+        [T(`The rest makes spots of ${REWARD.spot} USDT`,`其餘按每個名額 ${REWARD.spot} USDT 分配`),`${whole(day.rest)} ÷ ${REWARD.spot}`,T(day.spots+' spots',day.spots+' 個名額')]
       ];
-      const more=[
-        ['side/team',T('Invite as many friends as you can.','盡可能邀請更多好友。')],
-        ['hall/tote',T('The more your invited friends spend, the better.','受邀好友消費越多越好。')],
-        ['life/shop',T('Increase your own spending.','提高自己的消費。')],
-        ['hall/trophy',T('Aim to become a VIP.','爭取成為 VIP。')]
+      const questions=[
+        [T('Which Orders Count?','哪些訂單計入？'),`<p>${T('Eligible orders of friends who joined with your invitation. Your share is worked out from the reward base, the amount of an order that counts for rewards.','透過你的邀請加入的好友，其符合資格的訂單。獎勵按訂單的獎勵基數（計入獎勵的金額）計算。')}</p>`],
+        [T('What Is My Own Spending?','什麼是我的消費？'),`<p>${T(`Everything you have bought yourself, added up. Under ${from(1)} USDT you get ${low}%, from ${from(1)} USDT ${rateAt(1,0)}%, from ${from(2)} USDT ${rateAt(2,0)}% and from ${from(3)} USDT ${rateAt(3,0)}%.`,`你自己所有消費的累計金額。未滿 ${from(1)} USDT 為 ${low}%，滿 ${from(1)} USDT 為 ${rateAt(1,0)}%，滿 ${from(2)} USDT 為 ${rateAt(2,0)}%，滿 ${from(3)} USDT 為 ${rateAt(3,0)}%。`)}</p>`],
+        [T('Who Gets A Daily Spot?','誰能獲得每日名額？'),`<p>${T(`Only VIPs. The one whose friends spent the most last month comes first, then the next, until all spots of the day are taken. Each spot pays ${REWARD.spot} USDT.`,`僅限 VIP。依上月好友消費總額由高至低分配，直到當日名額用完。每個名額可得 ${REWARD.spot} USDT。`)}</p>`],
+        [T('How Many Spots Are There?','每天有多少名額？'),`<p>${T(`It changes from day to day. This is a day with ${whole(day.profit)} USDT in gross profit:`,`每天不同。以毛利 ${whole(day.profit)} USDT 的一天為例：`)}</p>
+          <div class="rr-flow" aria-hidden="true" style="--share:${REWARD.share}%;--direct:${split}%"><div class="rr-profit"><i></i></div>
+            <svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 0H${near}L${split} 10H0Z"/><path d="M${near} 0H${REWARD.share}L100 10H${split}Z"/></svg>
+            <div class="rr-pool"><span>${whole(day.direct)}<small>${T('Friends’ orders','好友訂單')}</small></span><span>${whole(day.rest)}<small>${T('VIP spots','VIP 名額')}</small></span></div></div>
+          <ol class="rr-sum">${sum.map(([what,how,is])=>`<li><span>${what}<small>${how}</small></span><b>${is}</b></li>`).join('')}</ol><p>${T('Spots are rounded down.','名額數無條件捨去。')}</p>`],
+        [T('How Can I Earn More?','如何賺更多？'),`<ul>${[T('Invite as many friends as you can.','盡可能邀請更多好友。'),T('The more your friends spend, the better.','好友消費越多越好。'),T('Shop more yourself.','提高自己的消費。'),T('Aim to become a VIP.','爭取成為 VIP。')].map(t=>`<li>${t}</li>`).join('')}</ul>`]
       ];
       surface('rules').innerHTML=`<div class="rx-page rr" data-notr>
         ${bar(T('Reward Rules','獎勵規則'))}
-        <section class="rr-top">${art('reward/earn')}
-          <div class="rr-order"><label for="rr-order">${T('Friend’s Eligible Order','好友符合資格的訂單')}</label>
+        <section class="rr-top">${art('reward/earn')}<h3>${T('Friends Shop, You Earn','好友購物，你賺獎勵')}</h3>
+          <p>${T('You get a share of every order from the friends you invited, paid in USDT.','你邀請的好友每次下單，你都能獲得一份 USDT 獎勵。')}</p></section>
+        <section class="rr-try">
+          <div class="rr-order">${art('side/team')}<label for="rr-order">${T('When a friend shops for','當好友消費')}</label>
             <div><button type="button" data-act="rrOrder:-1" aria-label="${T('Smaller order','減少訂單金額')}">${icon('minus')}</button>
               <input id="rr-order" type="text" inputmode="decimal" enterkeyhint="done" maxlength="8" autocomplete="off" value="${rr.order}"><span>USDT</span>
-              <button type="button" data-act="rrOrder:1" aria-label="${T('Larger order','增加訂單金額')}">${icon('plus')}</button></div>
-          </div>
-          <div class="rr-earn"><span>${T('You Earn','你可獲得')}</span><b aria-hidden="true"></b><small></small><i role="status"></i></div>
+              <button type="button" data-act="rrOrder:1" aria-label="${T('Larger order','增加訂單金額')}">${icon('plus')}</button></div></div>
+          <div class="rr-earn"><span class="rr-to" aria-hidden="true">${icon('down')}</span>${art('earn/usdt')}<span>${T('You get','你可獲得')}</span><b aria-hidden="true"></b><small>${T(`${low}% is your share today`,`你目前的比例為 ${low}%`)}</small><i role="status"></i></div>
         </section>
-        <section class="rr-rates">
-          <h3>${T('Reward Rates','獎勵比例')}</h3>
-          <div class="rr-table"><i class="rr-lens"></i><table>
-            <thead><tr><th scope="col">${T('Your Own Spending','你的累計消費')}<small>USDT</small></th><th scope="col">${memberKind(0)}</th><th scope="col">${art('side/rights')}VIP</th></tr></thead>
-            <tbody>${REWARD.rates.map((_,row)=>`<tr><th scope="row">${levelName(row)}${row?'':`<em>${T('You','你')}</em>`}</th>${rate(row,0)}${rate(row,1)}</tr>`).join('')}</tbody>
-          </table></div>
-          <p>${T('Tap a rate to see what it pays you.','點選比例，看看你能獲得多少。')}</p>
+        <section class="rr-grow" id="rr-rates"><h3>${T('Shop Yourself, Earn More','自己也購物，賺得更多')}</h3><p class="rr-lead">${T('The more you buy yourself, the bigger your share of every friend’s order.','自己消費越多，每筆好友訂單的獎勵比例就越高。')}</p>
+          <div class="rr-who" role="group" aria-label="${T('Reward Rates','獎勵比例')}"><i></i>${[0,1].map(vip=>`<button type="button" data-act="rrWho:${vip}">${memberKind(vip)}</button>`).join('')}</div>
+          <p class="rr-for"></p>
+          <ol class="rr-steps">${REWARD.rates.map((_,row)=>`<li style="--n:${row}">${row?'':`<em>${T('You','你')}</em>`}<div><b></b><small></small></div><span>${row?`${from(row)}<small>USDT</small>`:T('From<small>the start</small>','一開始<small>就有</small>')}</span></li>`).join('')}</ol>
+          <p class="rr-axis">${T('What you have bought yourself, added up','你自己的累計消費')}</p>
+          <div class="rr-next"><progress max="${REWARD.rates[1][0]}" value="0" aria-label="${T('Your spending','累計消費')}"></progress><p>${T(`${from(1)} USDT more and you get ${rateAt(1,0)}%.`,`再消費 ${from(1)} USDT，就能得 ${rateAt(1,0)}%。`)}</p></div>
         </section>
-        <section class="rr-up"><h3>${T('How To Upgrade','如何升級')}</h3>
-          <div class="rr-way">${art('hall/tote')}<p><b>${T('Spend More Yourself','提高自己的消費')}</b>${T('Reach the next spending level and your rate rises.','達到下一個消費級別，獎勵比例就會提高。')}</p><strong>${T('Up to','最高')}<b>${rateAt(topRow,0)}%</b></strong>
-            <div><progress max="${REWARD.rates[1][0]}" value="0" aria-label="${T('Your spending','累計消費')}"></progress><small>${nextLevel()}</small></div></div>
-          <div class="rr-way rr-gold">${art('hall/trophy')}<p><b>${T('Become A VIP','成為 VIP')}</b>${T(`Be in the top ${REWARD.top}% by what your invited friends spent last month. You are then a VIP this month.`,`上月受邀好友消費排名前 ${REWARD.top}%，本月即可成為 VIP。`)}</p><strong>${T('Up to','最高')}<b>${rateAt(topRow,1)}%</b></strong></div>
-        </section>
-        <section class="rr-vip" id="rr-vip">${art('side/rights')}<h3>${T('Daily VIP Reward','每日 VIP 獎勵')}</h3>
-          <div class="rr-day"><b>${REWARD.spot} USDT</b>${T('a day for every VIP with a daily spot','每位獲得每日名額的 VIP，每天可得')}</div>
+        <section class="rr-vip" id="rr-vip">${art('side/rights')}<h3>${T('Become A VIP','成為 VIP')}</h3>
+          <p>${T('What your friends spend decides, not what you spend.','取決於好友的消費，而非你自己的消費。')}</p>
+          <dl><div><dt>${rateRange(1)}</dt><dd>${T('of your friends’ orders','好友訂單的獎勵比例')}</dd></div><div><dt>${REWARD.spot} USDT</dt><dd>${T('on every day you get a spot','獲得名額的每一天')}</dd></div></dl>
           <ol>${times.map(([when,what])=>`<li><b>${when}</b>${what}</li>`).join('')}</ol>
         </section>
-        <section class="rr-count"><h3>${T('How The Spots Are Counted','每日名額如何計算')}</h3>
-          <p>${T(`An example day with ${whole(day.profit)} USDT in gross profit.`,`以每日毛利 ${whole(day.profit)} USDT 為例。`)}</p>
-          <div class="rr-flow" aria-hidden="true" style="--share:${REWARD.share}%;--direct:${split}%">
-            <div class="rr-ends"><b>${T(REWARD.share+'% for rewards',REWARD.share+'% 用於獎勵')}</b><span>${T('Gross profit','毛利')}</span></div>
-            <div class="rr-profit"><i></i></div>
-            <svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 0H${near}L${split} 10H0Z"/><path d="M${near} 0H${REWARD.share}L100 10H${split}Z"/></svg>
-            <div class="rr-pool"><span>${whole(day.direct)}<small>${T('Direct referral rewards','直接推薦獎勵')}</small></span><span>${whole(day.rest)}<small>${T('Left for VIP spots','留給 VIP 名額')}</small></span></div>
-          </div>
-          <dl>${count.map(([cls,name,value,how])=>`<div${cls?` class="${cls}"`:''}><dt>${name}</dt><dd><b>${value}</b></dd><dd>${how}</dd></div>`).join('')}</dl>
-        </section>
-        <section class="rr-more"><h3>${T('How To Earn More','如何賺更多')}</h3>
-          <ul>${more.map(([src,text])=>`<li>${art(src)}${text}</li>`).join('')}</ul>
+        <section class="rr-more"><h3>${T('Good To Know','常見問題')}</h3>
+          <div class="rr-ask">${questions.map(([name,answer])=>question(name,answer,'reward-rules')).join('')}</div>
           <button type="button" class="rx-primary" data-act="rrInvite">${T('Invite Friends','邀請好友')}</button>
           <button type="button" class="rx-quiet" data-act="rrShop">${T('Shop In Life','前往生活購物')}${icon('arrow')}</button>
         </section>
@@ -11254,17 +11320,19 @@ function installAssistSheetB49(I) {
       field.onkeydown=e=>{if(e.key==='Enter')field.blur()};
       rrPays(true);
     }
-    // The chosen rate, the lens on it and the amount. At a press the amount runs to its new value.
+    // What the order pays: at today's share above, and at each step of the ladder. At a press the amount above runs to its new value.
     function rrPays(still){
       const page=surface('rules'),field=page.querySelector('#rr-order'),typed=field.value.trim().replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.');
-      const valid=/^\d{1,6}(\.\d{0,2})?$/.test(typed),rate=rateAt(rr.row,rr.vip),table=page.querySelector('.rr-table');
+      const valid=/^\d{1,6}(\.\d{0,2})?$/.test(typed),low=rateAt(0,0);
       if(valid)rr.order=Number(typed);
-      table.style.setProperty('--row',rr.row);table.style.setProperty('--vip',rr.vip);
-      page.querySelectorAll('.rr-table button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.act==='rrRate:'+rr.row+rr.vip)));
-      const show=page.querySelector('.rr-earn b'),to=valid?REWARD.of(rr.order,rate):0,from=rr.shown,at=performance.now();
+      const pays=rate=>valid?short(Number(REWARD.of(rr.order,rate).toFixed(2))):'—';
+      page.querySelector('.rr-grow').classList.toggle('is-vip',!!rr.vip);
+      page.querySelectorAll('.rr-who button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===rr.vip)));
+      page.querySelectorAll('.rr-steps div').forEach((box,row)=>{const rate=rateAt(row,rr.vip);box.firstElementChild.textContent=rate+'%';box.lastElementChild.textContent=pays(rate)+' USDT';});
+      page.querySelector('.rr-for').textContent=T(`You get this when a friend shops for ${valid?short(rr.order):'—'} USDT:`,`好友消費 ${valid?short(rr.order):'—'} USDT 時，你可獲得：`);
+      const show=page.querySelector('.rr-earn b'),to=valid?REWARD.of(rr.order,low):0,from=rr.shown,at=performance.now();
       const write=n=>{rr.shown=n;show.innerHTML=(valid?cents(n):'—')+' <small>USDT</small>'};
-      page.querySelector('.rr-earn>small').textContent=T(`${rate}% ${rr.vip?'VIP rate':'standard rate'}`,`${rr.vip?'VIP ':'一般'}比例 ${rate}%`);
-      page.querySelector('.rr-earn>i').textContent=valid?cents(to)+' USDT, '+rate+'%':'';
+      page.querySelector('.rr-earn>i').textContent=valid?cents(to)+' USDT, '+low+'%':'';
       cancelAnimationFrame(rr.frame);
       if(still||calm||!valid||from===to)return write(to);
       let last=at;
@@ -11275,7 +11343,7 @@ function installAssistSheetB49(I) {
         rr.frame=requestAnimationFrame(run);
       })(at);
     }
-    A.rrRate=k=>{rr.row=+k[0];rr.vip=+k[1];rrPays()};
+    A.rrWho=vip=>{if(rr.vip===+vip)return;soundFX.cue('tap');rr.vip=+vip;rrPays()};
     A.rrOrder=dir=>{
       const field=surface('rules').querySelector('#rr-order');
       const next=+dir>0?rrOrders.find(n=>n>rr.order)??rrOrders.at(-1):rrOrders.filter(n=>n<rr.order).at(-1)??rrOrders[0];
@@ -11293,6 +11361,159 @@ function installAssistSheetB49(I) {
     R.rules=()=>{if(rulesLanguage===ZHX.on)return;rulesLanguage=ZHX.on;rulesPage()};
     setScreen('rules',R.rules);
     LIVE.push('rules');
+
+    // ----- Rewards Hall Rules -----
+    // The booklet of Rewards Hall: what a full week adds up to, then every reward in the order of the hall, with its steps, its
+    // amounts and its exceptions. The amounts come from the lists the hall pays from; these three stand alone in the code.
+    const EXTRA=5,APP_VISIT=10,CHALLENGE=20;
+    let hallWatch=null,hallHere=-1;
+    // The lottery's day begins at 16:00 UTC. The hour on this phone:
+    const lotteryHour=()=>{const d=new Date();d.setUTCHours(16,0,0,0);return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+    function hallPage(){
+      const verifying=T('ATOS (Verifying)','ATOS (驗證中)'),verified=T('ATOS (Verified)','ATOS (已驗證)');
+      const midnight=T('At midnight, your time','每天當地午夜');
+      const round=ROUND.reduce((sum,n)=>sum+n,0),videos=ROUND.length*EXTRA,tasksPay=DTASKS.reduce((sum,t)=>sum+t[3],0),once=community().length*taskAmount;
+      const names={checkin:T('Daily Check-in','每日簽到'),streak:T('Streak Rewards','連續簽到獎勵'),quota:T('Quota Boost','額度助力'),chest:T('Treasure Chest','寶箱'),
+        lottery:T('Lottery','抽獎'),tasks:T('Daily Tasks','每日任務'),challenge:T('Boost Challenge','助力挑戰'),community:T('Community Tasks','社群任務')};
+      // The four that pay the same every day; only the check-in changes, so it stands on top of the columns.
+      const daily=[['tasks',()=>tasksPay],['chest',()=>2*APP_VISIT],['challenge',()=>CHALLENGE],['checkin',i=>ROUND[i]+EXTRA]];
+      const perDay=ROUND.map((_,i)=>daily.reduce((sum,[,pays])=>sum+pays(i),0)),week=perDay.reduce((sum,n)=>sum+n,0);
+      const pictures={checkin:'intro/daily',streak:'hall/gift',quota:'reward/quota',chest:'reward/vault',lottery:'reward/lottery/token',tasks:'hall/film',challenge:'hall/boost',community:'side/team'};
+      const plus=n=>`+${whole(n)} <small>ATOS</small>`,spins=n=>T(n+(n===1?' spin':' spins'),n+' 次');
+      const rows=list=>`<ul class="hr-rows">${list.map(([picture,name,note,pays])=>`<li>${picture}<span><b>${name}</b>${note?`<small>${note}</small>`:''}</span>${pays?`<strong>${pays}</strong>`:''}</li>`).join('')}</ul>`;
+      const total=(name,n)=>`<p class="hr-sum"><span>${name}</span><strong>${whole(n)} <small>ATOS</small></strong></p>`;
+      const steps=list=>`<h4>${T('How It Works','怎麼進行')}</h4><ol class="hr-how">${list.map(t=>`<li>${t}</li>`).join('')}</ol>`;
+      const know=list=>`<h4>${T('Good To Know','注意事項')}</h4><ul class="hr-know">${list.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+      const part=(key,colour,amount,rhythm,body,again,paid,go)=>`<section class="hr-part" id="hr-${key}" tabindex="-1" aria-labelledby="hr-${key}-name">
+          <header class="ec-${colour}"><h3 id="hr-${key}-name">${names[key]}</h3><p><strong>${amount}</strong>${rhythm}</p>${art(pictures[key])}</header>
+          <div class="hr-body">${body}
+            <dl><div><dt>${T('Starts again','重新開始')}</dt><dd>${again}</dd></div><div><dt>${T('Paid as','發放為')}</dt><dd>${paid}</dd></div></dl>
+            <button type="button" class="hr-go" data-act="hrGo:${key}">${go}${icon('arrow')}</button></div></section>`;
+      const gifts=[T('Collect all mined ATOS in one tap.','一鍵收取所有已挖出的 ATOS。'),T('Mine ATOS as you walk.','走路也能挖取 ATOS。'),
+        T('Let your machine mine unlocked ATOS 24 hours a day.','讓礦機全天 24 小時挖取已解鎖的 ATOS。'),T('One quota lets you withdraw 100 ATOS.','一份額度可提領 100 ATOS。')];
+      const chestTask=taskImages(),chestPrize=rewardArt(),wheel=wheelPrizes();
+      const parts=[
+        part('checkin','mine',round+videos+' ATOS',T('in every round of 7 days','每 7 天一輪'),
+          `<ol class="hr-days">${ROUND.map((n,i)=>`<li><small>${T('Day '+(i+1),'第'+(i+1)+'天')}</small>${i===6?art('hall/gift'):coin}<b>+${n}</b></li>`).join('')}</ol>`+
+          rows([[coin,T(ROUND.length+' check-ins','簽到 '+ROUND.length+' 天'),'',plus(round)],[art('hall/film'),T('Extra Reward','額外獎勵'),T(`${ROUND.length} short videos, ${EXTRA} ATOS each`,`每天一段短片，${ROUND.length} × ${EXTRA} ATOS`),plus(videos)]])+
+          total(T('In 7 days','7 天合計'),round+videos)+
+          steps([T('Tap Check in once a day.','每天點一次「簽到」。'),T(`Take the Extra Reward too: watch a short video, get ${EXTRA} ATOS more.`,`再領額外獎勵：看一段短片，多得 ${EXTRA} ATOS。`),
+            T('After day 7 a new round begins.','第 7 天之後開始新的一輪。')])+
+          know([T('Miss a day and you start again at day 1.','漏簽一天，就從第 1 天重新開始。'),T('So you do not forget: turn on the reminder under Streak Rewards.','擔心忘記？可在「連續簽到獎勵」中開啟提醒。')]),
+          midnight,verifying,T('Go To Check-in','前往簽到')),
+        part('streak','mine',T(STREAKS.length+' Gifts',STREAKS.length+' 份禮物'),T('for checking in day after day','連續簽到即可獲得'),
+          `<ol class="hr-gifts">${STREAKS.map((s,i)=>`<li>${art(streakArt[i])}<span><em>${T('Day '+s[0],'第 '+s[0]+' 天')}</em><b>${streakTitle(i)}</b><small>${gifts[i]}</small></span></li>`).join('')}</ol>`+
+          know([T('Claim each gift yourself: tap Show More at Streak Rewards, then Claim.','禮物需自行領取：在「連續簽到獎勵」點「展開」，再點「領取」。'),T('Only days in a row count.','只計算連續簽到的天數。')]),
+          T('When you miss a day','漏簽一天時'),T('Benefits and 1 quota','權益與 1 份額度'),T('See My Streak','查看連續簽到')),
+        part('quota','invite',T(`Up To ${QB.at(-1)} Quotas`,`最多 ${QB.at(-1)} 份額度`),T('with a little help from friends','由好友助力獲得'),
+          `<ul class="hr-facts"><li><b>${QB.join(', ')}</b>${T('quotas, you choose','份額度，由你選擇')}</li><li><b>${QB_NEED}</b>${T('friends help you','位好友助力')}</li><li><b>${QB_TIME/60}</b>${T('minutes time','分鐘內完成')}</li></ul>`+
+          steps([T('Choose how many quotas you want.','選擇想要的額度數量。'),T('Send your boost code to friends.','把助力代碼傳給好友。'),
+            T(`${QB_NEED} of them help in time, and the quotas are yours.`,`${QB_NEED} 位好友在時間內助力，額度就歸你。`)])+
+          know([T('1 quota lets you withdraw 100 ATOS.','1 份額度可提領 100 ATOS。'),T('The help of a new user counts more.','新用戶的助力作用更大。'),T('Each person can help once a day.','每人每天只能助力一次。'),
+            T('Time is up? Start a new attempt.','時間到了？可以重新開始。')]),
+          T('Daily, while spots last','每天，名額有限'),T('Withdrawal Quota','提現額度'),T('Open Quota Boost','前往額度助力')),
+        part('chest','shop',T('1 Prize A Day','每天 1 份獎品'),T(`and ${2*APP_VISIT} ATOS on the way`,`過程中再得 ${2*APP_VISIT} ATOS`),
+          `<h4>${T('First, Four Small Tasks','先完成四項小任務')}</h4>`+rows([
+            [chestTask.mini,T('Mini App','迷你應用程式'),T('In Telegram: one daily task under Activity','在 Telegram 的「活動」完成一項每日任務'),plus(APP_VISIT)],
+            [chestTask.styler,'Styler',T('One daily task under Reward','在「獎勵」完成一項每日任務'),plus(APP_VISIT)],
+            [chestTask.checkin,T('Check in','簽到'),T('In Rewards Hall','在獎勵大廳')],[chestTask.invite,T('Invite 1 friend','邀請 1 位好友'),T('Share your invitation','分享你的邀請')]])+
+          `<h4>${T('Then Tap The Chest','再點選寶箱')}</h4><p>${T('One of these is inside:','裡面會有其中一項：')}</p><ul class="hr-prizes">${rewardNames().map((name,i)=>`<li>${chestPrize[i]}<b>${name}</b></li>`).join('')}</ul>`,
+          midnight,T('Quota, ATOS or USDT','額度、ATOS 或 USDT'),T('Open Treasure Chest','前往寶箱')),
+        part('lottery','shop',T('3 Spins A Day','每天 3 次機會'),T('and more when you invite','邀請好友還有更多'),
+          `<h4>${T('How You Get Spins','如何獲得抽獎次數')}</h4>`+rows([
+            [art('intro/daily'),names.checkin,'',spins(1)],[art('hall/film'),T('Highlights 1 and 2','精選影片 1 和 2'),T('Both, from the Daily Tasks','每日任務中的兩項都完成'),spins(1)],
+            [art('hall/boost'),names.challenge,'',spins(1)],[art('side/team'),T('Your 1st, 3rd and 5th friend','第 1、3、5 位好友'),T('Counts after KYC Level 1','好友通過 KYC1 後計入'),T('1 spin each','各 1 次')],
+            [art('side/team'),T('Every 10 friends','每 10 位好友'),T('As often as you like','次數不限'),spins(2)]])+
+          `<h4>${T('What You Can Win','可以贏得什麼')}</h4><ul class="hr-prizes">${[[0,'20 ATOS'],[1,'50 ATOS'],[2,T('Collecting Assistant, 1 day','一鍵收取助手 1 天')],[3,T('Healthy Exercise Card, 1 day','健康運動卡 1 天')]].map(([i,name])=>`<li>${art(wheel[i][0])}<b>${name}</b></li>`).join('')}<li class="is-wide">${art('hall/pass')}<b>${T('1, 5, 25 or 50 Withdrawal Quotas','1、5、25 或 50 份提現額度')}</b></li></ul>`+
+          know([T('Use your spins the same day. They do not carry over.','請於當天用完抽獎次數，不會累積到隔天。'),T('A lottery day begins at 16:00 UTC and ends at 15:59 UTC.','抽獎日從 UTC 16:00 開始，至隔天 UTC 15:59 結束。')]),
+          T(`At ${lotteryHour()}, your time`,`每天當地時間 ${lotteryHour()}`),T('ATOS (Verified), cards or quotas','ATOS (已驗證)、卡片或額度'),T('Open Lottery','前往抽獎')),
+        part('tasks','watch',tasksPay+' ATOS',T('every day','每天'),
+          rows(DTASKS.map((t,i)=>[art(taskArt[i]),taskTitle(i),[T('Watch 2 videos','觀看 2 部影片'),T('Watch 2 more videos','再觀看 2 部影片'),T('In the Life tab','在「生活」分頁'),T('In the Game tab','在「遊戲」分頁')][i],plus(t[3])]))+total(T('All four','四項合計'),tasksPay)+
+          know([T('Each task pays as soon as it is done. One alone is fine too.','每完成一項就發放獎勵，只做一項也可以。'),T('Both Highlights together also bring 1 lottery spin.','兩項精選影片都完成，還可獲得 1 次抽獎機會。')]),
+          T('Every day','每天'),verifying,T('Go To Daily Tasks','前往每日任務')),
+        part('challenge','invite',CHALLENGE+' ATOS',T('every day, for one of three tasks','每天三選一即可獲得'),
+          `<h4>${T('Choose One','任選一項')}</h4>`+rows([
+            [art(boostArt[0]),T('Invite 1 new user','邀請 1 位新用戶'),T('Paid once your friend passes KYC Level 1','好友通過 KYC1 後發放')],
+            [art(boostArt[1]),T('Let 4 friends help you','請 4 位好友助力'),T('They copy your code, open the app and tap Help','好友複製代碼、開啟應用並點「助力」')],
+            [art(boostArt[2]),T('Watch 4 videos','觀看 4 部影片'),T('The quick way, without a hidden task','最快完成，但不會觸發隱藏任務')]])+
+          know([T('Sometimes a hidden task appears after it. It pays extra ATOS, once a day.','完成後可能出現隱藏任務，每天一次，可額外獲得 ATOS。'),
+            T(`The ${CHALLENGE} ATOS for a new user come on top of the ${whole(JOIN)} ATOS you both get.`,`邀請新用戶的 ${CHALLENGE} ATOS 會另外加在雙方各得的 ${whole(JOIN)} ATOS 之上。`),
+            T('Do it every day and your withdrawals get a higher priority.','每天完成，可提高提領的優先順序。')]),
+          T('At midnight','每天午夜'),verified,T('Go To Boost Challenge','前往助力挑戰')),
+        part('community','watch',whole(once)+' ATOS',T(`once, ${taskAmount} for each task`,`一次性，每項 ${taskAmount}`),
+          rows(community().map(([network,title])=>[brand(network),title,'',plus(taskAmount)]))+total(T('All six','六項合計'),once),
+          T('Each task pays once','每項僅可領取一次'),verifying,T('Go To Community Tasks','前往社群任務'))
+      ];
+      surface('hallrules').innerHTML=`<div class="rx-page rr hr" data-notr>
+        ${bar(T('Rewards Hall Rules','獎勵大廳規則'))}
+        <section class="rr-top">${art('hall/trophy')}<h3>${T('Eight Ways To Collect','八種方式領獎勵')}</h3>
+          <p>${T('What each one pays and how to get it.','有多少、怎麼拿，一次看懂。')}</p></section>
+        <section class="hr-week">
+          <h3>${T('One Full Week','完整的一週')}</h3><p class="hr-big"><strong>${week}</strong> ATOS</p>
+          <p>${T(`and ${3*7} lottery spins, if you do these four every day:`,`另加 ${3*7} 次抽獎機會，只要每天完成這四項：`)}</p>
+          <div class="hr-chart" role="img" aria-label="${T('ATOS on each day: ','每天的 ATOS：')+perDay.join(', ')}">${perDay.map((n,i)=>`<div style="--d:${i}"><b>${n}</b><span>${daily.map(([key,pays])=>`<i class="is-${key}" style="--n:${pays(i)}"></i>`).join('')}</span>${T('Day '+(i+1),'第'+(i+1)+'天')}</div>`).join('')}</div>
+          <div class="hr-parts">${[...daily].reverse().map(([key,pays])=>{
+            const week=ROUND.map((_,i)=>pays(i)),low=Math.min(...week),high=Math.max(...week);
+            return `<button type="button" data-act="hrTo:${key}"><i class="is-${key}"></i><span>${names[key]}<small>${low===high?T(low+' ATOS a day','每天 '+low+' ATOS'):T(`${low} to ${high} ATOS a day`,`每天 ${low} 至 ${high} ATOS`)}</small></span><b>${week.reduce((sum,n)=>sum+n)} <small>ATOS</small></b>${icon('arrow')}</button>`;
+          }).join('')}</div>
+          <h3>${T('On Top Of That','除此之外')}</h3>
+          <div class="hr-more">${[['streak',T(STREAKS.length+' gifts',STREAKS.length+' 份禮物')],['quota',T(`up to ${QB.at(-1)} quotas`,`最多 ${QB.at(-1)} 份`)],['lottery',T('up to 50 ATOS','最多 50 ATOS')],['community',T(whole(once)+' ATOS, once','一次 '+whole(once)+' ATOS')]].map(([key,pays])=>`<button type="button" data-act="hrTo:${key}">${art(pictures[key])}<b>${names[key]}</b><small>${pays}</small></button>`).join('')}</div>
+        </section>
+        <nav class="hr-nav" aria-label="${T('All rewards','所有獎勵')}">${Object.keys(names).map(key=>`<button type="button" data-act="hrTo:${key}">${names[key]}</button>`).join('')}</nav>
+        ${parts.join('')}
+        <section class="hr-end"><h3>${T('Where Your ATOS Go','你的 ATOS 去哪裡')}</h3>
+          <ol><li><b>${verifying}</b>${T('They are being confirmed. You see them, but cannot move them yet.','正在確認中，可以看到，但還不能動用。')}</li>
+            <li><b>${verified}</b>${T('Yours to gift or withdraw. The more active you are in the app, the more become verified. There is no fixed time.','可以贈送或提領。你在應用中越活躍，就有越多 ATOS 完成驗證，沒有固定時間。')}</li>
+            <li><b>${T('Your own wallet','你自己的錢包')}</b>${T('To withdraw you need KYC Level 2 and 1 quota for every 100 ATOS.','提領需要通過 KYC2，且每 100 ATOS 需要 1 份額度。')}</li></ol>
+          <h3>${T('Fair Play','公平原則')}</h3>
+          <ul class="hr-know"><li>${T('One person, one account.','一人一個帳戶。')}</li><li>${T('Suspicious activity can cancel a reward.','異常行為可能導致獎勵取消。')}</li>
+            <li>${T('Rules and rewards can change. The app always shows the latest version.','規則與獎勵可能調整，請以應用內的最新版本為準。')}</li><li>${T('No income is guaranteed.','不保證任何收益。')}</li></ul>
+          <button type="button" class="rx-quiet" data-act="rules">${T('Rules For Friends’ Orders','好友訂單的獎勵規則')}${icon('arrow')}</button>
+        </section></div>`;
+      followHall();
+    }
+    // The row of names under the title follows the reading: the section below it is the marked one.
+    function followHall(){
+      const page=surface('hallrules'),row=page.querySelector('.hr-nav'),chips=[...row.children],list=[...page.querySelectorAll('.hr-part')],seen=new Set();
+      hallWatch?.disconnect();hallHere=-1;
+      hallWatch=new IntersectionObserver(entries=>{
+        for(const e of entries)seen[e.isIntersecting?'add':'delete'](list.indexOf(e.target));
+        const i=seen.size?Math.min(...seen):list[0].getBoundingClientRect().top>row.getBoundingClientRect().bottom?-1:hallHere;
+        if(i===hallHere)return;
+        hallHere=i;
+        chips.forEach((chip,k)=>k===i?chip.setAttribute('aria-current','true'):chip.removeAttribute('aria-current'));
+        const chip=chips[Math.max(i,0)];
+        row.scrollTo({left:chip.offsetLeft-(row.clientWidth-chip.offsetWidth)/2,behavior:calm?'auto':'smooth'});
+      },{root:page,rootMargin:-(parseFloat(getComputedStyle(row).top)+row.offsetHeight+30)+'px 0px -60% 0px'});
+      list.forEach(section=>hallWatch.observe(section));
+    }
+    A.hrTo=key=>{
+      const section=surface('hallrules').querySelector('#hr-'+key);
+      soundFX.cue('tap');
+      section.focus({preventScroll:true});
+      bring(section,!calm);
+    };
+    // Scrolls the page to `el`. Only the page: scrollIntoView would push the frame of the app up as well, by the tab bar that is on its way in or out.
+    function bring(el,smooth){
+      const box=el.closest('.scroll'),size=box.getBoundingClientRect(),scale=size.height/box.offsetHeight||1;
+      box.scrollTo({top:box.scrollTop+(el.getBoundingClientRect().top-size.top)/scale-(parseFloat(getComputedStyle(el).scrollMarginTop)||0)-(parseFloat(getComputedStyle(box).scrollPaddingTop)||0),behavior:smooth?'smooth':'auto'});
+    }
+    function toHall(find){
+      if(stack[stack.length-2]==='rewards')nav.back();else nav.tab('rewards');
+      if(mode)A.rsPage(0);
+      bring(find());
+    }
+    A.hrGo=key=>{
+      const page={quota:'boost',chest:'treasure',lottery:'lottery'}[key];
+      if(page)return nav.push(page);
+      if(key==='streak'&&!expanded){expanded=true;drawExtras();}
+      toHall(()=>q({checkin:'.rh-week',streak:'.rs-expand',tasks:'[data-role=dtasks]',challenge:'[data-role=bchal]',community:'.rs-social'}[key]));
+    };
+    A.hallRules=()=>{nav.push('hallrules');surface('hallrules').scrollTop=0;};
+    let hallLanguage;
+    R.hallrules=()=>{if(hallLanguage===ZHX.on)return;hallLanguage=ZHX.on;hallPage()};
+    setScreen('hallrules',R.hallrules);
+    LIVE.push('hallrules');
 
     // One set of daily flags. Check-in belongs to Rewards Hall, so neither entry point can claim it twice.
     const chest=S.chest={mini:false,styler:false,invite:false,prize:null};
@@ -11672,11 +11893,7 @@ function installAssistSheetB49(I) {
     }
     setScreen('lottery',lottery);
 
-    A.rxDaily=()=>{
-      if(stack[stack.length-2]==='rewards')nav.back();else nav.tab('rewards');
-      if(mode)A.rsPage(0);
-      q('[data-role=dtasks]').scrollIntoView({block:'start'});
-    };
+    A.rxDaily=()=>toHall(()=>q('[data-role=dtasks]'));
     const prizeGroups=()=>{
       const list=wheelPrizes();
       const rewards=(ids,heading)=>`<section class="lw-rewards"><h4>${heading}</h4><div>${ids.map(i=>{
@@ -11829,6 +12046,7 @@ function installAssistSheetB49(I) {
       syncDay();R.rewards();
       setTimeout(prepareLottery,900);   // not inside the press
       setTimeout(earnPictures,700);
+      setTimeout(rehearse,1900);
       land();
       clearTimeout(cupTimer);
       if(!mode&&!navigator.connection?.saveData&&!motion.matches){
@@ -11841,6 +12059,7 @@ function installAssistSheetB49(I) {
       if(view!=='app')return;
       nav.jump('rewards');
       if(pageLink==='earn')A.rsPage('1');
+      if(pageLink==='rules')A.hallRules();
     });
     LEAVE.rewards=function(){
       if(leave)leave();

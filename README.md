@@ -124,7 +124,7 @@ Each of these links opens the app on one screen. Add `&lang=zh` to see it in Tra
 | Area | Screens |
 | --- | --- |
 | Mining | [Mining Details](https://atoshi-app.vercel.app/?mining), [Team](https://atoshi-app.vercel.app/?team), [Offers Hub](https://atoshi-app.vercel.app/?offers), [Healthy Exercise](https://atoshi-app.vercel.app/?walk) |
-| Rewards | [Rewards Hall](https://atoshi-app.vercel.app/?rewards), [Earn Center](https://atoshi-app.vercel.app/?rewards=earn) |
+| Rewards | [Rewards Hall](https://atoshi-app.vercel.app/?rewards), [Earn Center](https://atoshi-app.vercel.app/?rewards=earn), [Rewards Hall rules](https://atoshi-app.vercel.app/?rewards=rules) |
 | Invitations | [Invite Friends](https://atoshi-app.vercel.app/?invite), [Invitation poster](https://atoshi-app.vercel.app/?invite=poster), [Reward rules](https://atoshi-app.vercel.app/?invite=rules) |
 | Wallet | [Balances](https://atoshi-app.vercel.app/?wallet), [ATOS price history](https://atoshi-app.vercel.app/?wallet=price), [Red Packet](https://atoshi-app.vercel.app/?gift) |
 | ATOSHI Life | [Shopping](https://atoshi-app.vercel.app/?life), [Flights](https://atoshi-app.vercel.app/?life=flights), [Hotels](https://atoshi-app.vercel.app/?life=hotels), [Car rentals](https://atoshi-app.vercel.app/?life=cars) |
