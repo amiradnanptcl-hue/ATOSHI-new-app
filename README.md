@@ -46,7 +46,7 @@ Select a picture to open that part of the app.
     <td width="50%" valign="top">
       <a href="https://atoshi-app.vercel.app/?invite"><img src="docs/features/invite.jpg" width="100%" alt="Invite Friends with invite code, QR code and share buttons"></a>
       <h3>Invite friends</h3>
-      <p>Share a link, a code or a poster. Once a friend passes KYC Level 2, you both receive 23,000 ATOS (Verified).</p>
+      <p>Share a link, a code or a poster. Once a friend passes KYC Level 2, you both receive 23,000 ATOS (Verified). <a href="https://atoshi-app.vercel.app/?invite=rules">Reward Rules</a> shows what their purchases earn you: 8% to 14%, and 24% to 30% as a VIP.</p>
     </td>
     <td width="50%" valign="top">
       <a href="https://atoshi-app.vercel.app/?rewards"><img src="docs/features/rewards.jpg" width="100%" alt="Rewards Hall with the daily check-in and the treasure chest"></a>

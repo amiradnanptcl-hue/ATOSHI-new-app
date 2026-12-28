@@ -226,7 +226,7 @@ const startAtoshi=(async function() {
     'Opening': 'opening', 'Welcome': 'welcome', 'Sign in': 'signin', 'Create account': 'signup',
     'Home, mining': 'homelive', 'Home, ready to start': 'home', 'Mining Details': 'mining', 'Home, Bonus': 'bonus', 'Rankings': 'rankings', 'Notices': 'notices',
     'Account': 'account', 'Withdraw': 'withdraw', 'Records': 'records', 'Gift': 'gift', 'Rights zone': 'rights', 'USDT rewards': 'usdt', 'Quota Boost': 'boost', 'Wish Wall': 'wish', 'Chat group': 'chats', 'Coin page': 'coin', 'USDT deposit': 'deposit', 'ATOS price': 'price', 'Wallet addresses': 'addresses', 'Payment password': 'paypass', 'Game Partnership': 'partner', 'Partnership application': 'gapply', 'ATOSHI Pay': 'pay', 'Contact Support': 'support', 'Settings': 'settings', 'Walking card': 'walk', 'Watch and Earn': 'vearn', 'Video profile': 'vprofile', 'Reviewer': 'vreview', 'Reviewer deposit': 'vdeposit',
-    'Rewards': 'rewards', 'Treasure Chest':'treasure', 'Lottery':'lottery', 'Invite': 'invite', 'Team': 'team', 'Security Circle': 'circle',
+    'Rewards': 'rewards', 'Treasure Chest':'treasure', 'Lottery':'lottery', 'Reward Rules':'rules', 'Invite': 'invite', 'Team': 'team', 'Security Circle': 'circle',
     'Identity check': 'kyc', 'Profile': 'profile', 'Video': 'video', 'Life': 'life', 'Game': 'game'
   };
   var SC = {};
@@ -255,6 +255,16 @@ const startAtoshi=(async function() {
   //    Rules follow the FAQ Manual v1.0 and the names found in the current app.
   // =====================================================================
   var PRICE = 0.007077;
+  // What the purchases of invited friends pay, as in the rules of the live app (28 December 2026). Every page that names one
+  // of these numbers reads it here.
+  const REWARD = {
+    rates: [[0, 8, 24], [499, 10, 26], [899, 12, 28], [1499, 14, 30]], // own spending from (USDT), standard rate, VIP rate (%)
+    top: 10,   // the first ten percent by friends' spending last month are VIPs this month
+    share: 30, // percent of a day's gross profit that goes into rewards
+    spot: 26,  // USDT a day for a VIP with a daily spot
+    // One friend's order in USDT at a rate, to the cent.
+    of: (order, rate) => Math.round(order * rate) / 100
+  };
   var FRIENDS = {
     BR: { name: 'Bilal R.', cls: 'is-b', joined: '14 Nov', verified: true, mining: true, adds: 1.2 },
     SN: { name: 'Sofia N.', cls: '', joined: '9 Nov', verified: true, mining: true, adds: 0.9 },
@@ -663,7 +673,7 @@ const startAtoshi=(async function() {
     each('.device.is-target', function (x) { x.classList.remove('is-target'); });
     void d.offsetWidth; d.classList.add('is-target');
   }
-  var PARENT = { treasure:'rewards', lottery:'rewards', withdraw: 'account', records: 'account', gift: 'account', kyc: 'profile' };
+  var PARENT = { treasure:'rewards', lottery:'rewards', rules:'rewards', withdraw: 'account', records: 'account', gift: 'account', kyc: 'profile' };
   var ROOTS = { home: 1, bonus: 1, rewards: 1, video: 1, life: 1, game: 1, welcome: 1, opening: 1 };
   var nav = {
     push: function (id) { if (view !== 'app') return boardGo(id); if (cur() === id) return; stack.push(id); show(id, 'push'); },
@@ -1934,7 +1944,7 @@ const startAtoshi=(async function() {
     ['withdraw', 'Withdraw to a wallet', '1 ATOS (Verified) becomes 1 ERC-20 ATOS in your own wallet', 'withdraw'],
     ['gift', 'Send gift packages', 'ATOS (Verified) in packages your friends open', 'gift']
   ];
-  var GROUPS = [['Start', ['opening', 'welcome', 'signin', 'signup']], ['Home', ['home', 'bonus', 'mining', 'rankings', 'notices']], ['Money', ['account', 'withdraw', 'records', 'gift', 'rights', 'usdt', 'boost', 'coin', 'deposit', 'price', 'addresses', 'paypass']], ['Rewards and people', ['rewards','treasure','lottery', 'invite', 'team', 'circle', 'wish', 'chats', 'walk']], ['You', ['profile', 'kyc', 'settings', 'pay', 'support']], ['Other tabs', ['video', 'life', 'game', 'partner', 'gapply', 'vearn', 'vprofile', 'vreview', 'vdeposit']]];
+  var GROUPS = [['Start', ['opening', 'welcome', 'signin', 'signup']], ['Home', ['home', 'bonus', 'mining', 'rankings', 'notices']], ['Money', ['account', 'withdraw', 'records', 'gift', 'rights', 'usdt', 'boost', 'coin', 'deposit', 'price', 'addresses', 'paypass']], ['Rewards and people', ['rewards','treasure','lottery','rules', 'invite', 'team', 'circle', 'wish', 'chats', 'walk']], ['You', ['profile', 'kyc', 'settings', 'pay', 'support']], ['Other tabs', ['video', 'life', 'game', 'partner', 'gapply', 'vearn', 'vprofile', 'vreview', 'vdeposit']]];
   var NAMES = { home: 'Home', bonus: 'Bonus', mining: 'Force', kyc: 'Identity check' };
   $('demoPath').innerHTML = PATH.map(function (p) { return '<li data-done="' + p[3] + '"><button data-jump="' + p[0] + '"><span>' + p[1] + '<small>' + p[2] + '</small></span></button></li>'; }).join('');
   $('demoJump').innerHTML = GROUPS.map(function (g) { return '<div class="jumpgroup"><b>' + g[0] + '</b><div class="jumplist">' + g[1].map(function (id) { return '<button data-jump="' + id + '">' + (NAMES[id] || SC[id].name) + '</button>'; }).join('') + '</div></div>'; }).join('');
@@ -10574,6 +10584,8 @@ function installAssistSheetB49(I) {
       book:'M12 6Q8 3 2 4.5v14Q8 17 12 20q4-3 10-1.5v-14Q16 3 12 6v14M16 9l3-.5M16 12l3-.5',
       arrow:'M9 5l7 7-7 7',
       lock:'M7 10V7a5 5 0 0 1 10 0v3M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M12 14v3',
+      minus:'M5 12h14',
+      plus:'M12 5v14M5 12h14',
 
     };
     const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k==='tick'?3:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
@@ -10799,16 +10811,26 @@ function installAssistSheetB49(I) {
       dialog.querySelector('.bs-actions').setAttribute('data-notr','');
     };
 
-    // Earn Center uses the standard member example. An estimate never credits the wallet.
+    // The rates in words, for Earn Center and the page Reward Rules.
+    const cents=n=>num(n,2,2);
+    const rateAt=(row,vip)=>REWARD.rates[row][1+vip];
+    const topRow=REWARD.rates.length-1;
+    const rateRange=vip=>T(rateAt(0,vip)+'% to '+rateAt(topRow,vip)+'%',rateAt(0,vip)+'% 至 '+rateAt(topRow,vip)+'%');
+    const memberKind=vip=>vip?'VIP':T('Standard','一般');
+    const levelName=row=>{
+      const from=REWARD.rates[row][0],next=REWARD.rates[row+1]?.[0];
+      return !row?T('Under '+whole(next),'未滿 '+whole(next)):next?whole(from)+' – '+cents(next-.01):T(whole(from)+' and above',whole(from)+' 以上');
+    };
+    const nextLevel=()=>T(cents(REWARD.rates[1][0])+' USDT to go until '+rateAt(1,0)+'%','再消費 '+cents(REWARD.rates[1][0])+' USDT 即可升至 '+rateAt(1,0)+'%');
+
+    // Earn Center uses the standard member example.
     const referral=()=>[
       ['hall/gift',T('Invite rewards','邀請獎勵'),T('You both earn a reward when your friend meets the invite requirements.','好友符合邀請條件時，雙方都可獲得獎勵。'),'invite'],
-      ['hall/tote',T('Referral purchase rewards','推薦購物獎勵'),T('Earn USDT on eligible purchases by invited friends.','好友符合資格的消費可帶來 USDT 獎勵。'),'rate'],
+      ['hall/tote',T('Referral purchase rewards','推薦購物獎勵'),T(`Earn ${rateRange(0)} of your friends’ eligible orders in USDT, as a VIP ${rateRange(1)}.`,`獲得好友合資格訂單的 ${rateRange(0)}（USDT），VIP 為 ${rateRange(1)}。`),'rate'],
       ['hall/trophy',T('Friends’ check-in rewards','好友簽到獎勵'),T('Earn USDT when invited friends check in each day.','好友每天簽到時，你可獲得 USDT。'),'team'],
       ['intro/atos',T('Friends’ mining rewards','好友挖礦獎勵'),T('Earn 10% of the ATOS mined by friends you invited.','獲得受邀好友挖取 ATOS 的 10%。'),'team'],
-      ['side/rights',T('Daily VIP reward','每日 VIP 獎勵'),T('VIP members can receive up to 26 USDT a day.','VIP 會員每日最多可獲得 26 USDT。'),'vip']
+      ['side/rights',T('Daily VIP reward','每日 VIP 獎勵'),T(`A VIP with a daily spot receives ${REWARD.spot} USDT that day.`,`獲得每日名額的 VIP，當日可得 ${REWARD.spot} USDT。`),'vip']
     ];
-    const vipRule=()=>T('Reach the top 10% by your invited friends’ spending last month to qualify for VIP this month. VIP members can receive up to 26 USDT a day.','上月受邀好友消費排名前 10% 的會員，本月可成為 VIP，每天最多可獲得 26 USDT。');
-    const rateRule=()=>T('The standard referral purchase rate is 8%. When your cumulative spending reaches 499 USDT, the rate rises to 10%.','推薦購物獎勵比例為 8%。累計消費達 499 USDT 後，獎勵比例提升至 10%。');
     function earnPage(){
       return `<section class="rs-money">
         <span class="rs-member">${T('Standard member','一般會員')}</span>
@@ -10818,41 +10840,29 @@ function installAssistSheetB49(I) {
       </section>
       <section class="rs-rate rs-group">
         <div class="rh-line"><h3>${T('My Reward Rate','我的獎勵比例')}</h3><span>${T('Standard','一般')}</span></div>
-        <div class="rs-percent"><b>8%</b>${T('Referral purchase rewards','推薦購物獎勵')}</div>
-        <p>${T('A qualifying 25 USDT order from a friend earns you 2 USDT at this rate.','以目前的比例，好友符合資格的 25 USDT 訂單可讓你獲得 2 USDT。')}</p>
-        <button data-act="rsEstimate">${T('Calculate a reward','計算獎勵')}${icon('arrow')}</button>
-        <div class="rs-meter"><span>${T('Your spending','累計消費')}</span><b>0.00 / 499.00 USDT</b></div>
-        <progress max="499" value="0" aria-label="${T('Your spending','累計消費')}"></progress>
-        <p>${T('499.00 USDT to go until the rate rises to 10%.','再消費 499.00 USDT 可將比例提升至 10%。')}</p>
+        <div class="rs-percent"><b>${rateAt(0,0)}%</b>${T('of your friends’ eligible orders, paid in USDT','好友合資格訂單的獎勵比例，以 USDT 發放')}</div>
+        <p>${T(`A friend’s order of 100 USDT earns you ${REWARD.of(100,rateAt(0,0))} USDT.`,`好友 100 USDT 的訂單可讓你獲得 ${REWARD.of(100,rateAt(0,0))} USDT。`)}</p>
+        <div class="rs-levels"><span>${T('Your own spending','你的累計消費')}</span><b>0.00 USDT</b>
+          <ol>${REWARD.rates.map(([from,rate],i)=>`<li><b>${rate}%</b><small>${i?whole(from):T('You','你')}</small></li>`).join('')}</ol></div>
+        <p>${nextLevel()}</p>
+        <button data-act="rules">${T('See All Rates','查看所有比例')}${icon('arrow')}</button>
       </section>
-      <section class="rs-vip rs-group">${art('side/rights')}<h3>${T('Become a VIP','成為 VIP')}</h3><p>${vipRule()}</p></section>
+      <section class="rs-vip rs-group">${art('side/rights')}<h3>${T('Become A VIP','成為 VIP')}</h3>
+        <p>${T(`Your rate rises to ${rateRange(1)}, and a daily spot pays ${REWARD.spot} USDT a day.`,`獎勵比例提高至 ${rateRange(1)}，獲得每日名額還可每天得 ${REWARD.spot} USDT。`)}</p>
+        <p>${T(`The top ${REWARD.top}% by their invited friends’ spending last month are VIPs this month.`,`上月受邀好友消費排名前 ${REWARD.top}% 的會員，本月即為 VIP。`)}</p>
+        <button data-act="rules:vip">${T('How VIP Works','了解 VIP 規則')}${icon('arrow')}</button></section>
       <section class="rs-more"><div class="rh-line"><h3>${T('More Rewards','更多獎勵')}</h3></div><div class="rs-group">
       ${referral().map(([src,name,msg],i)=>`<button data-act="rsRef:${i}">${art(src)}<span><strong>${name}</strong><small>${msg}</small></span><b>${goText()}</b></button>`).join('')}
       </div></section>`;
     }
     A.rsRules=()=>{
       if(!mode)return A.info('rewards');
-      sheet({title:T('Earn Center Rules','收益中心規則'),cls:'rs-sheet',html:`<p>${rateRule()}</p><p>${vipRule()}</p>`,actions:[[T('Got it','知道了'),'btn-primary']]});
-    };
-    A.rsEstimate=()=>{
-      const el=sheet({title:T('Referral Reward Estimate','估算推薦獎勵'),cls:'rs-sheet',html:`<div class="rs-estimate" data-notr>
-        <label for="rs-value">${T('Eligible order amount in USDT','符合資格的訂單金額（USDT）')}</label>
-        <input type="text" inputmode="decimal" maxlength="11" value="25" id="rs-value">
-        <div aria-live="polite"><p>${T('At your 8% rate','目前 8%')} <b></b></p><p>${T('At 10%','提升至 10%')} <b></b></p></div>
-        <small>${T('Example only. Your balance stays the same.','僅供試算，不會改變你的餘額。')}</small></div>`,actions:[[T('Done','完成'),'btn-primary']]});
-      const field=el.querySelector('input');
-      function update(){
-        const v=field.value.trim().replace(',','.');
-        el.querySelectorAll('.rs-estimate b').forEach((b,i)=>b.textContent=/^\d+(\.\d{0,2})?$/.test(v)?(Math.round(Number(v)*(i?10:8))/100).toFixed(2)+' USDT':'—');
-      }
-      field.oninput=update;update();field.onfocus=()=>field.select();
+      A.rules('');
     };
     A.rsRef=k=>{
       const [src,name,msg,id]=referral()[k];
-      if(id==='rate')return A.rsEstimate();
-      const actions=[close()];
-      if(id!=='vip')actions.unshift([id==='team'?T('View Team','查看團隊'):T('Invite Friends','邀請好友'),'btn-primary',()=>nav.push(id)]);
-      detail(src,name,id==='vip'?vipRule():msg,'',actions);
+      if(id==='rate'||id==='vip')return A.rules(id==='vip'?id:'');
+      detail(src,name,msg,'',[[id==='team'?T('View Team','查看團隊'):T('Invite Friends','邀請好友'),'btn-primary',()=>nav.push(id)],close()]);
     };
     function showPage(n){
       mode=n;
@@ -11046,6 +11056,126 @@ function installAssistSheetB49(I) {
     };
     setScreen('boost',R.boost);
     R.boost();
+
+    // ----- Reward Rules -----
+    // The rules of the live app for friends' purchases. The table of rates is the calculator as well: a press on a rate shows
+    // what a friend's order pays at it. All numbers come from REWARD.
+    const rr={row:0,vip:0,order:100,shown:0,frame:0};
+    const rrOrders=[10,25,50,100,250,500,1000,2500,5000];
+    // The example of the live rules: a day with 10,000 USDT gross profit.
+    function exampleDay(){
+      const profit=10000,orders=[[4000,rateAt(0,0)],[3000,rateAt(0,1)]];
+      const pool=profit*REWARD.share/100,direct=orders.reduce((sum,[base,rate])=>sum+REWARD.of(base,rate),0),rest=pool-direct;
+      return {profit,orders,pool,direct,rest,spots:Math.floor(rest/REWARD.spot)};
+    }
+    function rulesPage(){
+      const day=exampleDay(),sum=day.orders.map(([base,rate])=>whole(base)+' × '+rate+'%').join(' + ');
+      const split=+(day.direct/day.pool*100).toFixed(2),near=+(split*REWARD.share/100).toFixed(2); // where the two parts meet, in percent
+      const rate=(row,vip)=>`<td><button type="button" data-act="rrRate:${row}${vip}" aria-label="${rateAt(row,vip)}%, ${memberKind(vip)}, ${levelName(row)} USDT">${rateAt(row,vip)}%</button></td>`;
+      const times=[
+        [T('Last Month','上個月'),T('The friends you invited shop. What they spend in total decides your rank.','受邀好友的消費總額決定你的排名。')],
+        [T('This Month','本月'),T(`The top ${REWARD.top}% are VIPs.`,`排名前 ${REWARD.top}% 的會員成為 VIP。`)],
+        [T('Every Day','每天'),T(`Daily spots go to the VIPs, from the highest total to the lowest. A spot pays ${REWARD.spot} USDT that day.`,`每日名額依上月好友消費總額由高至低分配給 VIP，每個名額當日可得 ${REWARD.spot} USDT。`)]
+      ];
+      const count=[
+        ['',T('Daily total rewards','每日獎勵總額'),whole(day.pool)+' USDT',T(`${REWARD.share}% of the daily gross profit: ${whole(day.profit)} × ${REWARD.share}%`,`每日毛利的 ${REWARD.share}%：${whole(day.profit)} × ${REWARD.share}%`)],
+        ['rr-direct',T('Direct referral rewards','直接推薦獎勵'),whole(day.direct)+' USDT',T('All rewards for friends’ purchases that day, each one its reward base × the inviter’s rate: ','當日所有好友購物獎勵的總和，每筆為獎勵基數 × 邀請人的獎勵比例：')+sum],
+        ['rr-spots',T('Daily VIP spots','每日 VIP 名額'),T(day.spots+' spots',day.spots+' 個名額'),T(`What is left, in spots of ${REWARD.spot} USDT, rounded down: (${whole(day.pool)} − ${whole(day.direct)}) ÷ ${REWARD.spot}`,`其餘金額依每個名額 ${REWARD.spot} USDT 分配，無條件捨去：(${whole(day.pool)} − ${whole(day.direct)}) ÷ ${REWARD.spot}`)]
+      ];
+      const more=[
+        ['side/team',T('Invite as many friends as you can.','盡可能邀請更多好友。')],
+        ['hall/tote',T('The more your invited friends spend, the better.','受邀好友消費越多越好。')],
+        ['life/shop',T('Increase your own spending.','提高自己的消費。')],
+        ['hall/trophy',T('Aim to become a VIP.','爭取成為 VIP。')]
+      ];
+      surface('rules').innerHTML=`<div class="rx-page rr" data-notr>
+        ${bar(T('Reward Rules','獎勵規則'))}
+        <section class="rr-top">${art('reward/earn')}
+          <div class="rr-order"><label for="rr-order">${T('Friend’s Eligible Order','好友符合資格的訂單')}</label>
+            <div><button type="button" data-act="rrOrder:-1" aria-label="${T('Smaller order','減少訂單金額')}">${icon('minus')}</button>
+              <input id="rr-order" type="text" inputmode="decimal" enterkeyhint="done" maxlength="8" autocomplete="off" value="${rr.order}"><span>USDT</span>
+              <button type="button" data-act="rrOrder:1" aria-label="${T('Larger order','增加訂單金額')}">${icon('plus')}</button></div>
+          </div>
+          <div class="rr-earn"><span>${T('You Earn','你可獲得')}</span><b aria-hidden="true"></b><small></small><i role="status"></i></div>
+        </section>
+        <section class="rr-rates">
+          <h3>${T('Reward Rates','獎勵比例')}</h3>
+          <div class="rr-table"><i class="rr-lens"></i><table>
+            <thead><tr><th scope="col">${T('Your Own Spending','你的累計消費')}<small>USDT</small></th><th scope="col">${memberKind(0)}</th><th scope="col">${art('side/rights')}VIP</th></tr></thead>
+            <tbody>${REWARD.rates.map((_,row)=>`<tr><th scope="row">${levelName(row)}${row?'':`<em>${T('You','你')}</em>`}</th>${rate(row,0)}${rate(row,1)}</tr>`).join('')}</tbody>
+          </table></div>
+          <p>${T('Tap a rate to see what it pays you.','點選比例，看看你能獲得多少。')}</p>
+        </section>
+        <section class="rr-up"><h3>${T('How To Upgrade','如何升級')}</h3>
+          <div class="rr-way">${art('hall/tote')}<p><b>${T('Spend More Yourself','提高自己的消費')}</b>${T('Reach the next spending level and your rate rises.','達到下一個消費級別，獎勵比例就會提高。')}</p><strong>${T('Up to','最高')}<b>${rateAt(topRow,0)}%</b></strong>
+            <div><progress max="${REWARD.rates[1][0]}" value="0" aria-label="${T('Your spending','累計消費')}"></progress><small>${nextLevel()}</small></div></div>
+          <div class="rr-way rr-gold">${art('hall/trophy')}<p><b>${T('Become A VIP','成為 VIP')}</b>${T(`Be in the top ${REWARD.top}% by what your invited friends spent last month. You are then a VIP this month.`,`上月受邀好友消費排名前 ${REWARD.top}%，本月即可成為 VIP。`)}</p><strong>${T('Up to','最高')}<b>${rateAt(topRow,1)}%</b></strong></div>
+        </section>
+        <section class="rr-vip" id="rr-vip">${art('side/rights')}<h3>${T('Daily VIP Reward','每日 VIP 獎勵')}</h3>
+          <div class="rr-day"><b>${REWARD.spot} USDT</b>${T('a day for every VIP with a daily spot','每位獲得每日名額的 VIP，每天可得')}</div>
+          <ol>${times.map(([when,what])=>`<li><b>${when}</b>${what}</li>`).join('')}</ol>
+        </section>
+        <section class="rr-count"><h3>${T('How The Spots Are Counted','每日名額如何計算')}</h3>
+          <p>${T(`An example day with ${whole(day.profit)} USDT in gross profit.`,`以每日毛利 ${whole(day.profit)} USDT 為例。`)}</p>
+          <div class="rr-flow" aria-hidden="true" style="--share:${REWARD.share}%;--direct:${split}%">
+            <div class="rr-ends"><b>${T(REWARD.share+'% for rewards',REWARD.share+'% 用於獎勵')}</b><span>${T('Gross profit','毛利')}</span></div>
+            <div class="rr-profit"><i></i></div>
+            <svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 0H${near}L${split} 10H0Z"/><path d="M${near} 0H${REWARD.share}L100 10H${split}Z"/></svg>
+            <div class="rr-pool"><span>${whole(day.direct)}<small>${T('Direct referral rewards','直接推薦獎勵')}</small></span><span>${whole(day.rest)}<small>${T('Left for VIP spots','留給 VIP 名額')}</small></span></div>
+          </div>
+          <dl>${count.map(([cls,name,value,how])=>`<div${cls?` class="${cls}"`:''}><dt>${name}</dt><dd><b>${value}</b></dd><dd>${how}</dd></div>`).join('')}</dl>
+        </section>
+        <section class="rr-more"><h3>${T('How To Earn More','如何賺更多')}</h3>
+          <ul>${more.map(([src,text])=>`<li>${art(src)}${text}</li>`).join('')}</ul>
+          <button type="button" class="rx-primary" data-act="rrInvite">${T('Invite Friends','邀請好友')}</button>
+          <button type="button" class="rx-quiet" data-act="rrShop">${T('Shop In Life','前往生活購物')}${icon('arrow')}</button>
+        </section>
+      </div>`;
+      const field=surface('rules').querySelector('#rr-order');
+      field.oninput=()=>rrPays();
+      field.onfocus=()=>field.select();
+      field.onkeydown=e=>{if(e.key==='Enter')field.blur()};
+      rrPays(true);
+    }
+    // The chosen rate, the lens on it and the amount. At a press the amount runs to its new value.
+    function rrPays(still){
+      const page=surface('rules'),field=page.querySelector('#rr-order'),typed=field.value.trim().replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.');
+      const valid=/^\d{1,6}(\.\d{0,2})?$/.test(typed),rate=rateAt(rr.row,rr.vip),table=page.querySelector('.rr-table');
+      if(valid)rr.order=Number(typed);
+      table.style.setProperty('--row',rr.row);table.style.setProperty('--vip',rr.vip);
+      page.querySelectorAll('.rr-table button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.act==='rrRate:'+rr.row+rr.vip)));
+      const show=page.querySelector('.rr-earn b'),to=valid?REWARD.of(rr.order,rate):0,from=rr.shown,at=performance.now();
+      const write=n=>{rr.shown=n;show.innerHTML=(valid?cents(n):'—')+' <small>USDT</small>'};
+      page.querySelector('.rr-earn>small').textContent=T(`${rate}% ${rr.vip?'VIP rate':'standard rate'}`,`${rr.vip?'VIP ':'一般'}比例 ${rate}%`);
+      page.querySelector('.rr-earn>i').textContent=valid?cents(to)+' USDT, '+rate+'%':'';
+      cancelAnimationFrame(rr.frame);
+      if(still||calm||!valid||from===to)return write(to);
+      let last=at;
+      (function run(now){
+        const p=(now-at)/320;
+        if(p>=1)return write(to);
+        if(now-last>=30){last=now;write(from+(to-from)*(1-(1-p)**3))} // about thirty steps a second are enough for a number
+        rr.frame=requestAnimationFrame(run);
+      })(at);
+    }
+    A.rrRate=k=>{rr.row=+k[0];rr.vip=+k[1];rrPays()};
+    A.rrOrder=dir=>{
+      const field=surface('rules').querySelector('#rr-order');
+      const next=+dir>0?rrOrders.find(n=>n>rr.order)??rrOrders.at(-1):rrOrders.filter(n=>n<rr.order).at(-1)??rrOrders[0];
+      field.value=next;rrPays();
+    };
+    A.rrInvite=()=>stack.at(-2)==='invite'?nav.back():nav.push('invite');
+    A.rrShop=()=>nav.tab('life');
+    // "rules" opens the page at its top, "rules:vip" at the daily VIP reward.
+    A.rules=part=>{
+      nav.push('rules');
+      const host=surface('rules'),to=part&&host.querySelector('#rr-'+part);
+      host.scrollTop=to?to.offsetTop-host.querySelector('.rx-title').offsetHeight-12:0;
+    };
+    let rulesLanguage;
+    R.rules=()=>{if(rulesLanguage===ZHX.on)return;rulesLanguage=ZHX.on;rulesPage()};
+    setScreen('rules',R.rules);
+    LIVE.push('rules');
 
     // One set of daily flags. Check-in belongs to Rewards Hall, so neither entry point can claim it twice.
     const chest=S.chest={mini:false,styler:false,invite:false,prize:null};
@@ -11642,6 +11772,17 @@ function installAssistSheetB49(I) {
         ['./side/team.webp',T('Your friend signs up','好友註冊'),T('Your reward appears as ATOS (Arriving).','獎勵將顯示為 ATOS (待入帳)。')],
         ['./intro/atos.webp',T('They complete KYC Level 2','完成二級認證'),T('You each receive '+value+' ATOS (Verified).','雙方各得 '+value+' ATOS (已驗證)。')]
       ];
+      // What each thing a friend does pays, and the rate for purchases by the member's own spending.
+      const rates=REWARD.rates,low=rates[0],high=rates.at(-1);
+      const line=(name,at,cls)=>`<tr${cls?` class="${cls}"`:''}><th scope="row">${name}</th>${rates.map(r=>`<td>${r[at]}%</td>`).join('')}</tr>`;
+      const table=`<table class="air-rates"><thead><tr><th scope="col">${T('You spend','你的消費')}<br>USDT</th>${rates.map(([from],i)=>`<th scope="col">${i?whole(from)+'+':T('Under '+rates[1][0],'未滿 '+rates[1][0])}</th>`).join('')}</tr></thead>
+        <tbody>${line(T('Standard','一般'),1)}${line('VIP',2,'air-vip')}</tbody></table>`;
+      const gains=[
+        ['hall/gift',T('Your friend joins','好友加入'),T(`<b>${value} ATOS</b> for each of you`,`雙方各得 <b>${value} ATOS</b>`),T('It becomes ATOS (Verified) once they complete KYC Level 2. If they also check in 7 days in a row, you each get 0.2 ATOLLAR.','好友完成二級認證後，獎勵轉為 ATOS (已驗證)。好友再連續簽到 7 天，雙方各得 0.2 ATOLLAR。')],
+        ['rights/mining',T('Your friend mines','好友挖礦'),T('<b>10%</b> of the ATOS they mine','好友挖得 ATOS 的 <b>10%</b>'),T('Inviting friends can also help you unlock ATOS.','邀請好友也有助於解鎖 ATOS。')],
+        ['hall/tote',T('Your friend shops','好友購物'),T(`<b>${low[1]}% to ${high[2]}%</b> of eligible orders, in USDT`,`合資格訂單的 <b>${low[1]}% 至 ${high[2]}%</b>，以 USDT 發放`),'',table],
+        ['side/rights',T('You become a VIP','你成為 VIP'),T(`<b>${REWARD.spot} USDT</b> a day with a daily spot`,`獲得每日名額，每天 <b>${REWARD.spot} USDT</b>`),T(`The top ${REWARD.top}% by their invited friends’ spending last month are VIPs this month.`,`上月受邀好友消費排名前 ${REWARD.top}% 的會員，本月即為 VIP。`)]
+      ];
       page.innerHTML=sky+`<section class="air-hero">
         <div class="air-heading">
           <p>${T('You Both Earn','雙方各得')}</p>
@@ -11671,18 +11812,16 @@ function installAssistSheetB49(I) {
         <div class="air-networks">${APPS.map(a=>`<button data-ivx="${a[0]}" data-act="airApp:${a[0]}">${logo(a)}<small>${a[0]}</small></button>`).join('')}
         <button data-act="poster" aria-haspopup="dialog"><span class="air-brand" style="--brand:#6653ed">${icon('poster')}</span><small>${T('Poster','海報')}</small></button></div>
       </section>
-      <button type="button" class="air-bonuses" data-act="airRules" aria-haspopup="dialog">
-        <img${PIC_WAITS} src="./invite/bonus.webp" alt="">
-        <span><b>${T('Invitation rewards','邀請獎勵')}</b>
-        <small>${T('You can each earn 0.2 ATOLLAR','雙方還可各得 0.2 ATOLLAR')}</small></span>
-        <strong>${T('Rules','規則')} ${icon('more')}</strong>
-      </button>
-      <section class="air-guide"><h3>${T('How it works','如何獲得獎勵')}</h3>
+      <section class="air-guide air-gains"><h3>${T('What You Earn','你可獲得的獎勵')}</h3>
+        <ul>${gains.map(([src,when,what,note,extra=''])=>`<li><div><img${PIC_WAITS} alt="" src="${assetAt(src+'.webp')}"></div><p><small>${when}</small>${what}${note?`<em>${note}</em>`:''}</p>${extra}</li>`).join('')}</ul>
+        <button data-act="rules">${T('See All Reward Rules','查看完整獎勵規則')} ${icon('more')}</button>
+      </section>
+      <section class="air-guide"><h3>${T('How It Works','如何獲得獎勵')}</h3>
         <ol>${steps.map(([src,title,note],i)=>`<li><div><img alt="" loading="lazy" src="${src}"><span>${i+1}</span></div><p><b>${title}</b>${note}</p></li>`).join('')}</ol>
         <button data-act="recs:invites">${T('View invite records','查看邀請紀錄')} ${icon('more')}</button>
       </section>
       <section class="air-estimate">
-        <div class="air-row"><h3>${T('Reward calculator','獎勵試算')}</h3><img src="./intro/atos.webp" alt=""></div>
+        <div class="air-row"><h3>${T('Reward Calculator','獎勵試算')}</h3><img src="./intro/atos.webp" alt=""></div>
         <div class="air-row air-figure"><div><b class="air-total">${fmt(count*eachReward)}</b><small>${T('ATOS (Verified)','ATOS (已驗證)')}</small></div>
           <div class="air-counter">
             <button data-act="airChange:-1" aria-label="${T('One fewer friend','減少一位好友')}">${icon('minus')}</button>
@@ -11940,17 +12079,6 @@ function installAssistSheetB49(I) {
     }
 
 
-    A.airRules=()=>{
-      const rewards=[
-        ['intro/atos',T(value+' ATOS each',value+' ATOS / 人'),T('You and your friend each get the invite reward. It becomes ATOS (Verified) after your friend completes KYC Level 2.','雙方都能獲得邀請獎勵。好友完成二級認證後，獎勵將轉為 ATOS (已驗證)。')],
-        ['intro/daily',T('0.2 ATOLLAR each','雙方各得 0.2 ATOLLAR'),T('Your friend must complete KYC Level 2 and check in for 7 days in a row. You each receive 0.2 ATOLLAR.','新用戶完成二級認證並連續簽到 7 天後，雙方各得 0.2 ATOLLAR。')],
-        ['rights/upgrade',T('ATOS Unlocking Bonus','ATOS 解鎖獎勵'),T('Inviting friends can also help you unlock ATOS.','邀請好友也有助於解鎖 ATOS。')],
-        ['hall/tote',T('Referral purchase rebate','推薦消費回饋'),T('Earn USDT on eligible purchases made by the friends you invite.','受邀好友完成符合資格的消費後，你可獲得 USDT 回饋。')]
-      ];
-      dialog(T('Invitation rewards','邀請獎勵'),`<div class="air-rules">${rewards.map(([src,title,desc])=>`<div><img src="${assetAt(src+'.webp')}" alt=""><p><b>${title}</b>${desc}</p></div>`).join('')}</div>
-        <details class="air-profit"><summary>${T('Profit Guide','收益指南')}${icon('more')}</summary><p>${T('You earn 10% of the ATOS mined by invited friends. The standard purchase rebate is 8%. It rises to 10% when your own cumulative spending reaches 499 USDT.','你可以獲得受邀好友挖礦所得 ATOS 的 10%。消費回饋的標準比率為 8%，當你的累計消費達 499 USDT 時，將提高至 10%。')}</p></details>`,
-        [[T('View Earn Center','查看收益中心'),'btn-primary',()=>{nav.push('rewards');A.rsPage('1')}]]);
-    };
 
 
     A.poster=()=>{
@@ -12025,7 +12153,7 @@ function installAssistSheetB49(I) {
       if(view!=='app')return;
       nav.jump('invite');
       if(destination==='poster')A.poster();
-      if(destination==='rules')A.airRules();
+      if(destination==='rules')A.rules('');
     });
   }
 
@@ -12302,14 +12430,16 @@ function installAssistSheetB49(I) {
         [t('When can I withdraw USDT?','何時可以提領 USDT？'),t('After making an in-app purchase and passing KYC2 and face verification, apply from the 18th to the 28th. The minimum is 10 USDT. Both networks charge 2 USDT. You can withdraw once a month and retry failed requests.','完成應用程式內消費、KYC2 及人臉驗證後，可於每月 18 至 28 日申請。最低提領 10 USDT，兩種網路均收取 2 USDT。每月限一次，失敗可重試。')],
         [t('How do I complete KYC1?','如何完成 KYC1？'),t('Open Profile, choose KYC and follow the identity check steps.','打開個人資料，選擇 KYC，依指示完成身分驗證。')]
       ];
+      const rates=REWARD.rates,steps=rates.slice(1).map(([from,rate])=>t(`${rate}% from ${whole(from)} USDT`,`滿 ${whole(from)} USDT 為 ${rate}%`)).join(t(', ','，'));
       const guide=[
         [t('Which purchases count?','哪些消費符合資格？'),t('You earn a share of eligible purchases made by friends you invited.','您邀請的好友完成合資格消費後，您可獲得佣金。')],
-        [t('What is my commission rate?','我的佣金比例是多少？'),t('Your current rate is 8%. A qualifying 25 USDT purchase earns you 2 USDT.','目前佣金比例為 8%。合資格消費 25 USDT，您可獲得 2 USDT。')],
-        [t('What are Gold and Diamond titles?','什麼是黃金和鑽石稱號？'),t('The full title requirements are available in the live ATOSHI app.','請在 ATOSHI 正式版查看完整稱號條件。')],
-        [t('How are dividends shared?','如何分配獎金？'),t('Your share depends on your contribution. ATOSHI sets aside 30% of its total revenue for rewards.','您的份額取決於貢獻程度。ATOSHI 將總收入的 30% 用於獎勵。')],
+        [t('What is my reward rate?','我的獎勵比例是多少？'),t(`Your current rate is ${rates[0][1]}%. An eligible order of 100 USDT earns you ${REWARD.of(100,rates[0][1])} USDT.`,`目前獎勵比例為 ${rates[0][1]}%。合資格訂單滿 100 USDT，您可獲得 ${REWARD.of(100,rates[0][1])} USDT。`)],
+        [t('How do I raise my rate?','如何提高獎勵比例？'),t(`Spend more yourself. Your rate is ${steps}. As a VIP you earn ${rates[0][2]}% to ${rates.at(-1)[2]}%.`,`提高您自己的累計消費：${steps}。成為 VIP 後為 ${rates[0][2]}% 至 ${rates.at(-1)[2]}%。`)],
+        [t('How do I become a VIP?','如何成為 VIP？'),t(`Be in the top ${REWARD.top}% by what your invited friends spent last month. You are then a VIP this month.`,`上月受邀好友消費排名前 ${REWARD.top}%，本月即可成為 VIP。`)],
+        [t('What is the daily VIP reward?','什麼是每日 VIP 獎勵？'),t(`A VIP with a daily spot receives ${REWARD.spot} USDT that day. Spots go to the VIPs whose friends spent the most last month.`,`獲得每日名額的 VIP，當日可得 ${REWARD.spot} USDT。名額依上月好友消費總額由高至低分配。`)],
+        [t('How many daily spots are there?','每天有多少名額？'),t(`${REWARD.share}% of the daily gross profit goes into rewards. Referral purchase rewards are paid from it first. The rest is divided into spots of ${REWARD.spot} USDT.`,`每日毛利的 ${REWARD.share}% 用於獎勵，先發放推薦購物獎勵，其餘依每個名額 ${REWARD.spot} USDT 分配。`)],
         [t('What other rewards can I earn?','還有哪些獎勵？'),t('Earn Center lists invite, purchase, check-in, mining and daily VIP rewards.','收益中心列出邀請、購物、簽到、挖礦及每日 VIP 獎勵。')],
-        [t('How do I earn more?','如何增加收益？'),faq[0][1]],
-        [t('How do I raise my rate?','如何提高佣金比例？'),t('Reach 499 USDT in personal spending to raise your referral rate to 10%. Check your progress in Earn Center.','個人累計消費達 499 USDT 後，推薦獎勵比例提高至 10%。請到收益中心查看進度。')]
+        [t('How do I earn more?','如何增加收益？'),t('Invite as many friends as you can. The more they spend, the more you earn. Increase your own spending and aim to become a VIP.','盡可能邀請更多好友，好友消費越多，您的收益越高。同時提高自己的消費，爭取成為 VIP。')]
       ];
       return `<div class="ds-card du-faq">${(rules?guide:faq).map(([question,answer])=>
         `<details name="usdt-help"><summary>${question}${ic('chev')}</summary><p>${answer}</p></details>`).join('')}</div>`;
@@ -12322,19 +12452,20 @@ function installAssistSheetB49(I) {
       const tabs=`<div class="ds-tabs">${[['rewards',t('Rewards','獎勵')],['rule',t('Rules','規則')]].map(([k,label])=>
         `<button class="ds-btn" data-act="utab:${k}" aria-pressed="${us.tab===k}">${label}</button>`).join('')}</div>`;
       const main=rules?`
-        ${head(t('My reward level','我的獎勵等級'))}
-        <div class="ds-card du-rate">${[[t('My spending','我的消費'),'0 USDT'],[t('Referral commission','推薦佣金'),'8%'],[t('Bonus dividend','獎金分紅'),'0']].map(([label,val])=>`<div>${label}<b>${val}</b></div>`).join('')}</div>
-        ${head(t('Reward overview','獎勵說明'))}${rewardQuestions(true)}`:`
+        ${head(t('My Reward Level','我的獎勵等級'))}
+        <div class="ds-card du-rate">${[[t('My spending','我的消費'),'0 USDT'],[t('My reward rate','我的獎勵比例'),REWARD.rates[0][1]+'%'],[t('Daily VIP reward','每日 VIP 獎勵'),'0 USDT']].map(([label,val])=>`<div>${label}<b>${val}</b></div>`).join('')}
+          <button class="ds-btn" data-act="rules">${t('See All Rates','查看所有比例')}${ic('chev')}</button></div>
+        ${head(t('Reward Overview','獎勵說明'))}${rewardQuestions(true)}`:`
         <div class="ds-card du-actions">
           <button class="ds-btn" data-act="go:account">${t('Wallet balance','錢包餘額')}${ic('chev')}<b>≈ ${S.hidden?'••••••':balance} USDT</b></button>
           <button class="ds-btn" data-act="uWithdraw" aria-haspopup="dialog">${t('Withdraw rewards','提領獎勵')}${ic('chev')}</button>
         </div>
-        ${head(t('From your friends','來自好友'))}
+        ${head(t('From Your Friends','來自好友'))}
         <section class="ds-card du-friends">${S.bubbles.length?S.bubbles.map(([k,n],i)=>
           `<button type="button" class="ds-btn dc-row" data-act="uTake:${i}" aria-label="${t('Claim','領取')} ${n.toFixed(3)} USDT · ${FRIENDS[k].name}">
           ${av(k)}<span>${FRIENDS[k].name}<small>${t('Purchase reward','購物獎勵')}</small></span><b>+${n.toFixed(3)} USDT</b></button>`).join(''):
           `<div class="du-empty">${t('All rewards claimed','已領取所有獎勵')}<button class="ds-btn" data-act="go:invite">${t('Invite friends','邀請好友')}${ic('chev')}</button></div>`}</section>
-        ${head(t('How it works','常見問題'))}${rewardQuestions(false)}`;
+        ${head(t('How It Works','常見問題'))}${rewardQuestions(false)}`;
       put(rewardBody,top+tabs+main);
     };
     A.utab=k=>{
