@@ -10586,6 +10586,8 @@ function installAssistSheetB49(I) {
       lock:'M7 10V7a5 5 0 0 1 10 0v3M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M12 14v3',
       minus:'M5 12h14',
       plus:'M12 5v14M5 12h14',
+      down:'M5 9l7 7 7-7',
+      clock:'M12 7v5l3.5 2.2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
 
     };
     const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k==='tick'?3:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
@@ -10723,7 +10725,6 @@ function installAssistSheetB49(I) {
       </section>`;
     }
 
-    const goText=()=>T('View','查看');
     function promotions(){
       const cards=[
         ['boost','quota',T('ATOS Withdrawal<br>Quota Boost','ATOS 提現額度助力'),S.qb?T('Get help','取得助力'):T('Ask friends','邀請朋友')],
@@ -10823,46 +10824,163 @@ function installAssistSheetB49(I) {
     };
     const nextLevel=()=>T(cents(REWARD.rates[1][0])+' USDT to go until '+rateAt(1,0)+'%','再消費 '+cents(REWARD.rates[1][0])+' USDT 即可升至 '+rateAt(1,0)+'%');
 
-    // Earn Center uses the standard member example.
-    const referral=()=>[
-      ['hall/gift',T('Invite rewards','邀請獎勵'),T('You both earn a reward when your friend meets the invite requirements.','好友符合邀請條件時，雙方都可獲得獎勵。'),'invite'],
-      ['hall/tote',T('Referral purchase rewards','推薦購物獎勵'),T(`Earn ${rateRange(0)} of your friends’ eligible orders in USDT, as a VIP ${rateRange(1)}.`,`獲得好友合資格訂單的 ${rateRange(0)}（USDT），VIP 為 ${rateRange(1)}。`),'rate'],
-      ['hall/trophy',T('Friends’ check-in rewards','好友簽到獎勵'),T('Earn USDT when invited friends check in each day.','好友每天簽到時，你可獲得 USDT。'),'team'],
-      ['intro/atos',T('Friends’ mining rewards','好友挖礦獎勵'),T('Earn 10% of the ATOS mined by friends you invited.','獲得受邀好友挖取 ATOS 的 10%。'),'team'],
-      ['side/rights',T('Daily VIP reward','每日 VIP 獎勵'),T(`A VIP with a daily spot receives ${REWARD.spot} USDT that day.`,`獲得每日名額的 VIP，當日可得 ${REWARD.spot} USDT。`),'vip']
-    ];
+    // ----- Earn Center -----
+    // A wallet with four cards: each card is one way to earn. A press on a card takes it out and shows how it works;
+    // the front of the wallet adds up one month. Every amount is worked out from the app's own rules.
+    const JOIN=23000, ORDER=100, MONTH=30, FALL=620;
+    const earn={out:-1,friends:1,shown:null,frame:0,landed:false};
+    const dayMined=()=>rate()*24;
+    const watched=VMILE.reduce((sum,[,n])=>sum+n,0), watchTime=VMILE.at(-1)[0]/60;
+    const monthly=n=>({atos:Math.round(dayMined()*MONTH+watched+JOIN*n),usdt:Math.round(REWARD.of(ORDER,rateAt(0,0))*n)});
+    // name, what it pays, three steps, one thing more to know, one button; `tags` name what lies in the picture
+    const ways=()=>{
+      const mined=whole(Math.round(dayMined())),join=whole(JOIN),low=rateAt(0,0),share=REWARD.of(ORDER,low);
+      return [
+        {key:'mine',name:T('Mine','挖礦'),line:T('One tap, 24 hours','點一下，挖 24 小時'),pays:[mined,'ATOS'],per:T('every day','每天'),
+          steps:[['hand-tap',T('Tap Start on Home','在首頁點「開始」')],['clock',T('ATOS arrive every hour','每小時都有 ATOS')],['atos',T(`${mined} ATOS a day`,`每天 ${mined} ATOS`)]],
+          more:T('The more Force you have, the more you mine.','原力越高，挖得越多。'),go:T('Start Mining','開始挖礦')},
+        {key:'watch',name:T('Watch','看影片'),line:T('Short videos in Styler','Styler 短影音'),pays:[watched,'ATOS'],per:T(`in ${watchTime} minutes`,`${watchTime} 分鐘`),
+          steps:[['play',T('Open Styler','打開 Styler')],['clock',T(`Watch for ${watchTime} minutes`,`觀看 ${watchTime} 分鐘`)],['atos',T(`${watched} ATOS for you`,`獲得 ${watched} ATOS`)]],
+          more:T('The first ATOS comes after one minute.','看滿 1 分鐘就有第一枚 ATOS。'),go:T('Start Watching','開始觀看')},
+        {key:'invite',name:T('Invite','邀請好友'),line:T('When a friend joins','好友加入時'),pays:[join,'ATOS'],per:T('for each of you','雙方各得'),
+          steps:[['paper-plane-tilt',T('Share your link','分享你的連結')],['seal-check',T('They pass KYC Level 2','好友通過 KYC2')],['atos',T(`${join} ATOS each`,`各得 ${join} ATOS`)]],
+          tags:[T('You','你'),T('Your Friend','你的好友')],
+          more:T('After that you get 10% of all they mine.','之後你還能獲得好友挖礦的 10%。'),go:T('Invite Friends','邀請好友')},
+        {key:'shop',name:T('Shop','好友購物'),line:T('When friends order','好友下單時'),pays:[low+'%','USDT'],per:T('of every order','每筆訂單'),
+          steps:[['users',T('Friends join with your link','好友用你的連結加入')],['bag',T(`They order for ${ORDER} USDT`,`好友下單 ${ORDER} USDT`)],['usdt',T(`${share} USDT for you`,`你得 ${share} USDT`)]],
+          tags:[T(`Order: ${ORDER} USDT`,`訂單 ${ORDER} USDT`),T(`You get: ${share} USDT`,`你得 ${share} USDT`)],
+          more:T(`Up to ${rateAt(topRow,0)}% as you shop, up to ${rateAt(topRow,1)}% as a VIP.`,`自己消費可升至 ${rateAt(topRow,0)}%，VIP 最高 ${rateAt(topRow,1)}%。`),go:T('See All Rates','查看所有比例')}
+      ];
+    };
+    const mark=k=>k==='atos'?coin:k==='usdt'?art('earn/usdt'):paths[k]?icon(k):`<i data-ic="${k}"></i>`;
     function earnPage(){
-      return `<section class="rs-money">
-        <span class="rs-member">${T('Standard member','一般會員')}</span>
-        <h2>${T('This Month’s<br>Rewards','本月獎勵')}</h2>${art('reward/earn')}
-        <div class="rs-totals">${[T('Credited','已入帳'),T('Pending','待入帳')].map(l=>`<span>${l}<b>0.00 <small>USDT</small></b></span>`).join('')}</div>
-        <button data-act="go:invite">${T('Invite Friends','邀請好友')}${icon('arrow')}</button>
+      const track=REWARD.rates.map(([from,r],i)=>`<li><b>${r}%</b><small>${i?whole(from):T('You','你')}</small></li>`).join('');
+      return `<section class="ec-stage${earn.landed||calm?'':' is-new'}">
+        <header><h2>${T('Four Ways To Earn','四種賺取方式')}</h2><p>${T('Tap a card to see how it works.','點一張卡片，看看怎麼賺。')}</p></header>
+        ${art('earn/back','ec-back')}
+        ${ways().map((w,i)=>`<article class="ec-pass ec-${w.key}" style="--i:${i};--k:${i}">
+          <button class="ec-strip" data-act="ecCard:${i}" aria-expanded="false" aria-controls="ec-how-${i}"><span class="ec-pic">${art('earn/'+w.key)}${icon('down')}</span>
+            <span class="ec-name"><strong>${w.name}</strong><small>${w.line}</small></span><span class="ec-pays"><b>${w.pays[0]} <small>${w.pays[1]}</small></b><small>${w.per}</small></span></button>
+          <div class="ec-how" id="ec-how-${i}" inert><div class="ec-scene">${art('earn/'+w.key+'-scene')}${(w.tags||[]).map(t=>`<span>${t}</span>`).join('')}</div>
+            <ol>${w.steps.map(([k,s],j)=>`<li style="--j:${j}"><span>${mark(k)}</span>${s}</li>`).join('')}</ol>
+            <p>${w.more}</p><button class="ec-go" data-act="ecGo:${w.key}">${w.go}${icon('arrow')}</button></div>
+        </article>`).join('')}
+        <div class="ec-wallet">${art('earn/wallet')}<div class="ec-sum">
+          <h3>${T('In One Month','一個月')}</h3>
+          <p aria-hidden="true"><span><b></b> ATOS</span><span><b></b> USDT</span></p>
+          <div class="ec-count"><button data-act="ecFriends:-1" aria-label="${T('One friend less','減少一位好友')}">${icon('minus')}</button>
+            <output></output><button data-act="ecFriends:1" aria-label="${T('One friend more','增加一位好友')}">${icon('plus')}</button></div>
+          <small>${T(`Example: you mine every day, each friend passes KYC Level 2 and orders for ${ORDER} USDT.`,`示例：你每天挖礦，每位好友通過 KYC2 並下單 ${ORDER} USDT。`)}</small></div></div>
       </section>
-      <section class="rs-rate rs-group">
-        <div class="rh-line"><h3>${T('My Reward Rate','我的獎勵比例')}</h3><span>${T('Standard','一般')}</span></div>
-        <div class="rs-percent"><b>${rateAt(0,0)}%</b>${T('of your friends’ eligible orders, paid in USDT','好友合資格訂單的獎勵比例，以 USDT 發放')}</div>
-        <p>${T(`A friend’s order of 100 USDT earns you ${REWARD.of(100,rateAt(0,0))} USDT.`,`好友 100 USDT 的訂單可讓你獲得 ${REWARD.of(100,rateAt(0,0))} USDT。`)}</p>
-        <div class="rs-levels"><span>${T('Your own spending','你的累計消費')}</span><b>0.00 USDT</b>
-          <ol>${REWARD.rates.map(([from,rate],i)=>`<li><b>${rate}%</b><small>${i?whole(from):T('You','你')}</small></li>`).join('')}</ol></div>
-        <p>${nextLevel()}</p>
-        <button data-act="rules">${T('See All Rates','查看所有比例')}${icon('arrow')}</button>
-      </section>
-      <section class="rs-vip rs-group">${art('side/rights')}<h3>${T('Become A VIP','成為 VIP')}</h3>
-        <p>${T(`Your rate rises to ${rateRange(1)}, and a daily spot pays ${REWARD.spot} USDT a day.`,`獎勵比例提高至 ${rateRange(1)}，獲得每日名額還可每天得 ${REWARD.spot} USDT。`)}</p>
-        <p>${T(`The top ${REWARD.top}% by their invited friends’ spending last month are VIPs this month.`,`上月受邀好友消費排名前 ${REWARD.top}% 的會員，本月即為 VIP。`)}</p>
-        <button data-act="rules:vip">${T('How VIP Works','了解 VIP 規則')}${icon('arrow')}</button></section>
-      <section class="rs-more"><div class="rh-line"><h3>${T('More Rewards','更多獎勵')}</h3></div><div class="rs-group">
-      ${referral().map(([src,name,msg],i)=>`<button data-act="rsRef:${i}">${art(src)}<span><strong>${name}</strong><small>${msg}</small></span><b>${goText()}</b></button>`).join('')}
-      </div></section>`;
+      <section class="ec-now rs-group"><h3>${T('My Rewards This Month','本月獎勵')}</h3>
+        <button class="ec-money" data-act="go:usdt">${[T('Credited','已入帳'),T('Pending','待入帳')].map(l=>`<span>${l}<b>0.00 <small>USDT</small></b></span>`).join('')}${icon('arrow')}</button>
+        <button class="ec-rate" data-act="rules"><span>${T('My reward rate','我的獎勵比例')}${icon('arrow')}</span><ol>${track}</ol><em>${nextLevel()}</em></button></section>
+      <button class="ec-vip" data-act="rules:vip">${art('side/rights')}<strong>${T('Become A VIP','成為 VIP')}</strong>
+        <span>${T(`${rateRange(1)} of friends’ orders, plus ${REWARD.spot} USDT on every day you win a spot.`,`好友訂單的 ${rateRange(1)}，獲得每日名額當天再得 ${REWARD.spot} USDT。`)}</span></button>`;
+    }
+    function layOut(){
+      put(q('.rs-earn'),earnPage());
+      showFriends();showSum(0);takeOut(-1);
+      if(!q('.is-new'))return;
+      earn.shown=earn.goal=null;                                                       // the first look counts from nothing
+      sc.querySelectorAll('.ec-sum p b').forEach(b=>{b.textContent='0';});
+    }
+    // The number of friends, at once; read out together with the new sum.
+    function showFriends(){
+      const n=earn.friends,sum=monthly(n),[less,more]=sc.querySelectorAll('.ec-count button');
+      q('.ec-count output').innerHTML=T(n===1?'1 Friend':n+' Friends',n+' 位好友')+`<i>: ${whole(sum.atos)} ATOS, ${whole(sum.usdt)} USDT</i>`;
+      less.setAttribute('aria-disabled',String(n===0));more.setAttribute('aria-disabled',String(n===10));
+    }
+    // The sum on the wallet. `time` counts it up or down, about thirty steps a second.
+    function showSum(time){
+      const sum=monthly(earn.friends),[a,u]=sc.querySelectorAll('.ec-sum p b');
+      if(time&&earn.goal===sum.atos)return;                                   // already on its way there
+      earn.goal=sum.atos;
+      const from=earn.shown||{atos:0,usdt:0};
+      const write=k=>{
+        earn.shown={atos:from.atos+(sum.atos-from.atos)*k,usdt:from.usdt+(sum.usdt-from.usdt)*k};
+        a.textContent=whole(Math.round(earn.shown.atos));u.textContent=whole(Math.round(earn.shown.usdt));
+      };
+      cancelAnimationFrame(earn.frame);
+      if(calm||!time)return write(1);
+      let start=0,last=0;
+      earn.frame=requestAnimationFrame(function step(t){
+        start||=t;
+        const k=Math.min(1,(t-start)/time);
+        if(k===1||t-last>32){last=t;write(1-(1-k)**3);}
+        if(k<1)earn.frame=requestAnimationFrame(step);
+      });
+    }
+    // One ATOS or USDT falls into the wallet, behind its front.
+    function drop(kind,delay,x){
+      const el=document.createElement('i');
+      el.className='ec-drop is-'+kind;
+      el.innerHTML='<b></b>';
+      el.style.cssText=`--x:${x}px;--d:${delay}ms`;
+      el.addEventListener('animationend',e=>{if(e.target===el)el.remove();});
+      q('.ec-wallet').before(el);
+    }
+    // The wallet gives way a little as they land. (`translate` leaves alone where an opened card has moved it to.)
+    function nudge(delay){
+      q('.ec-wallet').animate?.([{translate:'0 0'},{translate:'0 3px',offset:.35},{translate:'0 0'}],{duration:260,delay,easing:'ease-out'});
+    }
+    A.ecFriends=k=>{
+      const n=Math.min(10,Math.max(0,earn.friends+ +k));
+      if(n===earn.friends)return;
+      earn.friends=n;
+      showFriends();
+      if(+k<0){soundFX.cue('tap');showSum(420);return;}
+      soundFX.coin(FALL-90,1,.5);soundFX.coin(FALL+30,1.55,.3);
+      if(calm)return showSum(0);
+      drop('atos',0,-20);drop('usdt',120,20);nudge(FALL-60);
+      setTimeout(()=>showSum(560),FALL-140);
+    };
+    A.ecCard=k=>{soundFX.cue('tap');takeOut(+k===earn.out?-1:+k);};
+    A.ecGo=key=>({mine:()=>nav.tab('home'),watch:()=>nav.tab('video'),invite:()=>nav.push('invite'),shop:()=>A.rules('')})[key]();
+    function takeOut(n){
+      earn.out=n;
+      let behind=0;
+      q('.ec-stage').classList.toggle('is-open',n>=0);
+      sc.querySelectorAll('.ec-pass').forEach((pass,i)=>{
+        const out=i===n;
+        pass.classList.toggle('is-out',out);
+        if(!out)pass.style.setProperty('--k',behind++);
+        pass.querySelector('.ec-strip').setAttribute('aria-expanded',String(out));
+        pass.querySelector('.ec-how').inert=!out;
+      });
+      q('.ec-sum').inert=n>=0;
+      if(n>=0)sc.querySelectorAll('.ec-drop').forEach(el=>el.remove());
+      if(n>=0&&sc.scrollTop)sc.scrollTo({top:0,behavior:calm?'auto':'smooth'});
+    }
+    // The pictures of the page, fetched as soon as Rewards is open: first what the wallet shows, then the scenes.
+    function earnPictures(){
+      if(earn.fetched)return;
+      earn.fetched=true;
+      const keys=ways().map(w=>w.key),fetchAll=list=>list.map(name=>{const img=new Image();img.src=assetAt('earn/'+name+'.webp');return img.decode?.().catch(()=>{});});
+      earn.ready=Promise.all(fetchAll(['wallet','back','drops',...keys]));
+      earn.ready.then(()=>fetchAll(['usdt',...keys.map(k=>k+'-scene')]));
+    }
+    // The first look: the cards rise out of the wallet, the first ATOS and USDT fall in and the month adds up. Once, without a sound.
+    function land(){
+      if(earn.landed||mode!==1||!root.classList.contains('is-active'))return;
+      earn.landed=true;
+      earnPictures();
+      const stage=q('.ec-stage');
+      if(calm){stage.classList.remove('is-new');return;}
+      ahead.hold(3400);                                                       // no screen is drawn ahead meanwhile
+      Promise.race([earn.ready,new Promise(done=>setTimeout(done,1200))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        const now=q('.ec-stage');
+        now.classList.add('is-rising');now.classList.remove('is-new');
+        setTimeout(()=>now.classList.remove('is-rising'),1100);
+        if(earn.out>=0)return showSum(0);
+        [['atos',560,-24],['usdt',700,22],['atos',840,0]].forEach(d=>drop(...d));
+        nudge(560+FALL-60);
+        setTimeout(()=>showSum(1100),560+FALL-140);
+      })));
     }
     A.rsRules=()=>{
       if(!mode)return A.info('rewards');
       A.rules('');
-    };
-    A.rsRef=k=>{
-      const [src,name,msg,id]=referral()[k];
-      if(id==='rate'||id==='vip')return A.rules(id==='vip'?id:'');
-      detail(src,name,msg,'',[[id==='team'?T('View Team','查看團隊'):T('Invite Friends','邀請好友'),'btn-primary',()=>nav.push(id)],close()]);
     };
     function showPage(n){
       mode=n;
@@ -10875,6 +10993,7 @@ function installAssistSheetB49(I) {
       segment.setAttribute('aria-label',T('Rewards','獎勵'));
       q('.rs-rules').setAttribute('aria-label',mode?T('Earn Center rules','收益中心規則'):T('Reward rules','獎勵規則'));
       q('.rs-daily').hidden=!!mode;q('.rs-earn').hidden=!mode;
+      land();
     }
     const segment=q('.rs-switch');
     A.rsPage=k=>{
@@ -10887,9 +11006,9 @@ function installAssistSheetB49(I) {
       if(mode)A.rsPage('0');
       if(+k)q('[data-role="'+(+k===1?'dtasks':'bchal')+'"]').scrollIntoView({block:'start'});
     };
-    let earnLanguage;
+    let earnDrawn;
     R.rewards=function(){
-      const key=JSON.stringify([ZHX.on,S.checked,S.round,S.streak,S.boost,S.remindCheck,S.tasks,S.bc,S.streakClaimed,!!S.qb,S.spun,vaultCount(),chest.prize,day,communityDone.size]);
+      const key=JSON.stringify([ZHX.on,rate(),S.checked,S.round,S.streak,S.boost,S.remindCheck,S.tasks,S.bc,S.streakClaimed,!!S.qb,S.spun,vaultCount(),chest.prize,day,communityDone.size]);
       if(last===key)return;
       last=key;
       if(cur()==='treasure'||view==='board')refreshChestTasks();
@@ -10899,10 +11018,8 @@ function installAssistSheetB49(I) {
       drawExtras();
       q('.rs-after').innerHTML=`<button class="rs-week-total" data-act="rsDetails:week">${coin}<span>${T('This Week’s Rewards','本週獎勵')}<b>${atos(weekly())} <small>ATOS</small></b></span>
         <span aria-hidden="true">${ROUND.map((v,i)=>`<i class="${i<collectedDays()?'is-earned':''}" style="height:${v+3}px"></i>`).join('')}</span>${icon('arrow')}</button>`+promotions()+tasks(false)+tasks(true)+follows();
-      if(earnLanguage!==ZHX.on){
-        q('.rs-earn').innerHTML=earnPage();
-        earnLanguage=ZHX.on;
-      }
+      const drawn=ZHX.on+' '+rate();                                           // Mine pays what Home says
+      if(earnDrawn!==drawn){layOut();earnDrawn=drawn;}
       showPage(mode);
     };
 
@@ -11711,6 +11828,8 @@ function installAssistSheetB49(I) {
       if(enter)enter();
       syncDay();R.rewards();
       setTimeout(prepareLottery,900);   // not inside the press
+      setTimeout(earnPictures,700);
+      land();
       clearTimeout(cupTimer);
       if(!mode&&!navigator.connection?.saveData&&!motion.matches){
         cupTimer=setTimeout(()=>{
@@ -12438,7 +12557,7 @@ function installAssistSheetB49(I) {
         [t('How do I become a VIP?','如何成為 VIP？'),t(`Be in the top ${REWARD.top}% by what your invited friends spent last month. You are then a VIP this month.`,`上月受邀好友消費排名前 ${REWARD.top}%，本月即可成為 VIP。`)],
         [t('What is the daily VIP reward?','什麼是每日 VIP 獎勵？'),t(`A VIP with a daily spot receives ${REWARD.spot} USDT that day. Spots go to the VIPs whose friends spent the most last month.`,`獲得每日名額的 VIP，當日可得 ${REWARD.spot} USDT。名額依上月好友消費總額由高至低分配。`)],
         [t('How many daily spots are there?','每天有多少名額？'),t(`${REWARD.share}% of the daily gross profit goes into rewards. Referral purchase rewards are paid from it first. The rest is divided into spots of ${REWARD.spot} USDT.`,`每日毛利的 ${REWARD.share}% 用於獎勵，先發放推薦購物獎勵，其餘依每個名額 ${REWARD.spot} USDT 分配。`)],
-        [t('What other rewards can I earn?','還有哪些獎勵？'),t('Earn Center lists invite, purchase, check-in, mining and daily VIP rewards.','收益中心列出邀請、購物、簽到、挖礦及每日 VIP 獎勵。')],
+        [t('What other rewards can I earn?','還有哪些獎勵？'),t('USDT when friends you invited check in each day, 10% of the ATOS they mine, and 23,000 ATOS for each of you when they pass KYC Level 2.','受邀好友每天簽到時，您可獲得 USDT；好友挖礦時，您可獲得其 ATOS 的 10%；好友通過 KYC2 後，雙方各得 23,000 ATOS。')],
         [t('How do I earn more?','如何增加收益？'),t('Invite as many friends as you can. The more they spend, the more you earn. Increase your own spending and aim to become a VIP.','盡可能邀請更多好友，好友消費越多，您的收益越高。同時提高自己的消費，爭取成為 VIP。')]
       ];
       return `<div class="ds-card du-faq">${(rules?guide:faq).map(([question,answer])=>
