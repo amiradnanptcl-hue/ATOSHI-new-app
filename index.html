@@ -27,7 +27,7 @@ window.atoshiFile=(versions=>path=>{
   const query=new URLSearchParams(location.search);
   if(query.has('game')){
     const cover=document.createElement('link');
-    cover.rel='preload';cover.as='image';cover.href='./game/farm-sky.webp';
+    cover.rel='preload';cover.as='image';cover.fetchPriority='high';cover.href=atoshiFile('game/court-first.webp');
     document.head.appendChild(cover);
   }
   if(!['game','rights','life','rewards','profile','invite','gift','offers','wallet','team','walk','circle','chats','wish','mining'].some(k=>query.has(k))){
@@ -1110,24 +1110,10 @@ window.atoshiSteps=page=>[
 
       <figure class="device"><div class="phone"><div class="screen">
         <div class="scroll">
-          <header class="titlebar"><h2>Games</h2><button class="iconbtn" aria-label="Game records"><i data-ic="clock"></i></button></header>
-          <section class="hero">
-            <div class="hero-sun" aria-hidden="true"><svg><use href="#triad"/></svg></div>
-            <h3>Ball Game</h3>
-            <p style="margin-bottom:16px">This week's most played. Force for every match.</p>
-            <button class="btn btn-earn btn-sm" style="height:42px;padding:0 22px">Play now</button>
-          </section>
-          <h3 class="sec">All games</h3>
-          <ul class="rows">
-            <li class="row"><span class="gameicon"><i data-ic="game"></i></span><div class="row-main"><b>Ball Game</b><span>18,400 playing</span></div><button class="btn btn-soft btn-sm">Play</button></li>
-            <li class="row"><span class="gameicon is-2"><i data-ic="star"></i></span><div class="row-main"><b>Lucky Draw</b><span>One free spin a day</span></div><button class="btn btn-soft btn-sm">Play</button></li>
-            <li class="row"><span class="gameicon is-3"><i data-ic="dice"></i></span><div class="row-main"><b>Dice</b><span>6,120 playing</span></div><button class="btn btn-soft btn-sm">Play</button></li>
-            <li class="row"><span class="gameicon is-4"><i data-ic="coin"></i></span><div class="row-main"><b>Grab USDT</b><span>Next round in 12 min</span></div><button class="btn btn-soft btn-sm">Play</button></li>
-          </ul>
-          <div class="banner is-warm"><i data-ic="info"></i><span>Games are for fun and Force. Play within the daily limit you set.</span></div>
+          <header class="titlebar"><h2>ATOSHI Game</h2></header>
         </div>
         <nav data-tabbar="game"></nav>
-      </div></div><figcaption><b>Game</b>One featured game, then a plain list. The reminder about limits is on the page, not hidden in settings.</figcaption></figure>
+      </div></div><figcaption><b>Game</b>Four games. The one in front has already begun and waits for the player’s move.</figcaption></figure>
 
     </div>
   </section>
