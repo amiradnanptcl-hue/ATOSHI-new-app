@@ -611,12 +611,12 @@ const startAtoshi=(async function() {
   const barColour=document.querySelector('[name=theme-color]');
   function show(id, how) {
     phoneHistory(how==='pop');
-    // The opening, Welcome and sign-in have the colour of their sky around them, in the phone's own bars too, and the app
-    // itself its royal blue.
+    // The opening, Welcome and sign-in have the colour of their sky around them, in the phone's own bars too (the sky of the
+    // two pages is lighter), and the app itself its royal blue.
     const sky=['opening','welcome','signin'].includes(id);
     document.documentElement.classList.toggle('is-entry',sky);
     if(id!=='opening')document.documentElement.classList.remove('is-direct');
-    barColour.content=sky?'#0F83C0':id==='video'?'#060A18':'#2F5BF0';
+    barColour.content=id==='opening'?'#0F83C0':sky?'#1E9BD6':id==='video'?'#060A18':'#2F5BF0';
     var next = SC[id].el, prev = qsa(':scope > .screen.is-active', clip)[0];
     finishAnim();
     if (prev === next) { markJump(); return; }
@@ -2113,7 +2113,8 @@ const startAtoshi=(async function() {
     if (ONLY) {
       // Measure the page box, not the window: on a phone the window can widen to fit what is inside it.
       var phone = $('appPhone'), box = $('appview'), root = document.documentElement;
-      var w = box.clientWidth || root.clientWidth, h = box.clientHeight || root.clientHeight, bare = w <= 600, zz;
+      // clientWidth is a whole number: a screen of 411.43 pixels would keep a dark line along its right edge.
+      var w = Math.max(box.clientWidth || root.clientWidth, box.getBoundingClientRect().width), h = box.clientHeight || root.clientHeight, bare = w <= 600, zz;
       root.style.overflow = 'hidden';
       document.body.classList.toggle('is-bare', bare);
       if (bare) { zz = Math.ceil(w / 390 * 1000) / 1000; phoneH = Math.ceil(h / zz); phone.style.height = phoneH + 'px'; }

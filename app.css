@@ -5698,7 +5698,7 @@ body.is-bare .screen.asset-page.has-dock>.scroll,.screen.asset-page.has-dock>.sc
 /* ----- end of Home coin (5 December) ----- */
 
 /* The welcome and account screens share a sky, typography and controls with the reveal. */
-.screen:is(.is-welcome,.entry-login){container:entry/size;background:#125ccd}
+.screen:is(.is-welcome,.entry-login){container:entry/size;background:#2d6eeb}
 .screen:is(.is-welcome,.entry-login)>.statusbar{color:white}
 .entry-page :is(h2,p,button){padding:0;margin:0;font:inherit;letter-spacing:inherit;color:inherit;text-decoration:none;text-transform:none}
 .entry-page button{cursor:pointer;background:none;box-shadow:none;border:none;display:inline-flex;align-items:center;justify-content:center;transition:transform .16s ease-out,color .2s,background-color .2s}
@@ -5708,7 +5708,7 @@ body.is-bare .screen.asset-page.has-dock>.scroll,.screen.asset-page.has-dock>.sc
 .entry-bar{display:flex;align-items:center;justify-content:space-between;flex:none;height:42px;margin:var(--top) 21px 0;position:relative;z-index:1}
 .entry-brand{width:115px;color:white}
 .entry-brand svg{display:block;width:100%;height:auto}
-.entry-page :is(.entry-back,.entry-lang){border-radius:32px;background:#063d922e;border:1px solid #d8faff77;box-shadow:inset 0 1px 3px #fcffff1a;color:white;height:39px;gap:7px;font-weight:680;font-size:13.5px;padding:0 12px}
+.entry-page :is(.entry-back,.entry-lang){border-radius:32px;background:#0b47a873;border:1px solid #d8faff77;box-shadow:inset 0 1px 3px #fcffff1a;color:white;height:39px;gap:7px;font-weight:680;font-size:13.5px;padding:0 12px}
 .entry-page .entry-back{width:41px;height:41px;padding:0}
 .entry-page .entry-lang .ic{height:18px;width:18px}
 .entry-page :is(.entry-cell,.entry-arr,.entry-back svg,.entry-next){fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8;width:22px;height:22px}
@@ -5742,12 +5742,14 @@ body.is-bare .screen.asset-page.has-dock>.scroll,.screen.asset-page.has-dock>.sc
 .entry-pocket b:after{content:"";position:absolute;inset:10%;border:.009em dashed #adffffa6;border-radius:.065em}
 .entry-pocket i{right:1%;bottom:23%;width:34%;height:22%;background:linear-gradient(155deg,#ffde41,#ff861d);border-radius:.16em .06em .06em .16em;box-shadow:inset .02em .02em .02em #fffca9, 0 .02em .03em #07299888}
 .entry-pocket i:after{content:"";position:absolute;left:19%;top:26%;width:31%;height:48%;border-radius:50%;background:linear-gradient(135deg,white,#bdd9fe);box-shadow:0 .01em .02em #6c362976}
-.entry-captions{display:grid;pointer-events:none;margin-top:5px;padding-inline:15px}
+.entry-captions{display:grid;pointer-events:none;margin-top:5px;padding-inline:15px;position:relative;isolation:isolate}
+/* The sky is light. The words bring a soft, deeper blue of their own along, so they read well wherever they stand on it. */
+.entry-captions:before{content:"";position:absolute;z-index:-1;inset:-34px 0 -18px;background:radial-gradient(closest-side,#1f5cdfa8 0%,#1f5cdf85 48%,#1f5cdf00 100%)}
 .entry-caption{grid-area:1/1;opacity:0;transform:translateY(6px);transition:opacity .28s ease,transform .32s ease;align-self:center}
 .entry-caption.on{opacity:1;transform:none}
 .entry-page h2{font:610 31px/1.1 AtoshiOpening,AtoshiText,system-ui,sans-serif;letter-spacing:-.025em}
-.entry-caption p{font-size:16px;margin-top:7px;color:#f4fdff;font-weight:520}
-.entry-caption{text-shadow:0 2px 10px #04318f55}
+.entry-caption p{font-size:16px;margin-top:7px;color:white;font-weight:520}
+.entry-caption{text-shadow:0 1px 14px #0a409e80}
 .entry-tabs{display:flex;justify-content:center;align-items:center;height:38px}
 .entry-tabs button{position:relative;width:32px;height:40px}
 .entry-tabs button:after{content:"";background:#ffffff70;width:7px;height:7px;border-radius:10px;transition:width .25s ease-out,background-color .25s}
@@ -5761,7 +5763,7 @@ body.is-bare .screen.asset-page.has-dock>.scroll,.screen.asset-page.has-dock>.sc
 .entry-other{display:flex;gap:12px;margin-top:13px}
 .entry-page .entry-button:is(:hover,:focus-visible){background:#f1f6ff}
 .entry-button :is(.ic,.entry-cell),.entry-value :is(.ic,.entry-cell){height:22px;width:22px;color:var(--blue);flex:none}
-.entry-page .entry-primary,.entry-page .entry-primary:is(:hover,:focus-visible){position:relative;color:white;background:linear-gradient(118deg,#2478fa 0%,#2958f1 50%,#393de2 115%);border:0;font-size:17px;min-height:57px;box-shadow:inset 0 1px 2px #99cdff88,0 7px 15px -5px #1b58ed66}
+.entry-page .entry-primary,.entry-page .entry-primary:is(:hover,:focus-visible){position:relative;color:white;background:linear-gradient(114deg,#3b97ff 0%,#2d6cf2 34%,#2f68f2 60%,#4a62f3 100%);border:0;font-size:17px;min-height:57px;box-shadow:inset 0 1px 2px #99cdff88,0 7px 15px -5px #1b58ed66}
 .entry-page .entry-primary:hover{filter:brightness(1.06)}
 .entry-g{width:32px;height:32px;border-radius:50%;background:white;display:grid;place-items:center}
 .entry-g svg{width:23px;height:23px}
@@ -5770,7 +5772,7 @@ body.is-bare .screen.asset-page.has-dock>.scroll,.screen.asset-page.has-dock>.sc
 .entry-page .entry-small{border-top:1px solid #dde6f4;padding-top:15px;font-size:12.5px;line-height:1.4;color:var(--muted)}
 .entry-small button{font-weight:670;color:#354f7e;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#a8bbdb;padding:3px 0}
 
-.entry-form{background:radial-gradient(ellipse 77% 30% at 14% 8%,#00cace,transparent),linear-gradient(152deg,#1579c9,#164edc 34%,#152bab)}
+.entry-form{background:radial-gradient(ellipse 77% 30% at 14% 8%,#00cace,transparent),linear-gradient(152deg,#2b98ea,#2b6eec 34%,#4377f4)}
 .entry-form .entry-sky:before{top:17%}
 .entry-form .entry-sky:after{top:-26%}
 .entry-signet{flex:1;min-height:105px;display:flex;gap:8px;align-items:center;justify-content:center;flex-direction:column;margin:-8px 0 20px;container:signet/size}
@@ -5848,7 +5850,7 @@ html.is-zh .entry-page h2{font-family:var(--font-text);letter-spacing:normal;fon
 /* Sign-in choices. Keep the form and the welcome card at the same positions. */
 .entry-page .entry-options{
   isolation:isolate;background:linear-gradient(180deg,#f7fcff 0%,white 32%,white 75%,#f3f7ff);
-  box-shadow:0 -5px 0 -1px #a5eafe48,0 -11px 32px -7px #082b883d,inset 0 2px 0 #ffffff;
+  box-shadow:0 -5px 0 -1px #c4f0ff52,0 -11px 32px -7px #123fb133,inset 0 2px 0 #ffffff;
 }
 .entry-options:before{
   content:"";pointer-events:none;position:absolute;inset:0 0 auto;height:82px;z-index:-1;border-radius:inherit;
@@ -5863,11 +5865,11 @@ html.is-zh .entry-page h2{font-family:var(--font-text);letter-spacing:normal;fon
 .entry-audience strong{color:#1b365f;font-weight:810}
 .entry-options .entry-proof .avatar{width:29px;height:29px;box-shadow:0 2px 6px #1c46791f;outline:1px solid #dceaf875}
 .entry-options .entry-button.entry-primary{
-  background:linear-gradient(114deg,#137af5 0%,#225aec 44%,#393ae6 100%);
-  box-shadow:inset 0 1.5px 1px #a3e2ff85,inset 0 -2px 1px #0e2cb22e,0 7px 16px -6px #174ed686;
+  background:linear-gradient(114deg,#3b97ff 0%,#2d6cf2 34%,#2f68f2 60%,#4a62f3 100%);
+  box-shadow:inset 0 1.5px 1px #c2ebff85,inset 0 -2px 1px #0e2cb21f,0 7px 16px -6px #2a66ea80;
   overflow:hidden;isolation:isolate;
 }
-.entry-options .entry-primary:after{content:"";pointer-events:none;position:absolute;width:75%;height:180%;right:-43%;bottom:-101%;border-radius:50%;transform:rotate(-23deg);box-shadow:0 -1px #bde5ff38,0 -9px #83d8ff16,0 -21px #b1deff0a;background:linear-gradient(105deg,#61ceff33,transparent);z-index:-1}
+.entry-options .entry-primary:after{content:"";pointer-events:none;position:absolute;width:75%;height:180%;right:-43%;bottom:-101%;border-radius:50%;transform:rotate(-23deg);box-shadow:0 -1px #bde5ff38,0 -9px #83d8ff16,0 -21px #b1deff0a;background:linear-gradient(105deg,#8fe0ff26,transparent);z-index:-1}
 .entry-options .entry-g{box-shadow:0 1px 5px #08228244}
 .entry-options .entry-other .entry-button{gap:9px;border-color:#cedcf3;box-shadow:0 2px 4px #113d8c08,inset 0 1px 1px #fff;background:linear-gradient(180deg,#fff,#f8fbff)}
 .entry-options .entry-other :is(.ic,.entry-cell){width:31px;height:31px;padding:5px;box-sizing:border-box;border-radius:10px;background:#e9f2ff;color:#1b5ee9}

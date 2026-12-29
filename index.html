@@ -165,7 +165,7 @@ html .is-arriving [data-late~=glow],html .is-arriving [data-late~=before-glow]:b
  --top:55px;--bottom:22px;--blue:#2051e4;--night:#0f2245;--muted:#556887;
  position:absolute;inset:0;display:flex;align-items:stretch;flex-direction:column;isolation:isolate;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;
  font:500 15px/1.35 AtoshiText,system-ui,sans-serif;color:white;text-align:center;
- background:radial-gradient(ellipse 76% 31% at 52% 23%,#b7ffff 0%,#52e4f09c 24%,transparent 75%),radial-gradient(ellipse 74% 47% at 6% 2%,#02bcbf 0%,transparent 83%),linear-gradient(158deg,#0466c3 1%,#188edd 24%,#1648c9 54%,#272fa6 78%)
+ background:radial-gradient(ellipse 76% 31% at 52% 23%,#b7ffff 0%,#52e4f09c 24%,transparent 75%),radial-gradient(ellipse 74% 47% at 6% 2%,#02bcbf 0%,transparent 83%),linear-gradient(158deg,#1e8ee4 1%,#3da8f1 22%,#2d6eeb 46%,#3874f0 62%,#4b7ef6 82%)
 }
 body.is-bare .entry-page{--top:calc(14px + env(safe-area-inset-top));--bottom:calc(18px + env(safe-area-inset-bottom))}
 .entry-sky{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
@@ -222,7 +222,9 @@ body.is-bare .entry-page{--top:calc(14px + env(safe-area-inset-top));--bottom:ca
 (() => {
  const scr=document.querySelector('[data-intro]'), clip=scr.querySelector('video');
  const phone=document.getElementById('appPhone');
- const w=document.documentElement.clientWidth,h=document.getElementById('appview').clientHeight;
+ // clientWidth is a whole number. Where the screen is 411.43 pixels wide (many Samsung phones and Pixels) it says 411, and a dark
+ // line stayed free along the right edge.
+ const root=document.documentElement,w=Math.max(root.clientWidth,root.getBoundingClientRect().width),h=document.getElementById('appview').clientHeight;
  const mobile=w<=600,z=mobile?Math.ceil(w/390*1000)/1000:Math.max(.4,Math.floor(Math.min(1,(h-24)/868,(w-8)/414)*1000)/1000);
  document.body.classList.toggle('is-bare',mobile);
  phone.style.setProperty('--appfit',z);
