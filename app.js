@@ -57,6 +57,8 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
 };
 // The same iPhones stop with an error at a selector they do not know.
 const KEY_FOCUS=CSS.supports('selector(:focus-visible)')?':focus-visible':':focus';
+// Every point a finger has passed since the last event: a busy phone hands over a whole quick swipe in one.
+const passed=e=>[...(e.getCoalescedEvents?.()||[]).filter(p=>p.timeStamp<e.timeStamp),e];
 
 // In parentheses, so that the browser reads it once: it would skim a plain function first and read it again when called.
 const startAtoshi=(async function() {
@@ -4715,20 +4717,26 @@ const startAtoshi=(async function() {
     }
     function pull(e){
       if(!drag||!e.isPrimary)return;
-      const dx=(e.clientX-drag.x)/drag.zoom,dy=(e.clientY-drag.y)/drag.zoom;
-      if(!drag.axis){
-        if(Math.hypot(dx,dy)<9)return;
-        drag.axis=Math.abs(dx)>Math.abs(dy)*1.15?'X':'Y';drag.from=(drag.axis==='X'?dx:dy)-lies(drag.axis);moved=true;   // from where it lies: the next video may be looking in
-        if(glide){glide.cancel();glide=null}
+      const n=FEEDS.indexOf(vd.feed);
+      let d=null,stuck=false;
+      for(const p of passed(e)){
+        const dx=(p.clientX-drag.x)/drag.zoom,dy=(p.clientY-drag.y)/drag.zoom;
+        if(!drag.axis){
+          if(Math.hypot(dx,dy)<9)continue;
+          drag.axis=Math.abs(dx)>Math.abs(dy)*1.15?'X':'Y';drag.from=within(drag.axis==='X'?dx:dy,-9,9)-lies(drag.axis);moved=true;   // from where it lies: the next video may be looking in
+          if(glide){glide.cancel();glide=null}
+        }
+        d=(drag.axis==='X'?dx:dy)-drag.from;
+        stuck=drag.axis==='X'?(d>0&&n===0||d<0&&n===2):nobody();
+        if(stuck)d*=.25;   // nothing on that side: it gives a little and returns
+        const dt=p.timeStamp-drag.t;
+        if(dt>0){drag.v=drag.v*.4+(d-drag.d)/dt*.6;drag.t=p.timeStamp}
+        drag.d=d;
       }
-      let d=(drag.axis==='X'?dx:dy)-drag.from;
-      const n=FEEDS.indexOf(vd.feed),way=d<0?1:-1;
+      if(d===null)return;
+      const way=d<0?1:-1;
       if(drag.axis==='X'&&drag.way!==way){drag.way=way;if(FEEDS[n+way])aside(FEEDS[n+way],way);else side.style.cssText='--side:2'}
-      if(drag.axis==='X'?(d>0&&n===0||d<0&&n===2):nobody())d*=.25;   // nothing on that side: it gives a little and returns
-      else tug(Math.abs(d)/(drag.axis==='X'?w*.55:h*.42));
-      const dt=e.timeStamp-drag.t;
-      if(dt>0){drag.v=drag.v*.4+(d-drag.d)/dt*.6;drag.t=e.timeStamp}
-      drag.d=d;
+      if(!stuck)tug(Math.abs(d)/(drag.axis==='X'?w*.55:h*.42));
       reel.style.transform=`translate${drag.axis}(${d.toFixed(1)}px)`;
     }
     function drop(e){
@@ -6806,13 +6814,13 @@ const startAtoshi=(async function() {
       },{passive:false});
       lead.addEventListener('pointerdown',e=>{
         if(!e.isPrimary||e.button!==0)return;
-        start={x:e.clientX,y:e.clientY,id:e.pointerId,k:size(),trail:[]};suppress=false;
+        start={x:e.clientX,y:e.clientY,id:e.pointerId,k:size(),trail:[{x:0,t:e.timeStamp}]};suppress=false;
         stage.classList.add('is-down');
       });
       lead.addEventListener('pointermove',e=>{
         if(!start||e.pointerId!==start.id)return;
         const dx=(e.clientX-start.x)/start.k,dy=(e.clientY-start.y)/start.k;
-        start.trail=[...start.trail.filter(p=>e.timeStamp-p.t<90),{x:dx,t:e.timeStamp}];
+        start.trail=[...start.trail,...passed(e).map(p=>({x:(p.clientX-start.x)/start.k,t:p.timeStamp}))].filter(p=>e.timeStamp-p.t<90);
         if(!drag){
           if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2)return;
           lead.setPointerCapture(e.pointerId);
