@@ -5983,7 +5983,7 @@ void main(){
       gl.uniform4f(at.zoom,l.f[0],l.f[1],l.z,0);
       const k=near&&near.i===a?near_k:0;
       if(shot?.x)bind(6,shot.x);else bind(6,A.w);
-      gl.uniform3f(at.focus,near?near.d:0,k,shot?.x?clamp((k-.35)*2,0,1)*shot.a:0);
+      gl.uniform3f(at.focus,near?near.d:0,near?k*near.soft:0,shot?.x?clamp((k-.35)*2,0,1)*shot.a:0);
       gl.uniform4fv(at.crop,near?near.crop:[0,0,1,1]);
       gl.drawArrays(gl.TRIANGLES,0,3);
       return true;
@@ -6075,13 +6075,16 @@ void main(){
       },
       // The camera walks up to one thing. `room` is the part of the stage that stays free above the sheet, in px.
       approach(key,spot,room){
-        const i=target(),[x0,y0,x1,y1]=spot.box,cx=(x0+x1)/2,cy=(y0+y1)/2;
+        const i=target(),[x0,y0,x1,y1]=spot.box;
         const px=W/view[0],py=H/view[1];
-        const z=clamp(Math.min(W*.8/((x1-x0)*px),(room.bottom-room.top)*.86/((y1-y0)*py)),1.12,spot.max||3);
+        const RIM=.014;let z=clamp(Math.min(W*.8/((x1-x0)*px),(room.bottom-room.top)*.86/((y1-y0)*py)),Math.max(spot.min||1.12,view[0]/(1-2*RIM)),spot.max||3);if(Math.abs(z-1)<.005)z=1.005;
         // which point must stand still so that the thing ends in the middle of the free part?
         const S=[org[0]+.5*view[0],up[i]+(room.top+room.bottom)/2/H*view[1]];
+        // A thing near the rim of its picture stands a little beside the middle: the camera never looks past the rim.
+        const inside=(c,before,after)=>Math.max(RIM+before,Math.min(1-RIM-after,c));
+        const cx=inside((x0+x1)/2,view[0]/2/z,view[0]/2/z), cy=inside((y0+y1)/2,(S[1]-up[i])/z,((room.bottom-room.top)/2+30)/py/z);
         const f=[(S[0]-cx*z)/(1-z),(S[1]-cy*z)/(1-z)];
-        near={i,key,z,f,d:spot.d,crop:[spot.crop[0],spot.crop[1],spot.crop[2]-spot.crop[0],spot.crop[3]-spot.crop[1]]};
+        near={i,key,z,f,d:spot.d,soft:spot.soft||1,crop:[spot.crop[0],spot.crop[1],spot.crop[2]-spot.crop[0],spot.crop[3]-spot.crop[1]]};
         near_from=near_k;near_to=1;near_t=1;near_ms=780;
         near.shot=spot.shot;sharpen();
         for(const [k,s] of shots)if(k!==key&&shots.size>3){if(s.x)gl.deleteTexture(s.x);shots.delete(k);}
@@ -6275,7 +6278,7 @@ void main(){
       s1:{box:[0.54,0.78,0.822,0.89],tag:[0.681,0.776],d:0.702,crop:[0.50645,0.71828,0.85565,0.95161]},
       p4:{box:[0.106,0.49,0.664,0.788],tag:[0.39,0.492],d:0.58,crop:[0.03871,0.4086,0.73065,0.86989]},
       p3:{box:[0.575,0.674,0.914,0.859],tag:[0.744,0.67],d:0.682,crop:[0.53468,0.62634,0.95484,0.90645]},
-      p1:{box:[0.27,0.49,0.67,0.848],tag:[0.46,0.79],d:0.659,crop:[0.1371,0.44677,0.80323,0.89086]},
+      p1:{box:[0.27,0.455,0.67,0.848],tag:[0.46,0.79],d:0.585,crop:[0.1371,0.44677,0.80323,0.89086],min:0.94,soft:0.35},
       p2:{box:[0.652,0.654,0.897,0.78],tag:[0.774,0.65],d:0.525,crop:[0.62258,0.61559,0.92661,0.81828]},
       s2:{box:[0.4,0.565,0.6,0.68],tag:[0.5,0.572],d:0.498,crop:[0.35,0.52258,0.65,0.72258]},
       cars:{box:[0.286,0.768,0.476,0.893],tag:[0.381,0.764],d:0.608,crop:[0.24839,0.74194,0.51371,0.91935]},
