@@ -61,9 +61,9 @@ Select a picture to open that part of the app.
       <p>The wallet keeps ATOS (Arriving), ATOS (Verifying) and ATOS (Verified) apart, with price history and Red Packet gifts. ATOS (Verified) is withdrawn 1 to 1 as ERC-20 ATOS.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://atoshi-app.vercel.app/?life"><img src="docs/features/life.jpg" width="100%" alt="ATOSHI Life: a desk with products, each with its price and the ATOS it earns"></a>
+      <a href="https://atoshi-app.vercel.app/?life"><img src="docs/features/life.jpg" width="100%" alt="ATOSHI Life: four doors to Shop, Flights, Hotels and Cars"></a>
       <h3>Shop and travel</h3>
-      <p>Six places to walk through: Work, Relax, Fix, Drive, Fly and Stay. Everything lies where it is used, with its price and the ATOS it earns. A tap goes up to it.</p>
+      <p>Four doors with plain names: Shop, Flights, Hotels and Cars. Every product shows its price and the ATOS it earns. One ticket holds the city and the dates for the flight, the hotel and the rental car.</p>
     </td>
   </tr>
   <tr>
@@ -127,7 +127,7 @@ Each of these links opens the app on one screen. Add `&lang=zh` to see it in Tra
 | Rewards | [Rewards Hall](https://atoshi-app.vercel.app/?rewards), [Earn Center](https://atoshi-app.vercel.app/?rewards=earn), [Rewards Hall rules](https://atoshi-app.vercel.app/?rewards=rules) |
 | Invitations | [Invite Friends](https://atoshi-app.vercel.app/?invite), [Invitation poster](https://atoshi-app.vercel.app/?invite=poster), [Reward rules](https://atoshi-app.vercel.app/?invite=rules) |
 | Wallet | [Balances](https://atoshi-app.vercel.app/?wallet), [ATOS price history](https://atoshi-app.vercel.app/?wallet=price), [Red Packet](https://atoshi-app.vercel.app/?gift) |
-| ATOSHI Life | [Shopping](https://atoshi-app.vercel.app/?life), [Flights](https://atoshi-app.vercel.app/?life=flights), [Hotels](https://atoshi-app.vercel.app/?life=hotels), [Car rentals](https://atoshi-app.vercel.app/?life=cars) |
+| ATOSHI Life | [Overview](https://atoshi-app.vercel.app/?life), [Shop](https://atoshi-app.vercel.app/?life=shop), [Flights](https://atoshi-app.vercel.app/?life=flights), [Hotels](https://atoshi-app.vercel.app/?life=hotels), [Car rentals](https://atoshi-app.vercel.app/?life=cars) |
 | Games | [ATOSHI Game](https://atoshi-app.vercel.app/?game), [BlockCourt](https://blockcourt.vercel.app/game), [Atoshi Overdrive](https://atoshi-overdrive.vercel.app/game) |
 | Account | [Profile](https://atoshi-app.vercel.app/?profile), [Rights Zone](https://atoshi-app.vercel.app/?rights) |
 
@@ -158,7 +158,7 @@ Then open [127.0.0.1:3000](http://127.0.0.1:3000/) in a phone-sized window.
 | `app.js`, `app.css` | Screens, navigation, translations, demo state and styles |
 | `a/`, `intro/`, `mine/` | Shared pictures, sounds, fonts, opening film and mining artwork |
 | `hall/`, `reward/`, `offers/`, `invite/` | Rewards, offers and invitation designs |
-| `game/`, `life/` | Short films and covers of the four games, partnership videos and the six places of ATOSHI Life |
+| `game/`, `life/` | Short films and covers of the four games, partnership videos and the four doors of ATOSHI Life |
 | `profile/`, `rights/`, `side/`, `wallet/` | Account, membership, community and wallet pictures |
 | `scene/` | The backgrounds of Home and their [credits](scene/credits.txt) |
 | `tools/` | Makes the smaller copy that Vercel serves |

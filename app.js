@@ -920,7 +920,8 @@ const startAtoshi=(async function() {
     });
     function capture(path=stack){
       const id=path.at(-1),screen=SC[id].el,ui=layers(screen);
-      const section=id==='signup'?su.step:id==='rewards'?Number(screen.classList.contains('rs-in-earn')):'';
+      const section=id==='signup'?su.step:id==='rewards'?Number(screen.classList.contains('rs-in-earn')):
+        id==='life'?screen.dataset.service:'';
       return {path:path.slice(),id,section,signed:S.signedIn,
         panel:ui.drawer?'drawer':ui.hub?'hub':'',sheet:!!ui.sheet};
     }
@@ -1004,6 +1005,7 @@ const startAtoshi=(async function() {
         const screen=SC[entry.id].el;
         if(entry.id==='signup'&&su.step!==entry.section){su.step=entry.section;R.signup()}
         if(entry.id==='rewards'&&Number(screen.classList.contains('rs-in-earn'))!==entry.section)A.rsPage(entry.section);
+        if(entry.id==='life'&&entry.section&&screen.dataset.service!==entry.section)A.lTab(entry.section);
         // Don't restore a destructive or financial action on Forward.
         routes[at]=capture();
       }finally{restoring=false}
@@ -3017,6 +3019,7 @@ const startAtoshi=(async function() {
       if(home?.classList.contains('is-drawer'))home.hmDrawer(false);
     }
     if(cur()===id){
+      if(id==='life'&&A.lHome())return;
       const sc=SC[id].el.querySelector(':scope > .scroll');
       if(sc)sc.scrollTo({top:0,behavior:calm?'auto':'smooth'});
     }else A.tab(id);
@@ -3362,7 +3365,7 @@ const startAtoshi=(async function() {
   });
 
   // ----- Life: Shopping, Flights, Hotels and Car rentals, as the app has them -----
-  var lf2 = { tab: 'shop', country: 'PK', q: '', partner: { flights: 'Trip.com', hotels: 'Trip.com', cars: 'Trip.com' } };
+  var lf2 = { tab: 'doors', country: 'PK', q: '', partner: { flights: 'Trip.com', hotels: 'Trip.com', cars: 'Trip.com' } };
   var COUNTRY = { PK: 'Pakistan', SG: 'Singapore', ID: 'Indonesia', NG: 'Nigeria', US: 'United States' }, PKR = 276.35;
   var LTABS = [['shop', 'Shopping', 'bag', '#FFC98A', '#F47B20'], ['flights', 'Flights', 'airplane-tilt', '#A9CBFF', '#3F7BFF'], ['hotels', 'Hotels', 'bed', '#BDEBFF', '#45B4F5'], ['cars', 'Car rentals', 'car', '#B9C4FF', '#5468E8']];
   var LCATS = [['fork-knife', 'Food', '#FFE3DC', '#D9480F'], ['t-shirt', 'Apparel & Accessories', '#E3E8FF', '#3B4BD9'], ['washing-machine', 'Home Appliances', '#EFE3FF', '#7C3AED'], ['desktop', 'Computer & Office', '#DDF7EA', '#047857'], ['wrench', 'Home Improvement', '#FFF0D4', '#B45309'], ['flower', 'Home & Garden', '#FFE1EC', '#C02664'], ['soccer-ball', 'Sports & Entertainment', '#DDF1FF', '#0369A1'], ['pencil-ruler', 'Office & School Supplies', '#EEE7DD', '#6B4E2E']];
@@ -5765,341 +5768,6 @@ const startAtoshi=(async function() {
 
   // =====================================================================
   if(shareFrames)await paintBreak();
-  // The stage of ATOSHI Life. Each place is one drawn picture and a small map of it: red says how near a point is,
-  // green marks the wall that carries the word, blue what lies outside. From these two a small shader makes a room
-  // the camera can move in: sideways through the wall into the next place, and close up to one thing.
-  // Without WebGL, with less motion or on a saver connection the same picture simply stands still.
-  function lifeStage(o){
-    const {host,places,quiet,word,placed,moved,top}=o;
-    const RATIO=1240/1860, FAR=.35, TRUCK=.13, GAP=.075, last=places.length-1;
-    const canvas=document.createElement('canvas'), still=document.createElement('img');
-    canvas.className='lp-canvas';still.className='lp-still';still.alt='';still.draggable=false;still.decoding='async';
-    canvas.setAttribute('aria-hidden','true');host.prepend(still,canvas);
-    let W=0,H=0,view=[.8,1],org=[.1,0],up=places.map(()=>0),free=0,size_=1,front=0,dpr=1,pos=0,goal=0,speed=0,held=null,frame=0,then=0,dirty=true,awake=false,dead=false;
-    let gl=null,prog=null,at={},near=null,near_k=0,near_to=0,near_from=0,near_t=0,near_ms=0,sway=0,settle=0,after=null;
-    let way=null,patience=0,idle=0,share=1,slow=0,blank=null;
-    const reach=(navigator.deviceMemory||4)>4?2:1;           // how many places on each side stay in memory
-    // A long way is one wall too: for the time of the walk the place that was asked for stands next door.
-    const roomAt=k=>way&&k===way.at?way.room:k, target=()=>way?way.room:clamp(Math.round(goal),0,last);
-    const off=i=>way?(i===way.room?pos-way.at:i===way.home?pos-way.home:9):pos-i;
-    const stands=()=>way?lerp(way.home,way.room,(pos-way.home)/(way.at-way.home)):pos;
-    const finish=()=>{if(way){pos=goal=way.room;speed=0;way=null;}};
-    const rooms=places.map(()=>({c:null,m:null,w:null,small:null,want:false,sharp:false,depth:null}));
-    const shots=new Map();
-    const VS='#version 300 es\nin vec2 p;out vec2 q;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}';
-    const FS=`#version 300 es
-precision highp float;precision highp int;
-in vec2 q;out vec4 o;
-uniform sampler2D cA,mA,wA,cB,mB,wB,shot;
-uniform vec2 view,pan,grain,orgA,orgB;uniform float front;uniform float slide,gap,t;
-uniform vec3 inkA,inkB;uniform vec4 boxA,boxB;uniform vec2 liveA,liveB;
-uniform vec4 zoom;uniform vec3 focus;uniform vec4 crop;
-// The detail level is given, never guessed: at the edge of a thing the guess would jump and leave dark dashes.
-vec4 pick(sampler2D c,vec2 u,vec2 g){return textureGrad(c,u,vec2(g.x,0.),vec2(0.,g.y));}
-// Out of focus. What stands further in front never bleeds into the wall behind it, or a light rim would show around it.
-vec3 blurred(sampler2D c,sampler2D m,vec2 u,float b,vec2 g,float z){
-  if(b<.4)return pick(c,u,g).rgb;
-  float l=max(0.,log2(b)-1.8);vec2 r=vec2(b/1240.,b/1860.);
-  vec4 s=vec4(textureLod(c,u,l).rgb,1.);
-  for(int i=0;i<14;i++){float a=float(i)*2.39996,f=sqrt((float(i)+.7)/14.);vec2 x=u+vec2(cos(a),sin(a))*r*f*1.15;s+=vec4(textureLod(c,x,l).rgb,1.)*max(.002,1.-smoothstep(.02,.08,textureLod(m,x,0.).r-z));}
-  return s.rgb/s.a;
-}
-vec3 room(sampler2D c,sampler2D m,sampler2D w,vec2 org,vec2 p,float off,vec3 ink,vec4 box,vec2 live,bool here){
-  vec2 uv=org+p*view;
-  if(here)uv=zoom.xy+(uv-zoom.xy)/zoom.z;
-  vec2 P=vec2(off*${TRUCK.toFixed(3)},0.)+pan;
-  // What stands nearest hides the rest: from the front to the back, the first depth at which the picture really has something.
-  float n=clamp(ceil(length(P)*300.),3.,11.),e0=1./n,d=1.;
-  for(int i=0;i<11;i++){if(d<=0.||textureLod(m,uv+P*(d-${FAR.toFixed(2)}),0.).r>=d)break;d-=e0;}
-  for(int i=0;i<4;i++){e0*=.5;d+=textureLod(m,uv+P*(d+e0-${FAR.toFixed(2)}),0.).r>=d+e0?e0:0.;}
-  vec2 u=uv+P*(max(d,0.)-${FAR.toFixed(2)});
-  vec4 k=textureLod(m,u,0.);
-  vec2 v=u;
-  if(live.x>0.){float w0=k.b*smoothstep(live.y,live.y+.12,u.y);v+=vec2(sin(u.y*210.-t*1.1)+sin(u.y*95.+u.x*26.+t*.8),sin(u.x*60.+t*.9)*.6)*.0011*live.x*w0;}
-  if(live.x<0.)v.x+=k.b*live.x*sin(t*.11)*.02;
-  float b=here?focus.y*clamp(abs(k.r-focus.x)*2.4-.12,0.,1.):0.;
-  vec2 g=here?grain/zoom.z:grain;
-  vec3 s=blurred(c,m,v,b*26.,g,k.r);
-  if(here&&focus.z>0.){vec2 e=(v-crop.xy)/crop.zw;vec2 r=smoothstep(vec2(0.),vec2(.07),e)*smoothstep(vec2(0.),vec2(.07),1.-e);s=mix(s,pick(shot,e,g/crop.zw).rgb,r.x*r.y*focus.z*(1.-smoothstep(.05,.35,b)));}
-  vec2 e=(u-box.xy)/box.zw;
-  if(e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.){
-    // The word stands on the wall, behind whatever is in front of it; its small line is information and is always whole.
-    float a=pick(w,e,g/box.zw).a*max(max(k.g,k.b),max(front,step(.757,e.y)));
-    float l=dot(s,vec3(.3,.59,.11));
-    s=mix(s,ink*(.42+.72*l),a*.94);
-  }
-  return s;
-}
-void main(){
-  float x=q.x+slide*(1.+gap);vec3 s;
-  if(x<1.){s=room(cA,mA,wA,orgA,vec2(x,q.y),slide,inkA,boxA,liveA,true);s*=1.-.16*smoothstep(.94,1.,x)*step(.0005,slide);}
-  else if(x<1.+gap){float e=(x-1.)/gap;s=mix(vec3(.86,.91,.975),vec3(.965,.98,1.),smoothstep(0.,.35,e)*smoothstep(1.,.65,e));}
-  else{float r=x-1.-gap;s=room(cB,mB,wB,orgB,vec2(r,q.y),slide-1.,inkB,boxB,liveB,false);s*=1.-.16*smoothstep(.06,0.,r);}
-  o=vec4(s,1.);
-}`;
-    const lerp=(a,b,k)=>a+(b-a)*k, clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-    const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
-    function texture(src,mips){
-      const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mips?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
-      if(mips)gl.generateMipmap(gl.TEXTURE_2D);
-      return x;
-    }
-    async function bitmap(src){
-      const img=new Image();img.decoding='async';img.src=src;await img.decode();
-      if(!window.createImageBitmap)return img;
-      return createImageBitmap(img).catch(()=>img);
-    }
-    // The page stands there with its still picture first. Then the camera is made ready step by step, without holding up a tap.
-    const step=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
-    let making=false;
-    // Without a camera the still picture shows the place that was asked for.
-    const rest=()=>{finish();pos=goal;speed=0;seat(target());place();const f=after;after=null;f?.();};
-    async function start(){
-      if(gl||making||dead||quiet())return;
-      making=true;
-      try{
-        await new Promise(r=>setTimeout(r,240));await step();
-        if(!awake||quiet())return;
-        const c=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'low-power',preserveDrawingBuffer:false});
-        if(!c)throw 0;
-        const later=c.getExtension('KHR_parallel_shader_compile');
-        await step();
-        const make=(kind,text)=>{const s=c.createShader(kind);c.shaderSource(s,text);c.compileShader(s);return s;};
-        prog=c.createProgram();c.attachShader(prog,make(c.VERTEX_SHADER,VS));c.attachShader(prog,make(c.FRAGMENT_SHADER,FS));c.linkProgram(prog);
-        for(let i=0;later&&i<240&&!c.isContextLost()&&!c.getProgramParameter(prog,later.COMPLETION_STATUS_KHR);i++)await step();
-        if(c.isContextLost())return;
-        if(!c.getProgramParameter(prog,c.LINK_STATUS))throw c.getProgramInfoLog(prog)||'shader';
-        c.useProgram(prog);
-        const b=c.createBuffer();c.bindBuffer(c.ARRAY_BUFFER,b);c.bufferData(c.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),c.STATIC_DRAW);
-        const p=c.getAttribLocation(prog,'p');c.enableVertexAttribArray(p);c.vertexAttribPointer(p,2,c.FLOAT,false,0,0);
-        const n=c.getProgramParameter(prog,c.ACTIVE_UNIFORMS);
-        for(let i=0;i<n;i++){const u=c.getActiveUniform(prog,i).name;at[u]=c.getUniformLocation(prog,u);}
-        ['cA','mA','wA','cB','mB','wB','shot'].forEach((u,i)=>c.uniform1i(at[u],i));
-        gl=c;dirty=true;gather();sharpen();wake();
-      }catch(e){dead=true;canvas.remove();host.classList.add('lp-flat');rest();if(typeof e==='string')console.warn('Life stage:',e);}
-      finally{making=false;}
-    }
-    // The nearest place first, then its neighbours. A small blurred copy stands in until the large picture has arrived.
-    async function fetchRoom(i){
-      const r=rooms[i];
-      if(!r||r.want||dead||!gl)return;
-      r.want=true;
-      try{
-        const [c,m]=await Promise.all([bitmap(places[i].src),bitmap(places[i].map)]);
-        if(!gl||dead)return;
-        r.m&&gl.deleteTexture(r.m);r.c&&gl.deleteTexture(r.c);
-        // One picture at a time, so that no single moment has to carry them all.
-        const M=texture(m,false);await step();
-        const C=gl&&texture(c,true);await step();
-        if(!gl||dead)return;
-        if(!r.w)r.w=texture(word(i),true);
-        r.m=M;r.c=C;r.sharp=true;
-        c.close?.();m.close?.();
-        dirty=true;wake();
-        host.classList.add('lp-live');
-      }catch(e){
-        r.want=false;
-        // A picture without its line comes back with the next visit; a refused upload (a file opened from disk) never will.
-        if(e&&e.name==='SecurityError'){dead=true;gl=null;canvas.remove();host.classList.add('lp-flat');host.classList.remove('lp-live');}
-      }
-    }
-    function gather(){
-      if(!gl)return;
-      const i=target();
-      fetchRoom(i).then(()=>{if(awake&&i===target()){fetchRoom(i+1);fetchRoom(i-1);}});
-      rooms.forEach((r,k)=>{
-        if(Math.abs(k-i)<=reach||way&&k===way.home||!r.c)return;
-        gl.deleteTexture(r.c);gl.deleteTexture(r.m);r.c=r.m=null;r.want=r.sharp=false;
-      });
-    }
-    function words(){
-      if(!gl)return;
-      rooms.forEach((r,i)=>{if(r.w){gl.deleteTexture(r.w);r.w=texture(word(i),true);}});
-      dirty=true;wake();
-    }
-    function size(){
-      const w=host.clientWidth,h=host.clientHeight;
-      if(!w||!h||w===W&&h===H&&free===(o.free?.()||0))return;
-      W=w;H=h;
-      // The last few pixels lie under the round corners of the sheet; mirrored wood is enough for them.
-      const seen=h-(o.lap||0), wide=(w/seen)/RATIO, fit=Math.min(.985,.9/wide), hu=wide*fit, hv=fit*h/seen;
-      view=[hu,hv];org=[(1-hu)/2,0];
-      // Every place is hung so that its lowest thing just clears what lies over the picture: the higher, the more wall for the word.
-      free=o.free?.()||seen;up=places.map(p=>clamp((p.low||.9)-free/h*hv,0,1-fit));
-      size_=h/w>1.6?1:.82;front=h/w<1.25?1:0;
-      sharpness();
-      still.style.cssText=`width:${w/hu}px;height:${h/hv}px;left:${-org[0]*w/hu}px;top:${-up[target()]*h/hv}px`;
-      dirty=true;place();
-    }
-    function sharpness(){
-      dpr=Math.max(.9,Math.min(window.devicePixelRatio||1,2.25,Math.sqrt(1.6e6/(W*H)))*share);
-      canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);dirty=true;
-    }
-    function seat(i){still.src=places[i].src;if(H)still.style.top=-up[i]*H/view[1]+'px';}
-    // Where the word stands on its wall, in the picture's own measure: flush with the header's left edge.
-    function wordBox(i){
-      const [x,y,w,h]=places[i].word;
-      const left=org[0]+x/W*view[0];
-      return [left,Math.max(size_<1?0:y,up[i]+((top?.()||0)+4)/H*view[1]),w*size_,h*size_];
-    }
-    const pan=()=>[Math.sin(sway*.37)*.006+settle,Math.sin(sway*.29+1)*.003];
-    function lens(i){
-      // zoom about the one point that does not move on the way in
-      if(near===null||near.i!==i||near_k<=0)return {z:1,f:[.5,.5]};
-      const Z=near.z, inv=lerp(1,1/Z,near_k), z=1/inv;
-      return {z,f:near.f};
-    }
-    /** a point of the picture -> where it stands on the stage, in px */
-    function project(i,u,v,d){
-      const far=off(i), p=pan(), P=[clamp(far,-1,1)*TRUCK+p[0],p[1]];
-      let x=u-P[0]*(d-FAR),y=v-P[1]*(d-FAR);
-      const l=lens(i);
-      x=l.f[0]+(x-l.f[0])*l.z;y=l.f[1]+(y-l.f[1])*l.z;
-      return [((x-org[0])/view[0]-far*(1+GAP))*W,(y-up[i])/view[1]*H,l.z];
-    }
-    function unproject(x,y){
-      const p=pan();
-      return [org[0]+x/W*view[0]+p[0]*.2,up[target()]+y/H*view[1]];
-    }
-    function place(){placed&&W&&placed(project,stands(),near_k);}
-    function bind(n,t){gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,t);}
-    function draw(){
-      const e=clamp(Math.floor(pos+1e-4),0,last),s=clamp(pos-e,0,1),a=roomAt(e),b=s>.0005?roomAt(Math.min(last,e+1)):a;
-      // A place still on its way over the line is an empty light room, never a frozen picture.
-      if(!blank){const d=document.createElement('canvas');d.width=d.height=2;const x=d.getContext('2d');blank={w:texture(d,false)};x.fillStyle='#dce8f8';x.fillRect(0,0,2,2);blank.c=texture(d,false);x.fillStyle='#000';x.fillRect(0,0,2,2);blank.m=texture(d,false);}
-      const A=rooms[a].c?rooms[a]:blank,B=rooms[b].c?rooms[b]:blank;
-      gl.viewport(0,0,canvas.width,canvas.height);
-      bind(0,A.c);bind(1,A.m);bind(2,A.w);bind(3,B.c);bind(4,B.m);bind(5,B.w);
-      const l=lens(a),shot=near&&near.i===a?shots.get(near.key):null,p=pan();
-      gl.uniform2f(at.view,view[0],view[1]);gl.uniform2f(at.orgA,org[0],up[a]);gl.uniform2f(at.orgB,org[0],up[b]);gl.uniform1f(at.front,front);gl.uniform2f(at.pan,p[0],p[1]);gl.uniform2f(at.grain,view[0]/canvas.width,view[1]/canvas.height);
-      gl.uniform1f(at.slide,s);gl.uniform1f(at.gap,GAP);gl.uniform1f(at.t,sway);
-      gl.uniform3fv(at.inkA,rgb(places[a].ink));gl.uniform3fv(at.inkB,rgb(places[b].ink));
-      gl.uniform4fv(at.boxA,wordBox(a));gl.uniform4fv(at.boxB,wordBox(b));
-      gl.uniform2fv(at.liveA,places[a].live||[0,0]);gl.uniform2fv(at.liveB,places[b].live||[0,0]);
-      gl.uniform4f(at.zoom,l.f[0],l.f[1],l.z,0);
-      const k=near&&near.i===a?near_k:0;
-      if(shot?.x)bind(6,shot.x);else bind(6,A.w);
-      gl.uniform3f(at.focus,near?near.d:0,near?k*near.soft:0,shot?.x?clamp((k-.35)*2,0,1)*shot.a:0);
-      gl.uniform4fv(at.crop,near?near.crop:[0,0,1,1]);
-      gl.drawArrays(gl.TRIANGLES,0,3);
-      return true;
-    }
-    function tick(now){
-      frame=0;
-      if(!awake)return;
-      const dt=clamp((now-then)/1000,0,.25);
-      const span=now-then;
-      const busy=held||Math.abs(goal-pos)>.0004||Math.abs(speed)>.002||near_t>0||settle!==0||(near&&shots.get(near.key)?.a<1);
-      // Resting, the picture only breathes: half the frames are enough.
-      if(!busy&&!dirty&&now-then<31){wake();return;}
-      then=now;
-      // Nobody has touched it for a while: the picture comes to rest and costs nothing until the next touch.
-      idle=busy?0:idle+dt;
-      const calmly=clamp((26-idle)/3,0,1);
-      sway+=dt*calmly;
-      // A phone that cannot follow gets fewer points, not fewer pictures.
-      if(busy&&span<400){slow=span>27?slow+1:Math.max(0,slow-1.5);if(slow>9&&share>.5){share*=.78;slow=0;sharpness();}}
-      if(!held&&patience>0&&!rooms[target()].c)patience-=dt;
-      else if(!held){
-        // In small steps, so that a slow phone shows fewer pictures of the same walk and not a slower walk.
-        for(let rest=dt;rest>0;rest-=.012){const h=Math.min(rest,.012);speed+=((goal-pos)*150-speed*24.5)*h;pos+=speed*h;}
-        if(Math.abs(goal-pos)<.0004&&Math.abs(speed)<.003){pos=goal;speed=0;finish();if(after){const f=after;after=null;f();}}
-      }
-      if(settle){settle*=Math.exp(-dt*3.2);if(Math.abs(settle)<.0002)settle=0;}
-      if(near_t>0){
-        near_t=Math.max(0,near_t-dt*1000/near_ms);near_k=lerp(near_from,near_to,ease(1-near_t));
-        if(near_t===0&&near_to===0)near=null;
-      }
-      const shot=near&&shots.get(near.key);
-      if(shot?.x&&shot.a<1)shot.a=Math.min(1,shot.a+dt*5);
-      if(gl)draw();
-      dirty=false;
-      place();
-      if(calmly>0||busy)wake();
-    }
-    function wake(){if(awake&&!frame&&!dead&&!quiet())frame=requestAnimationFrame(tick);}
-    // The close-up of the thing the camera stands before.
-    function sharpen(){
-      if(!gl||!near||!near.shot||shots.has(near.key))return;
-      const key=near.key,s={x:null,a:0};shots.set(key,s);
-      bitmap(near.shot).then(b=>{if(gl){s.x=texture(b,true);b.close?.();dirty=true;wake();}}).catch(()=>shots.delete(key));
-    }
-    const api={
-      canvas,still,project,unproject,words,size,
-      off,get pos(){return stands()},get goal(){return target()},get dead(){return dead||quiet()},get near(){return near&&near_to?near.key:null},
-      get view(){return {view,up,W,H}},
-      ready:i=>!!rooms[i]?.c,
-      show(on){
-        awake=on;
-        if(!on){cancelAnimationFrame(frame);frame=0;return;}
-        host.classList.toggle('lp-flat',dead||quiet());
-        size();
-        if(quiet()||dead){place();return;}
-        if(gl)gather();else start();
-        then=performance.now();dirty=true;wake();
-      },
-      wake(){idle=0;wake();},
-      jump(i){way=null;goal=pos=clamp(i,0,last);speed=0;idle=0;seat(goal);settle=quiet()?0:.035;dirty=true;gather();place();moved?.(goal);wake();},
-      go(i,done){
-        i=clamp(i,0,last);
-        finish();
-        if(Math.abs(i-pos)<.001){goal=i;done?.();return;}
-        if(api.dead){api.jump(i);done?.();return;}
-        const home=Math.round(pos);
-        goal=i;after=done||null;patience=.7;idle=0;
-        if(Math.abs(i-home)>1&&Math.abs(pos-home)<.06){way={home,at:home+Math.sign(i-home),room:i};goal=way.at;}
-        seat(i);gather();moved?.(i);wake();
-      },
-      hold(x){finish();idle=0;held={x,p:pos,v:0,at:performance.now()};speed=0;after=null;wake();},
-      drag(x){
-        if(!held)return;
-        let p=held.p-(x-held.x)/(W*(1+GAP));
-        if(p<0)p*=.28;if(p>last)p=last+(p-last)*.28;
-        const now=performance.now(),dt=Math.max(4,now-held.at);
-        held.v=lerp(held.v,(p-pos)/dt*1000,.5);held.at=now;pos=p;dirty=true;
-        const n=clamp(Math.round(p),0,last);
-        fetchRoom(clamp(p>held.p?Math.ceil(p):Math.floor(p),0,last));
-        if(n!==goal){goal=n;moved?.(n);}
-        wake();
-      },
-      drop(){
-        if(!held)return;
-        const v=held.v,from=Math.round(held.p);held=null;
-        let n=Math.round(pos);
-        if(Math.abs(v)>.55&&n===from)n=from+Math.sign(v);
-        speed=clamp(v,-6,6);goal=clamp(n,0,last);seat(goal);gather();moved?.(goal);wake();
-      },
-      // The camera walks up to one thing. `room` is the part of the stage that stays free above the sheet, in px.
-      approach(key,spot,room){
-        const i=target(),[x0,y0,x1,y1]=spot.box;
-        const px=W/view[0],py=H/view[1];
-        const RIM=.014;let z=clamp(Math.min(W*.8/((x1-x0)*px),(room.bottom-room.top)*.86/((y1-y0)*py)),Math.max(spot.min||1.12,view[0]/(1-2*RIM)),spot.max||3);if(Math.abs(z-1)<.005)z=1.005;
-        // which point must stand still so that the thing ends in the middle of the free part?
-        const S=[org[0]+.5*view[0],up[i]+(room.top+room.bottom)/2/H*view[1]];
-        // A thing near the rim of its picture stands a little beside the middle: the camera never looks past the rim.
-        const inside=(c,before,after)=>Math.max(RIM+before,Math.min(1-RIM-after,c));
-        const cx=inside((x0+x1)/2,view[0]/2/z,view[0]/2/z), cy=inside((y0+y1)/2,(S[1]-up[i])/z,((room.bottom-room.top)/2+30)/py/z);
-        const f=[(S[0]-cx*z)/(1-z),(S[1]-cy*z)/(1-z)];
-        near={i,key,z,f,d:spot.d,soft:spot.soft||1,crop:[spot.crop[0],spot.crop[1],spot.crop[2]-spot.crop[0],spot.crop[3]-spot.crop[1]]};
-        near_from=near_k;near_to=1;near_t=1;near_ms=780;
-        near.shot=spot.shot;sharpen();
-        for(const [k,s] of shots)if(k!==key&&shots.size>3){if(s.x)gl.deleteTexture(s.x);shots.delete(k);}
-        wake();
-      },
-      leave(){if(!near||!near_to)return;near_from=near_k;near_to=0;near_t=1;near_ms=620;wake();}
-    };
-    canvas.addEventListener('webglcontextlost',e=>{
-      e.preventDefault();gl=null;blank=null;host.classList.remove('lp-live');shots.clear();
-      rooms.forEach(r=>{r.c=r.m=r.w=null;r.want=r.sharp=false;});
-    });
-    canvas.addEventListener('webglcontextrestored',()=>{if(awake)start();});
-    return api;
-  }
-
   // 38. ATOSHI Life. The shop and travel partners use the app's sample account.
   attempt('Life',function installLife() {
       var SHCAT = { s1: 'Apparel & Accessories', s2: 'Computer & Office', s3: 'Computer & Office', s4: 'Home & Garden', p1: 'Home Improvement', p2: 'Home Improvement', p3: 'Sports & Entertainment', p4: 'Sports & Entertainment' };
@@ -6184,29 +5852,29 @@ void main(){
       el('.lf-close',panel).focus({preventScroll:true});
       return panel;
     }
-    // The stage stays where it is while everything else slides up over it. The search field is one persistent element,
-    // so typing never drops focus.
+    // Two pages share the scroller: the four doors, and the page of one service behind its door. The search field is
+    // one persistent element, so typing never drops focus.
     root.classList.add('lf');
     head.className = 'titlebar lf-header';
-    put(content, `<section class="lp-stage" aria-label="ATOSHI Life">
-        <div class="lp-view"></div>
-        <h3 class="lp-word" aria-live="polite" data-notr></h3>
-        <div class="lp-tags" data-notr></div>
-      </section>
-      <div class="lp-sheet"><div class="lp-bar" role="tablist" aria-label="ATOSHI Life" data-role="lsvc" data-notr></div>
+    put(content, `<section class="ld-home"></section>
+      <section class="ld-page" hidden><div class="ld-hero"></div>
+      <div class="ld-sheet"><nav class="ld-switch" aria-label="ATOSHI Life" data-notr></nav>
       <div class="lf-search" data-role="ltop">
         <div>${tap('lSearch','lf-mag','Search',icon('search'))}
         <input type="search" enterkeyhint="search" placeholder="Search AliExpress" aria-label="Search AliExpress" autocomplete="off">
         ${tap('lfClear','lf-clear','Clear search',icon('x'))}
         <button type="button" class="lf-category" aria-label="Shop by category" data-act="lfCats">${icon('squares-four')}<span data-zh="商品分類">Categories</span></button></div>
       </div>
-      <div data-role="lbody"></div></div>`);
+      <div data-role="lbody"></div></div></section>`);
+    const home = el('.ld-home'), page = el('.ld-page');
     const search = el('.lf-search'), input = el('input',search), pane = el('[data-role="lbody"]');
     const flag=k=>`<img class="lf-flag" src="${assetAt('life/flags/'+k.toLowerCase()+'.svg')}" width="28" height="21" alt="">`;
     const region=k=>ZHX.on?({PK:'巴基斯坦',ID:'印尼',SG:'新加坡',US:'美國',NG:'奈及利亞'})[k]:COUNTRY[k];
     function header() {
+      root.dataset.service=lf2.tab;
       const code=lf2.country;
-      put(head, `<h2>${coin}<span>ATOSHI <em>${tr('Life','生活')}</em></span></h2>
+      const inside=lf2.tab!=='doors';
+      put(head, `${inside?tap('lTab:doors','lf-tool ld-back',tr('Back to ATOSHI Life','返回 ATOSHI 生活'),icon('chev')):''}<h2>${inside?'':coin}<span>ATOSHI <em>${tr('Life','生活')}</em></span></h2>
         <button type="button" data-act="lCountry" data-iso="${code}" class="lf-country" aria-haspopup="dialog"
           aria-label="${tr('Country or region','國家或地區')}, ${region(code)}">
           ${flag(code)}<span data-notr>${region(code)}</span><b data-notr>${code}</b>${icon('caret-down')}</button>
@@ -6270,35 +5938,18 @@ void main(){
       }
     };
 
-    // ---- The places. ATOSHI Life is a walk through six places of a day, not a shelf: everything on offer stands
-    //      where it is used. `box` is where a thing is in the drawn picture, `d` how near it is to the camera.
-    const SPOTS={
-      s4:{box:[0.414,0.387,0.889,0.707],tag:[0.632,0.383],d:0.463,crop:[0.35403,0.34839,0.94919,0.74516]},
-      s3:{box:[0.181,0.719,0.458,0.854],tag:[0.31,0.715],d:0.675,crop:[0.14758,0.67204,0.49113,0.90108]},
-      s1:{box:[0.54,0.78,0.822,0.89],tag:[0.681,0.776],d:0.702,crop:[0.50645,0.71828,0.85565,0.95161]},
-      p4:{box:[0.106,0.49,0.664,0.788],tag:[0.39,0.492],d:0.58,crop:[0.03871,0.4086,0.73065,0.86989]},
-      p3:{box:[0.575,0.674,0.914,0.859],tag:[0.744,0.67],d:0.682,crop:[0.53468,0.62634,0.95484,0.90645]},
-      p1:{box:[0.27,0.455,0.67,0.848],tag:[0.46,0.79],d:0.585,crop:[0.1371,0.44677,0.80323,0.89086],min:0.94,soft:0.35},
-      p2:{box:[0.652,0.654,0.897,0.78],tag:[0.774,0.65],d:0.525,crop:[0.62258,0.61559,0.92661,0.81828]},
-      s2:{box:[0.4,0.565,0.6,0.68],tag:[0.5,0.572],d:0.498,crop:[0.35,0.52258,0.65,0.72258]},
-      cars:{box:[0.286,0.768,0.476,0.893],tag:[0.381,0.764],d:0.608,crop:[0.24839,0.74194,0.51371,0.91935]},
-      flights:{box:[0.183,0.771,0.689,0.852],tag:[0.436,0.767],d:0.678,crop:[0.12258,0.60215,0.75,1.0]},
-      hotels:{box:[0.109,0.706,0.683,0.816],tag:[0.396,0.702],d:0.627,crop:[0.02258,0.51237,0.76935,1.0]}
+    // ---- The four services. ATOSHI Life opens with four doors that say in plain words what is behind them. The thing
+    //      itself (bag, plane, hotel, car) is a picture of its own and stands a little out of its door.
+    const ORDER=['shop','flights','hotels','cars'];
+    const SERVICES={
+      shop:   {name:['Shop','購物'],   verb:['Buy Things Online','線上購物'], icon:'bag'},
+      flights:{name:['Flights','機票'],verb:['Book A Flight','預訂機票'],      icon:'airplane-tilt'},
+      hotels: {name:['Hotels','飯店'], verb:['Book A Room','預訂客房'],        icon:'bed'},
+      cars:   {name:['Cars','租車'],   verb:['Rent A Car','租一輛車'],         icon:'car'}
     };
-    const PLACES=[
-      {k:'work', tab:'shop',   name:['Work','工作'],  things:['s4','s3','s1']},
-      {k:'relax',tab:'shop',   name:['Relax','放鬆'], things:['p4','p3']},
-      {k:'fix',  tab:'shop',   name:['Fix','修理'],   things:['p1','p2']},
-      {k:'drive',tab:'cars',   name:['Drive','開車'], things:['s2','cars']},
-      {k:'fly',  tab:'flights',name:['Fly','飛行'],   things:['flights'], live:[-1,0]},
-      {k:'stay', tab:'hotels', name:['Stay','住宿'],  things:['hotels'], live:[1,.2]}
-    ];
-    const homeOf=k=>PLACES.findIndex(p=>p.things.includes(k));
-    const inPlace=k=>tr(...PLACES[homeOf(k)].name);
-    const mediaQuery=matchMedia('(prefers-reduced-motion: reduce)');
-    const saveData=!!navigator.connection?.saveData;
-    const still=()=>mediaQuery.matches||saveData;
-    let here=0;                                  // the place the camera stands in
+    const PICTURE={shop:{box:[33.63,16.67,56.19]},flights:{box:[37.95,36.24,58.97]},hotels:{box:[30.92,17.78,67.47]},cars:{box:[39.78,8.97,44.76]}};
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const still=()=>calm||motion.matches;
     // Four things also run as an AliExpress deal with its own price and reward. The better price is the one shown.
     function deal(i) {
       const [price,sold,atos,force]=HOT[i];
@@ -6307,204 +5958,99 @@ void main(){
     const offersOf=p=>{const i=SHHOT.indexOf(p.k);return i<0?[{...p,offer:false}]:[deal(i),{...p,offer:false}];};
     const best=p=>offersOf(p)[0];
     const onTheWay=k=>S.orders.filter(o=>o.key===k).reduce((sum,o)=>sum+o.atos,0);
+    const topReward=Math.max(...PRODS.map(p=>best(p).atos));
+    const promise=k=>k==='shop'?tr(`Up to ${whole(topReward)} ATOS`,`最高 ${whole(topReward)} ATOS`):tr('Earn ATOS','賺取 ATOS');
 
-    const section=el('.lp-stage'), scene=el('.lp-view'), tags=el('.lp-tags'), bar=el('.lp-bar'), wordLine=el('.lp-word');
-    const promise=i=>{
-      const place=PLACES[i], shop=place.things.filter(k=>products[k]).map(k=>best(products[k]).atos);
-      if(place.tab==='shop')return tr('Earn up to ','最高可賺 ')+whole(Math.max(...shop))+' ATOS';
-      return tr(...travel[place.tab].earn);
+    // Room and thing share one frame, so they stay together at every size.
+    const frame=(k,part)=>{
+      const [x,y,w]=PICTURE[k].box;
+      return `<span class="ld-frame">${part==='room'?`<img src="${asset('door-'+k)}" alt="" draggable="false">`:
+        `<img class="ld-thing" src="${asset('out-'+k)}" alt="" draggable="false" style="left:${x}%;top:${y}%;width:${w}%">`}</span>`;
     };
-    // The place's name is painted on its wall. It is drawn once here; the stage lays it under lamps, leaves and sunlight.
-    function wordPicture(i) {
-      const c=document.createElement('canvas'),css=getComputedStyle(root);
-      c.width=918;c.height=236;
-      const x=c.getContext('2d');
-      const face=n=>css.getPropertyValue(n).trim()||'sans-serif';
-      x.textBaseline='alphabetic';
-      x.font=`600 ${ZHX.on?150:166}px ${face('--font-display')}`;
-      if('letterSpacing' in x&&!ZHX.on)x.letterSpacing='-4px';
-      x.fillText(tr(...PLACES[i].name),ZHX.on?0:-6,142);
-      x.font=`700 43px ${face('--font-text')}`;
-      if('letterSpacing' in x)x.letterSpacing='0px';
-      x.fillText(promise(i),2,212);
-      return c;
+    function doors() {
+      return `<h3 class="ld-hello">${tr('Shop And Travel,<br>Earn ATOS','購物與旅行，<br>賺取 ATOS')}</h3>
+        <div class="ld-doors" data-role="lsvc">${ORDER.map((k,i)=>`<button type="button" class="ld-door" data-k="${k}" data-act="lTab:${k}" style="--i:${i}">
+          <span class="ld-room">${frame(k,'room')}</span>${frame(k,'thing')}
+          <span class="ld-say"><b>${tr(...SERVICES[k].name)}</b><span>${tr(...SERVICES[k].verb)}</span><em>${coin}${promise(k)}</em></span></button>`).join('')}</div>
+        ${track()}`;
     }
-    const stage=lifeStage({
-      host:scene, quiet:still, word:wordPicture, moved:arrive, placed:hang,
-      top:()=>head.offsetHeight, free:()=>section.offsetHeight-LAP, lap:17,
-      places:PLACES.map(p=>({src:assetAt('life/place-'+p.k+'.webp'),map:assetAt('life/map-'+p.k+'.webp'),
-        ink:'#1d5be0',live:p.live,low:Math.max(...p.things.map(k=>SPOTS[k].box[3]))+.01,word:[18,.082,.74,.1268]}))
-    });
-    document.fonts?.ready.then(()=>Promise.all([document.fonts.load('600 80px "Clash Display"'),document.fonts.load('700 40px Satoshi')])).then(()=>stage.words(),()=>{});
+    function hero(k) {
+      return `<div class="ld-room">${frame(k,'room')}</div>${frame(k,'thing')}
+        <div class="ld-title"><h3>${tr(...SERVICES[k].name)}</h3><p>${k==='shop'?tr('Earn up to ','最高可賺 ')+whole(topReward)+' ATOS':tr(...travel[k].earn)}</p></div>`;
+    }
+    // All four services stay in reach on every page, and it is always clear which one is open.
+    function switcher(k) {
+      return ORDER.map(s=>`<button type="button" data-act="lTab:${s}" ${s===k?'aria-current="page"':''}>${icon(SERVICES[s].icon,s===k)}<span>${tr(...SERVICES[s].name)}</span></button>`).join('');
+    }
 
-    // ---- Price tags. They hang on the things and go with them when the camera moves.
-    const LAP=24, edge=()=>section.offsetHeight-LAP;   // the sheet laps this far over the stage
-    const listTop=()=>edge()+bar.offsetHeight-4;                    // here the search field reaches the top edge
-    let hung=[];
-    function drawTags() {
-      const html=PLACES.map((place,i)=>place.things.map(k=>{
-        const p=products[k];
-        if(!p){
-          const name=tr(...travel[k].action);
-          return `<button type="button" class="lp-tag lp-book" data-k="${k}" data-i="${i}" data-act="lpSee:${k}"><b>${name}</b>${coin}</button>`;
-        }
-        const o=best(p),way=onTheWay(k);
-        if(way)return `<button type="button" class="lp-tag lp-way" data-k="${k}" data-i="${i}" data-act="orders" aria-label="${title(p)}, ${tr('on the way','配送中')}, ${whole(way)} ATOS ${tr('pending','待發放')}">
-          ${icon('package',true)}<b>${tr('On The Way','配送中')}</b><span>${coin}${whole(way)}</span></button>`;
-        return `<button type="button" class="lp-tag" data-k="${k}" data-i="${i}" data-act="prod:${k}" aria-label="${title(p)}, ${usd(o.price)}, ${tr('earn','賺取')} ${whole(o.atos)} ATOS">
-          <b>${usd(o.price)}</b><span>${coin}+${whole(o.atos)}</span></button>`;
-      }).join('')).join('');
-      put(tags,html);
-      hung=qsa('.lp-tag',tags).map(b=>({b,i:Number(b.dataset.i),spot:SPOTS[b.dataset.k],w:0,h:0,on:null,x:null}));
-      hang();
+    // ---- Through the door. Its picture grows into the head of the page behind it, and goes back into the door again.
+    let passage=null;
+    const quit=()=>{const p=passage;passage=null;p?.();};
+    const areaOf=node=>{
+      const s=root.getBoundingClientRect(),z=s.width/root.offsetWidth||1,b=node.getBoundingClientRect();
+      return {x:(b.left-s.left)/z,y:(b.top-s.top)/z,w:b.width/z,h:b.height/z};
+    };
+    function pass(k,into,before) {
+      const door=el(`.ld-door[data-k="${k}"]`,home), head=el('.ld-hero',page);
+      if(still()||!door||!root.animate||!root.matches('.is-active'))return;
+      // Both pages stand before anything is measured: the browser then lays them out once, not twice.
+      const old=into?home:page, now=into?page:home;
+      const stay=()=>{old.classList.remove('is-leaving');old.hidden=true;root.classList.remove('ld-passing');};
+      old.hidden=false;old.classList.add('is-leaving');root.classList.add('ld-passing');
+      const W=root.offsetWidth,H=root.offsetHeight;
+      const measure=(box,low)=>{const b=areaOf(box),f=areaOf(el('.ld-frame',box)),t=areaOf(el('.ld-thing',box));return {b:{...b,h:low?Math.min(b.h,low-b.y):b.h},f,t};};
+      const small=into?before:measure(door), big=into?measure(head,areaOf(el('.ld-sheet',page)).y+26):before;
+      if(!small||!big||small.b.w<1||big.b.w<1)return stay();
+      const cut=({b},r)=>`inset(${b.y}px ${W-b.x-b.w}px ${H-b.y-b.h}px ${b.x}px round ${r})`;
+      const veil=document.createElement('div');
+      veil.className='ld-pass';veil.dataset.k=k;veil.setAttribute('aria-hidden','true');
+      const at=b=>`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
+      veil.innerHTML=`<div class="ld-pass-room"><img src="${asset('door-'+k)}" alt="" style="${at(big.f)}"></div><img src="${asset('out-'+k)}" alt="" style="${at(big.t)}">`;
+      scroller.append(veil);                       // under the sheet and the header, over everything else
+      const from=(a,b)=>`translate(${a.x-b.x}px,${a.y-b.y}px) scale(${a.w/b.w})`;
+      const [room,thing]=veil.children, ms=into?460:360, time={duration:ms,easing:'cubic-bezier(.32,.72,.12,1)',fill:'both'};
+      const go=(node,frames)=>node.animate(into?frames:frames.reverse(),time);
+      const run=[go(room,[{clipPath:cut(small,'26px')},{clipPath:cut(big,'0px')}]),
+        go(room.firstElementChild,[{transform:from(small.f,big.f)},{transform:'none'}]),
+        go(thing,[{transform:from(small.t,big.t)},{transform:'none'}])];
+      run.push(old.animate([{opacity:1},{opacity:0}],{duration:into?220:200,easing:'ease-out',fill:'both'}));
+      if(into)run.push(el('.ld-sheet',page).animate([{opacity:0,transform:'translateY(46px)'},{opacity:1,transform:'none'}],{...time,duration:400,delay:110}),
+        el('.ld-title',page).animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:ms,fill:'both'}));
+      else run.push(now.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out',fill:'both'}));
+      const done=()=>{run.forEach(a=>a.cancel());veil.remove();stay();};
+      passage=done;
+      run[0].finished.then(()=>{if(passage===done)quit();},()=>{});
     }
-    function hang(project=stage?.project,pos=stage?.pos,near=0) {
-      if(!stage||!hung.length)return;
-      const W=section.clientWidth;
-      if(!W)return;
-      for(const t of hung){
-        const far=Math.abs(stage.off(t.i)),on=far<.62;
-        if(on!==t.on){t.on=on;t.b.classList.toggle('is-on',on);}
-        if(!on)continue;
-        if(!t.w){t.w=t.b.offsetWidth;t.h=t.b.offsetHeight;}
-        const [u,v]=t.spot.tag,[x,y]=project(t.i,u,v,t.spot.d);
-        const left=clamp(x-t.w/2,10-(far>.02?999:0),W-t.w-10+(far>.02?999:0));
-        t.b.style.transform=`translate3d(${left.toFixed(1)}px,${(y-t.h-7).toFixed(1)}px,0)`;
-        t.b.style.setProperty('--tail',(x-left).toFixed(1)+'px');
-        t.b.style.opacity=clamp((1-far*1.7)*(1-near*3),0,1).toFixed(2);
+
+    // One of the four pages, or the doors. The way back never adds a step to the phone's history.
+    A.lTab=key=>{
+      if(key!=='doors'&&!SERVICES[key])return;
+      const was=lf2.tab;
+      if(key===was){if(key==='shop'&&(state.category!=='All'||lf2.q))A.lfAll();scroller.scrollTop=0;return;}
+      quit();
+      const top=scroller.scrollTop;
+      const door=k=>{const b=el(`.ld-door[data-k="${k}"]`,home);return b?{b:areaOf(b),f:areaOf(el('.ld-frame',b)),t:areaOf(el('.ld-thing',b))}:null;};
+      let before=null;
+      if(was==='doors')before=door(key);
+      else if(key==='doors'&&top<90){const h=el('.ld-hero',page),b=areaOf(h);before={b:{...b,h:areaOf(el('.ld-sheet',page)).y+26-b.y},f:areaOf(el('.ld-frame',h)),t:areaOf(el('.ld-thing',h))};}
+      lf2.tab=key;
+      state.category='All';input.value=lf2.q='';
+      scroller.scrollTop=0;
+      R.life();
+      phoneHistory(key==='doors');
+      if(was==='doors')pass(key,true,before);
+      else if(key==='doors'){if(before)pass(was,false,before);else pulse(home,[{opacity:.2},{opacity:1}],240);}
+      else {
+        const way=ORDER.indexOf(key)>ORDER.indexOf(was)?1:-1;
+        pulse(el('.ld-hero>.ld-frame .ld-thing',page),[{opacity:0,transform:`translateX(${way*46}px)`},{opacity:1,transform:'none'}],420);
+        pulse(el('.ld-hero>.ld-room',page),[{opacity:.35},{opacity:1}],300);
+        pulse(pane,[{opacity:0,transform:`translateX(${way*18}px)`},{opacity:1,transform:'none'}],320);
       }
-      bar.style.setProperty('--at',clamp(pos,-.12,PLACES.length-.88).toFixed(3));
-    }
-    function clamp(x,a,b){return Math.min(b,Math.max(a,x));}
-
-    // ---- The row of windows: where you are, and the way to every other place.
-    function drawBar() {
-      put(bar,`<i class="lp-ring" aria-hidden="true"></i>`+PLACES.map((p,i)=>`<button type="button" role="tab" data-act="lPlace:${i}" aria-selected="${i===here}" tabindex="${i===here?0:-1}">
-        <img src="${asset('window-'+p.k)}" width="50" height="38" draggable="false" alt=""><span>${tr(...p.name)}</span></button>`).join(''));
-    }
-    bar.addEventListener('keydown',e=>{
-      const step={ArrowLeft:-1,ArrowRight:1}[e.key]||0;
-      if(!step&&e.key!=='Home'&&e.key!=='End')return;
-      e.preventDefault();
-      A.lPlace(e.key==='Home'?0:e.key==='End'?PLACES.length-1:clamp(here+step,0,PLACES.length-1));
-      qsa('[role=tab]',bar)[here].focus({preventScroll:true});
-    });
-    let swap=0;
-    function arrive(i) {
-      if(i===here&&wordLine.dataset.i===String(i))return;
-      here=i;
-      each('[role=tab]',(b,n)=>{b.setAttribute('aria-selected',n===i);b.tabIndex=n===i?0:-1;},bar);
-      name();
-      const tab=PLACES[i].tab;
-      if(tab===lf2.tab)return;
-      lf2.tab=tab;
-      // What lies below the stage changes once the camera has passed the wall.
-      clearTimeout(swap);swap=setTimeout(()=>R.life(),still()?0:180);
-    }
-    function name() {
-      wordLine.dataset.i=here;
-      put(wordLine,`<b>${tr(...PLACES[here].name)}</b><span>${promise(here)}</span>`);
-      root.dataset.place=PLACES[here].k;
-    }
-    A.lPlace=i=>{
-      i=Number(i);
-      if(!PLACES[i])return;
-      if(i!==here)soundFX.cue('tap');
-      if(scroller.scrollTop>4)scroller.scrollTo({top:0,behavior:still()?'instant':'smooth'});
-      stage.go(i);
+      const goal=key==='doors'?el(`.ld-door[data-k="${was}"]`,home):el('[aria-current]',el('.ld-switch',page));
+      if(root.contains(document.activeElement)||document.activeElement===document.body)goal?.focus({preventScroll:true});
     };
-
-    // ---- A finger on the stage: sideways walks to the next place, a tap goes up to the thing.
-    (function touch(){
-      let from=null,walking=false;
-      section.addEventListener('pointerdown',e=>{
-        if(!e.isPrimary||e.button!==0||el('.bs.is-on'))return;
-        from={x:e.clientX,y:e.clientY,id:e.pointerId};walking=false;
-      });
-      section.addEventListener('pointermove',e=>{
-        if(!from||e.pointerId!==from.id)return;
-        const dx=e.clientX-from.x,dy=e.clientY-from.y,scale=section.getBoundingClientRect().width/section.offsetWidth||1;
-        if(!walking){
-          if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.15)return;
-          if(stage.dead){from=null;A.lPlace(clamp(here+(dx<0?1:-1),0,PLACES.length-1));return;}
-          walking=true;section.setPointerCapture(e.pointerId);stage.hold(from.x/scale);
-        }
-        stage.drag(e.clientX/scale);
-      });
-      const end=e=>{if(!from||e.pointerId!==from.id)return;from=null;if(walking){stage.drop();setTimeout(()=>{walking=false;},0);}};
-      section.addEventListener('pointerup',end);section.addEventListener('pointercancel',end);
-      section.addEventListener('click',e=>{
-        if(walking){e.preventDefault();e.stopPropagation();return;}
-        if(e.target.closest('button'))return;
-        const r=section.getBoundingClientRect(),k=section.offsetWidth/r.width||1,[u,v]=stage.unproject((e.clientX-r.left)*k,(e.clientY-r.top)*k);
-        const thing=PLACES[here].things.find(id=>{const [a,b,c,d]=SPOTS[id].box;return u>a-.02&&u<c+.02&&v>b-.015&&v<d+.015;});
-        if(thing)A.lpSee(thing);
-      },true);
-    })();
-
-    root.addEventListener('pointerdown',()=>stage.wake(),{passive:true});
-    // The camera only works while somebody can see it.
-    let covered=false;
-    function sync() {
-      const open=el('.bs.is-on'),close=!!open?.classList.contains('lp-see');
-      root.classList.toggle('lp-near',close&&!open.classList.contains('lp-flatsee'));
-      if(!close&&stage.near)stage.leave();
-      covered=scroller.scrollTop>=edge()-6;
-      stage.show(root.classList.contains('is-active')&&!document.hidden&&!covered&&(!open||close));
-    }
-    new MutationObserver(sync).observe(root,{childList:true,attributes:true,attributeFilter:['class']});
-    document.addEventListener('visibilitychange',sync);
-    // At rest nothing of the next lines may shine through the bar below; the first move upwards brings them in.
-    const rest=()=>root.classList.toggle('lp-rest',scroller.scrollTop<6);
-    rest();
-    scroller.addEventListener('scroll',()=>{if(scroller.scrollTop>=edge()-6!==covered)sync();if(scroller.scrollTop<6!==root.classList.contains('lp-rest'))rest();},{passive:true});
-    mediaQuery.addEventListener('change',()=>{stage.jump(here);sync();});
-    function measure() {
-      const high=scroller.clientHeight,wide=scroller.clientWidth;
-      if(!high||!wide)return;
-      const nav=document.querySelector('.tabbar')?.offsetHeight||60;
-      // Below the picture: the six windows, and on a tall phone also the search field or the partner button.
-      const more=high-nav-156, tall=more/wide>=1.5?more:high-nav-88;
-      section.style.height=Math.round(Math.max(Math.min(tall,wide*1.9),Math.min(wide,high-nav-20),280))+LAP+'px';
-      scroller.style.setProperty('--lp-high',high+'px');
-      const drawn=section.offsetHeight-LAP+(more/wide>=1.5?156:88);
-      root.classList.toggle('lp-short',more/wide<1.5&&high-nav-drawn<34);
-      root.classList.toggle('lp-under',high-nav-drawn<34);         // the next lines begin behind the bar
-      hung.forEach(t=>{t.w=0;});
-      stage.size();
-    }
-    if(typeof ResizeObserver!=='undefined')new ResizeObserver(measure).observe(scroller);
-    else window.addEventListener('resize',measure);
-
-    // From a list the way to a thing leads back up into its place.
-    let walk=0;
-    function toThing(k,open) {
-      const mine=++walk,i=homeOf(k);
-      if(stage.dead){open(false);return;}
-      const begin=()=>{
-        if(mine!==walk||!root.classList.contains('is-active'))return;
-        // The sheet comes when the camera stands there; on a slow phone it does not keep anyone waiting.
-        let there=false;
-        const arrived=()=>{
-          if(there||mine!==walk||!root.classList.contains('is-active'))return;
-          there=true;
-          const panel=open(true);
-          if(!panel)return;
-          const free=root.offsetHeight-el('.bs-panel',panel).offsetHeight;
-          stage.approach(k,{...SPOTS[k],shot:asset('close-'+k)},{top:14+(parseFloat(getComputedStyle(head).paddingTop)||0),bottom:Math.max(150,free-4)});
-        };
-        stage.go(i,arrived);
-        setTimeout(()=>{if(!there&&mine===walk){stage.jump(i);arrived();}},1500);
-      };
-      if(scroller.scrollTop<4){begin();return;}
-      scroller.scrollTo({top:0,behavior:'smooth'});
-      const t0=performance.now();
-      (function wait(){
-        if(mine!==walk)return;
-        if(scroller.scrollTop<4||performance.now()-t0>900){scroller.scrollTop=0;begin();}else requestAnimationFrame(wait);
-      })();
-    }
-    A.lpSee=k=>{if(products[k])A.prod(k);else if(travel[k])toThing(k,()=>booking(k));};
+    // Pressing Life in the tab bar again leads back to the four doors.
+    A.lHome=()=>{if(lf2.tab==='doors')return false;soundFX.cue('back');A.lTab('doors');return true;};
     function track() {
       const service=travel[lf2.tab];
       const pending=service?0:S.pendingAtos;
@@ -6512,68 +6058,270 @@ void main(){
         <button data-act="lfRewards">${coin}<span class="lf-balance"><span>${tr('Pending Rewards','待發放獎勵')}</span><b>${whole(pending)} ATOS</b></span>${icon('chev')}</button>
         <button data-act="${service?'lOrders':'orders'}" aria-label="${service?tr(service.orders,service.zhOrders):tr('My Orders','我的訂單')}">${icon('file-text')}<span>${tr('My Orders','我的訂單')}</span></button></div>`;
     }
+    // Words are looked for in the whole shop, whatever category was open before.
     function filter() {
       const q=lf2.q.normalize('NFKC').toLowerCase().split(/\s+/);
       const data=PRODS.filter(p=>{
-        if (state.category==='Saved' ? !state.saved.has(p.k) : state.category!=='All' && state.category!==SHCAT[p.k]) return false;
-        const str=[p.name, ...titles[p.k], chinese[p.k], SHCAT[p.k],zhOf(SHCAT[p.k])||'', ...PLACES[homeOf(p.k)].name].join(' ').toLowerCase();
+        if (lf2.q ? false : state.category==='Saved' ? !state.saved.has(p.k) : state.category!=='All' && state.category!==SHCAT[p.k]) return false;
+        const str=[p.name, ...titles[p.k], chinese[p.k], SHCAT[p.k],zhOf(SHCAT[p.k])||''].join(' ').toLowerCase();
         return q.every(word=>str.includes(word));
       });
       const key={best:p=>-Number(p.sold.replace(/,/g,'')),reward:p=>-best(p).atos,low:p=>best(p).price,
         for:p=>['s4','s3','s1','p4','p3','s2','p1','p2'].indexOf(p.k)}[state.sort];
       return data.sort((a,b)=>key(a)-key(b));
     }
-    function row(p) {
+    // The first five stand large, one beside the other, for a thumb to swipe through. Everything follows as a list of two.
+    const FRONT=['s4','s3','s1','p4','p3'];
+    function big(p) {
       const o=best(p),way=onTheWay(p.k);
-      return `<article class="lp-row"><button data-act="prod:${p.k}">
-          ${picture(p)}
-          <span class="lp-what"><strong>${title(p)}</strong>
-          <span class="lf-prices"><span class="lf-amount">${usd(o.price)}${p.was?`<s>${usd(p.was)}</s>`:''}</span>${p.off?`<span class="lp-off">−${p.off}%</span>`:localPrice(o)}</span>
-          <span class="lp-gain"><span class="lf-reward">${coin}+${whole(o.atos)} ATOS</span><span class="lf-force">+${o.force} ${tr('Force','原力')}</span></span>
-          <small>${way?tr('On the way','配送中'):tr('In ','位於「')+inPlace(p.k)+tr('','」')}</small></span>
-        </button>${heart(p)}</article>`;
+      return `<article class="sd-card"><button type="button" data-act="prod:${p.k}">
+          <img src="${close(p)}" alt="" draggable="false"><span class="sd-foot"><strong>${title(p)}</strong>
+          <span class="sd-money"><span class="lf-amount">${usd(o.price)}${p.was?`<s>${usd(p.was)}</s>`:''}</span>${localPrice(o)}</span>
+          <span class="sd-gain">${way?icon('package',true)+`<b>${tr('On The Way','配送中')}</b>`:`${coin}<b>+${whole(o.atos)} ATOS</b>`}</span></span></button>${heart(p)}</article>`;
+    }
+    function tile(p) {
+      const o=best(p),way=onTheWay(p.k);
+      return `<article class="sg"><button type="button" data-act="prod:${p.k}"><span class="sg-pic">${picture(p)}${p.off?`<span class="lp-off">−${p.off}%</span>`:''}</span>
+          <strong>${title(p)}</strong><span class="lf-amount">${usd(o.price)}${p.was?`<s>${usd(p.was)}</s>`:''}</span>
+          <span class="lf-reward">${coin}+${whole(o.atos)} ATOS</span><small>${way?tr('On The Way','配送中'):o.sold+' '+tr('sold','已售')}</small></button>${heart(p)}</article>`;
     }
     function shopResults() {
       const items=filter(), all=state.category==='All', home=!lf2.q&&all;
-      const heading=state.category==='Saved'?tr('Saved','已收藏'):!all?state.category:lf2.q?tr('Search Results','搜尋結果'):tr('Everything In One List','所有商品');
-      const noItems=lf2.q?['Nothing found','Try another word, or search on the partner store.']:
-        state.category==='Saved'?['Nothing saved yet','Tap the heart on a product to keep it here.']:
-        ['More on the partner store',tr('This category is available on AliExpress. There are no sample products here.','此分類可在 AliExpress 瀏覽，目前沒有示範商品。')];
+      const heading=lf2.q?tr('Search Results','搜尋結果'):state.category==='Saved'?tr('Saved','已收藏'):!all?state.category:tr('All Products','全部商品');
+      const noItems=lf2.q?[tr('Nothing Found','找不到結果'),'Try another word, or search on the partner store.']:
+        state.category==='Saved'?[tr('Nothing Saved Yet','尚未收藏任何商品'),'Tap the heart on a product to keep it here.']:
+        [tr('More On The Partner Store','更多商品請至合作商店'),tr('This category is available on AliExpress. There are no sample products here.','此分類可在 AliExpress 瀏覽，目前沒有示範商品。')];
       const controls=`<div class="lf-row"><h3>${heading}</h3>
         ${items.length?tap('lfSort','lf-sort',tr('Sort products','商品排序'),sortIcon+'<span>'+(state.sort==='for'?tr('Sort','排序'):sortLabels[state.sort])+'</span>'+icon('caret-down')):''}</div>`;
-      const reset=!all&&items.length?`<button data-act="lfAll" class="lf-reset">${icon('chev')}<span>${tr('All products','全部商品')}</span></button>`:'';
-      return `${home?track():''}
+      const reset=!all&&!lf2.q&&items.length?`<button data-act="lfAll" class="lf-reset">${icon('chev')}<span>${tr('All Products','全部商品')}</span></button>`:'';
+      return `${home?`<div class="lf-row"><h3>${tr('Top Picks','精選商品')}</h3></div><div class="sd" role="group" aria-label="${tr('Top Picks','精選商品')}">${FRONT.map(k=>big(products[k])).join('')}</div>`:''}
         ${reset}${controls}
-        <div class="lp-rows" data-role="shfeed">${items.map(row).join('')}</div>
+        <div class="sg-all" data-role="shfeed">${items.map(tile).join('')}</div>
         ${!items.length?`<div class="lf-blank">${empty(lf2.q?'search':state.category==='Saved'?'heart':'storefront',...noItems)}
-          <button data-act="lfAll" class="btn btn-soft btn-sm">Show all products</button></div>`:''}`;
+          <button data-act="lfAll" class="btn btn-soft btn-sm">${tr('Show All Products','顯示全部商品')}</button></div>`:''}
+        ${home?track():''}`;
     }
     function guideTitle() {
-      return tr(...({
+      return tr(...({doors:['How ATOSHI Life Works','ATOSHI 生活使用說明'],
         shop:['How Shop Rewards Work','購物獎勵說明'],flights:['Flight Rewards','機票獎勵'],
         hotels:['Hotel Rewards','飯店獎勵'],cars:['Car Rental Rewards','租車獎勵']
       })[lf2.tab]);
     }
     A.lfRewards=A.lfGuide=()=>{
       const key=lf2.tab,t=travel[key],shop=!t;
-      const path=shop?[
-        [tr('Start in ATOSHI Life','從 ATOSHI 生活開始'),tr('Open an item here, then pay on AliExpress.','從這裡開啟商品，再前往 AliExpress 付款。')],
-        [tr('Check your order','查看訂單'),tr('Once AliExpress confirms the order, your rewards show as pending.','AliExpress 確認訂單後，獎勵會顯示為待發放。')],
-        [tr('Receive ATOS and Force','獲得 ATOS 和原力'),tr('Eligible rewards unlock when the order protection period ends.','訂單保障期結束後，符合資格的獎勵即可解鎖。')]
+      const path=key==='doors'?[
+        [tr('Choose What You Need','選擇您需要的服務'),tr('Shop, Flights, Hotels or Cars. Always start here, so your order is linked to ATOSHI.','購物、機票、飯店或租車。請從這裡開始，訂單才會連結至 ATOSHI。')],
+        [tr('Pay On The Partner Site','在合作網站付款'),tr('You buy on AliExpress. You book on Trip.com, Agoda or Hotels.com.','購物在 AliExpress，預訂在 Trip.com、Agoda 或 Hotels.com。')],
+        [tr('Receive ATOS And Force','獲得 ATOS 和原力'),tr('Shopping rewards unlock when the order protection period ends. Travel rewards unlock around the 20th of the month after your trip.','購物獎勵在訂單保障期結束後解鎖，旅行獎勵約在行程次月 20 日解鎖。')]
+      ]:shop?[
+        [tr('Start In ATOSHI Life','從 ATOSHI 生活開始'),tr('Open an item here, then pay on AliExpress.','從這裡開啟商品，再前往 AliExpress 付款。')],
+        [tr('Check Your Order','查看訂單'),tr('Once AliExpress confirms the order, your rewards show as pending.','AliExpress 確認訂單後，獎勵會顯示為待發放。')],
+        [tr('Receive ATOS And Force','獲得 ATOS 和原力'),tr('Eligible rewards unlock when the order protection period ends.','訂單保障期結束後，符合資格的獎勵即可解鎖。')]
       ]:[
-        [tr('Book through ','透過合作夥伴預訂：')+lf2.partner[key],tr('Start in Life to link your account. The partner handles payment and confirms availability.','從這裡進入以連結帳戶。合作夥伴會收取費用並確認預訂。')],
-        [tr('Check your booking','查看預訂'),tr('Booking details sync with ATOSHI every Friday.','每週五同步預訂資料至 ATOSHI。')],
-        [tr(...t.when),tr('Eligible ATOS and Force unlock around the 20th of the following month.','符合資格的 ATOS 和原力約在次月 20 日解鎖。')]
+        [tr('Book Through ','透過合作夥伴預訂：')+lf2.partner[key],tr('Start in Life to link your account. The partner handles payment and confirms availability.','從這裡進入以連結帳戶。合作夥伴會收取費用並確認預訂。')],
+        [tr('Check Your Booking','查看預訂'),tr('Booking details sync with ATOSHI every Friday.','每週五同步預訂資料至 ATOSHI。')],
+        [tr(...t.step),tr('Eligible ATOS and Force unlock around the 20th of the following month.','符合資格的 ATOS 和原力約在次月 20 日解鎖。')]
       ];
       const headline=guideTitle();
       modal(headline,`<div class="lf-guide-top">
         <small>ATOSHI ${tr('Life','生活')}</small><strong>${headline}</strong>
-        <div class="lf-prize" aria-hidden="true"><img src="${asset(key)}" alt="">${coin}${coin}</div></div>
+        <div class="lf-prize" aria-hidden="true"><img src="${asset(t?key:'shop')}" alt="">${coin}${coin}</div></div>
         <ol class="lf-milestones">${path.map(([label,desc],i)=>`<li style="--i:${i}"><i>${i+1}</i><div><b>${label}</b><p>${desc}</p></div></li>`).join('')}</ol>
         ${totals(shop?S.pendingAtos:0)}`,
         [[shop?tr('My Orders','我的訂單'):tr(t.orders,t.zhOrders),'btn-primary',shop?A.orders:A.lOrders]],'lf-guide');
     };
 
+    // ---- One trip for flights, hotels and cars: the city and the days chosen on one page are there on the next.
+    const CITIES=[
+      ['KHI','Karachi','喀拉蚩','Jinnah International','真納國際機場'],['LHE','Lahore','拉合爾','Allama Iqbal International','阿拉瑪伊克巴勒國際機場'],
+      ['ISB','Islamabad','伊斯蘭瑪巴德','Islamabad International','伊斯蘭瑪巴德國際機場'],['CGK','Jakarta','雅加達','Soekarno-Hatta','蘇加諾哈達國際機場'],
+      ['DPS','Bali','峇里島','Ngurah Rai','伍拉賴國際機場'],['SIN','Singapore','新加坡','Changi','樟宜機場'],
+      ['LOS','Lagos','拉哥斯','Murtala Muhammed','穆爾塔拉穆罕默德國際機場'],['ABV','Abuja','阿布加','Nnamdi Azikiwe','納姆迪阿齊基韋國際機場'],
+      ['JFK','New York','紐約','John F. Kennedy','甘迺迪國際機場'],['LAX','Los Angeles','洛杉磯','Los Angeles International','洛杉磯國際機場'],
+      ['DXB','Dubai','杜拜','Dubai International','杜拜國際機場'],['DOH','Doha','杜哈','Hamad International','哈馬德國際機場'],
+      ['JED','Jeddah','吉達','King Abdulaziz International','阿卜杜勒阿齊茲國王國際機場'],['IST','Istanbul','伊斯坦堡','Istanbul Airport','伊斯坦堡機場'],
+      ['CAI','Cairo','開羅','Cairo International','開羅國際機場'],['NBO','Nairobi','奈洛比','Jomo Kenyatta International','喬莫甘耶達國際機場'],
+      ['LHR','London','倫敦','Heathrow','希斯洛機場'],['CDG','Paris','巴黎','Charles De Gaulle','戴高樂機場'],
+      ['KUL','Kuala Lumpur','吉隆坡','Kuala Lumpur International','吉隆坡國際機場'],['BKK','Bangkok','曼谷','Suvarnabhumi','蘇凡納布機場'],
+      ['HKG','Hong Kong','香港','Hong Kong International','香港國際機場'],['TPE','Taipei','台北','Taoyuan International','桃園國際機場'],
+      ['NRT','Tokyo','東京','Narita International','成田國際機場'],['ICN','Seoul','首爾','Incheon International','仁川國際機場'],
+      ['SYD','Sydney','雪梨','Kingsford Smith','金斯福德史密斯機場']
+    ];
+    const HOME_CITY={PK:'KHI',ID:'CGK',SG:'SIN',US:'JFK',NG:'LOS'};
+    const cityOf=code=>CITIES.find(c=>c[0]===code), cityName=code=>{const c=cityOf(code);return tr(c[1],c[2]);};
+    // Days are counted as whole numbers, so no time zone and no change of the clock can move a date.
+    const DAY=864e5, dayNo=(y,m,d)=>Date.UTC(y,m,d)/DAY, dateOf=n=>new Date(n*DAY);
+    const today=()=>{const d=new Date();return dayNo(d.getFullYear(),d.getMonth(),d.getDate());};
+    const WEEK=[['Mon','一'],['Tue','二'],['Wed','三'],['Thu','四'],['Fri','五'],['Sat','六'],['Sun','日']];
+    const MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const weekday=n=>(dateOf(n).getUTCDay()+6)%7;
+    const dayText=n=>{const d=dateOf(n);return tr(`${d.getUTCDate()} ${MONTH[d.getUTCMonth()].slice(0,3)}`,`${d.getUTCMonth()+1}月${d.getUTCDate()}日`);};
+    const weekText=n=>tr(WEEK[weekday(n)][0],'週'+WEEK[weekday(n)][1]);
+    const dateText=n=>tr(`${weekText(n)}, ${dayText(n)}`,`${dayText(n)} ${weekText(n)}`);
+    const LAST=360;                                       // so many days ahead can be chosen
+    const trip={from:'',to:'DXB',city:'',out:0,back:0,oneWay:false,people:1,guests:2};
+    function planned() {
+      const now=today();
+      // The first suggestion: a Friday at least ten days ahead, for four nights.
+      if(!trip.out){trip.out=now+10;while(weekday(trip.out)!==4)trip.out++;trip.back=trip.out+4;}
+      if(trip.out<now){trip.out=now+1;trip.back=Math.max(trip.back,now+2);}
+      // Another country moves the home airport: nobody flies to the city they start from.
+      if(trip.to===fromCity())trip.to=trip.to==='DXB'?'SIN':'DXB';
+      return trip;
+    }
+    const fromCity=()=>trip.from||HOME_CITY[lf2.country];
+    // Hotels and cars are looked for where the flight lands, unless a city was chosen that is no flight away.
+    const cityFor=key=>key==='flights'?trip.to:trip.city||trip.to;
+    const backFor=key=>Math.max(trip.back,trip.out+(key==='flights'?0:1));
+    const lengthText=key=>{
+      const n=backFor(key)-trip.out;
+      return !n?tr('Same Day','當天來回'):key==='hotels'?tr(`${n} ${n===1?'Night':'Nights'}`,`${n} 晚`):tr(`${n} ${n===1?'Day':'Days'}`,`${n} 天`);
+    };
+    const peopleText=key=>key==='hotels'?tr(`${trip.guests} ${trip.guests===1?'Guest':'Guests'}`,`${trip.guests} 位住客`):tr(`${trip.people} ${trip.people===1?'Traveller':'Travellers'}`,`${trip.people} 位旅客`);
+    const swapIcon='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4" transform="translate(0 -.5)"/></svg>';
+
+    // The booking form is a ticket: where, the tear line, when and who, one button.
+    function ticket(key) {
+      const t=planned(), from=fromCity(), names={flights:[tr('Depart','出發'),tr('Return','回程')],hotels:[tr('Check-In','入住'),tr('Check-Out','退房')],cars:[tr('Pick-Up','取車'),tr('Return','還車')]}[key];
+      const air=key==='flights', one=air&&t.oneWay;
+      const place=(end,code,label)=>`<button type="button" class="tk-place" data-act="lCity:${end}" aria-haspopup="dialog" aria-label="${label}, ${cityName(code)}"><small>${label}</small><b>${code}</b><span>${cityName(code)}</span></button>`;
+      const top=air?`<div class="tk-mode" role="group" aria-label="${tr('Kind of ticket','機票類型')}"><button type="button" data-act="lWay:0" ${active(one,false)}>${tr('Round Trip','來回')}</button><button type="button" data-act="lWay:1" ${active(one,true)}>${tr('One Way','單程')}</button></div>
+        <div class="tk-route">${place('from',from,tr('From','出發地'))}<i class="tk-air" aria-hidden="true"></i><button type="button" class="tk-swap" data-act="lSwap" aria-label="${tr('Swap From and To','對調出發地與目的地')}">${swapIcon}</button>${place('to',t.to,tr('To','目的地'))}</div>`:
+        `<button type="button" class="tk-city" data-act="lCity:to" aria-haspopup="dialog"><span><small>${key==='cars'?tr('Pick-Up City','取車城市'):tr('City','城市')}</small><b>${cityName(cityFor(key))}</b></span>${icon('caret-down')}</button>`;
+      return `<section class="tk tk-${key}" aria-label="${tr(...travel[key].action)}">
+        <div class="tk-top">${top}</div><i class="tk-cut" aria-hidden="true"></i>
+        <div class="tk-low"><button type="button" class="tk-days" data-act="lDates" aria-haspopup="dialog">
+            <span><small>${names[0]}</small><b>${dayText(t.out)}</b><em>${weekText(t.out)}</em></span>
+            ${one?`<i class="tk-one">${icon('calendar-check')}</i>`:`<i><u>${lengthText(key)}</u></i><span><small>${names[1]}</small><b>${dayText(backFor(key))}</b><em>${weekText(backFor(key))}</em></span>`}</button>
+          ${key==='cars'?'':`<div class="tk-who"><span aria-live="polite">${icon(key==='hotels'?'bed':'user')}<b>${peopleText(key)}</b></span><div class="lf-step">
+            <button type="button" data-act="lPeople:-1" aria-label="${key==='hotels'?tr('One guest less','減少一位住客'):tr('One traveller less','減少一位旅客')}" ${(key==='hotels'?t.guests:t.people)<2?'disabled':''}>−</button>
+            <button type="button" data-act="lPeople:1" aria-label="${key==='hotels'?tr('One guest more','增加一位住客'):tr('One traveller more','增加一位旅客')}" ${(key==='hotels'?t.guests:t.people)>8?'disabled':''}>+</button></div></div>`}
+          ${partnerChoice(key)}
+          <button type="button" class="lf-next" data-act="lGo">${goOn(key)}</button></div></section>`;
+    }
+    // Only the ticket is drawn again after a change; the pressed button keeps the focus.
+    function redraw(focus) {
+      const old=el('.tk',pane);
+      if(!old)return;
+      old.outerHTML=ticket(lf2.tab);
+      const now=el('.tk',pane);
+      paint(now);
+      if(focus)el(focus,now)?.focus({preventScroll:true});
+      return now;
+    }
+    A.lWay=v=>{trip.oneWay=v==='1';redraw(`[data-act="lWay:${v}"]`);};
+    A.lSwap=()=>{
+      const a=fromCity();trip.from=trip.to;trip.to=a;trip.city='';
+      const now=redraw('.tk-swap');
+      soundFX.cue('tap');
+      const [l,r]=qsa('.tk-place',now);
+      pulse(l,[{transform:'translateX(60px)',opacity:.2},{transform:'none',opacity:1}],320);
+      pulse(r,[{transform:'translateX(-60px)',opacity:.2},{transform:'none',opacity:1}],320);
+      pulse(el('.tk-swap .ic',now),[{transform:'rotate(-180deg)'},{transform:'none'}],320);
+    };
+    A.lPeople=v=>{
+      const k=lf2.tab==='hotels'?'guests':'people';
+      trip[k]=Math.min(9,Math.max(1,trip[k]+Number(v)));
+      const now=redraw(`[data-act="lPeople:${v}"]:not(:disabled)`);
+      pulse(el('.tk-who b',now),[{transform:'scale(.92)'},{transform:'none'}],170);
+    };
+
+    // ---- Which city
+    A.lCity=end=>{
+      const air=lf2.tab==='flights', now=end==='from'?fromCity():cityFor(lf2.tab);
+      const name=end==='from'?tr('Where From?','從哪裡出發？'):air?tr('Where To?','要去哪裡？'):lf2.tab==='cars'?tr('Pick-Up City','取車城市'):tr('Which City?','哪個城市？');
+      const panel=modal(name,`<label class="tk-find">${icon('search')}<input type="search" autocomplete="off" enterkeyhint="done" placeholder="${air?tr('City Or Airport','城市或機場'):tr('Search A City','搜尋城市')}" aria-label="${air?tr('City or airport','城市或機場'):tr('Search a city','搜尋城市')}"></label>
+        <div class="tk-cities" role="listbox" aria-label="${name}" data-notr>${CITIES.map(c=>`<button type="button" role="option" data-city="${c[0]}" aria-selected="${c[0]===now}">
+          <span><b>${tr(c[1],c[2])}</b>${air?`<small>${tr(c[3],c[4])}</small>`:''}</span>${air?`<i>${c[0]}</i>`:c[0]===now?icon('check-circle',true):''}</button>`).join('')}</div>
+        <p class="tk-none" hidden>${tr('No city found. Try another name.','找不到城市，請試試其他名稱。')}</p>`,[],'tk-sheet');
+      const field=el('.tk-find input',panel), list=el('.tk-cities',panel);
+      field.addEventListener('input',()=>{
+        const q=field.value.normalize('NFKC').trim().toLowerCase();let n=0;
+        each('[data-city]',(b,i)=>{const on=CITIES[i].join(' ').toLowerCase().includes(q);b.hidden=!on;n+=on;},list);
+        el('.tk-none',panel).hidden=n>0;
+      });
+      field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qsa('[data-city]',list).find(b=>!b.hidden)?.click();}});
+      list.addEventListener('click',e=>{
+        const b=e.target.closest('[data-city]');
+        if(!b)return;
+        e.stopPropagation();
+        const code=b.dataset.city,a=fromCity(),z=trip.to;
+        if(end==='from'){if(code===z)trip.to=a;trip.from=code;}
+        else if(air){if(code===a)trip.from=z;trip.to=code;trip.city='';}
+        else if(code===a)trip.city=code;                     // a room or a car at home: the flight still goes away
+        else{trip.to=code;trip.city='';}
+        panel.close();
+        const now=redraw(`[data-act="lCity:${end}"]`);
+        pulse(el(`[data-act="lCity:${end}"] b`,now),[{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}],260);
+      });
+      el('[aria-selected=true]',list)?.scrollIntoView({block:'center'});
+      el('.bs-panel',panel).scrollTop=0;
+    };
+
+    // ---- Which days. The first press is the beginning, the second the end; a day before the beginning starts again.
+    A.lDates=()=>{
+      const key=lf2.tab, one=key==='flights'&&trip.oneWay, first=today(), least=key==='cars'?1:key==='hotels'?1:0;
+      const words={flights:[tr('Depart','出發'),tr('Return','回程')],hotels:[tr('Check-In','入住'),tr('Check-Out','退房')],cars:[tr('Pick-Up','取車'),tr('Return','還車')]}[key];
+      let a=trip.out,b=one?null:backFor(key),d=dateOf(a),year=d.getUTCFullYear(),month=d.getUTCMonth(),at=a;
+      const label=()=>one||b!==null?tr('Done','完成'):tr(`Choose ${words[1]}`,`選擇${words[1]}日期`);
+      const panel=modal(one?tr('Departure Date','出發日期'):tr('Your Dates','您的日期'),`<div class="tk-picked" data-notr aria-live="polite"></div><div class="tk-cal" data-notr></div>`,
+        [[label(),'btn-primary',sheet=>{if(b===null&&!one)return;trip.out=a;if(!one)trip.back=b;else if(trip.back<=a)trip.back=a+4;sheet.close();redraw('.tk-days');},true]],'tk-sheet tk-when');
+      const box=el('.tk-cal',panel), sum=el('.tk-picked',panel), ok=el('.bs-actions button',panel);
+      const limit=first+LAST;
+      function draw(focus) {
+        const start=dayNo(year,month,1),count=new Date(Date.UTC(year,month+1,0)).getUTCDate(),lead=weekday(start);
+        if(at<start||at>=start+count)at=Math.max(first,start);
+        let cells='<i></i>'.repeat(lead);
+        for(let n=start;n<start+count;n++){
+          const off=n<first||n>limit,edge=n===a||n===b,inside=b!==null&&n>a&&n<b;
+          cells+=`<button type="button" data-day="${n}" ${off?'disabled':''} tabindex="${n===at&&!off?0:-1}" aria-pressed="${edge}" class="${[inside&&'is-in',n===a&&'is-a',n===a&&b!==null&&b!==a&&'is-run',n===b&&'is-b',n===first&&'is-now'].filter(Boolean).join(' ')}" aria-label="${dateText(n)}"><span>${n-start+1}</span></button>`;
+        }
+        const f=dateOf(first),z=dateOf(limit),now=year*12+month;
+        put(box,`<div class="tk-month"><button type="button" data-month="-1" aria-label="${tr('Previous month','上個月')}" ${now<=f.getUTCFullYear()*12+f.getUTCMonth()?'disabled':''}>${icon('chev')}</button><strong aria-live="polite">${tr(`${MONTH[month]} ${year}`,`${year}年${month+1}月`)}</strong>
+          <button type="button" data-month="1" aria-label="${tr('Next month','下個月')}" ${now>=z.getUTCFullYear()*12+z.getUTCMonth()?'disabled':''}>${icon('chev')}</button></div>
+          <div class="tk-week" aria-hidden="true">${WEEK.map(w=>`<span>${tr(...w)}</span>`).join('')}</div><div class="tk-grid">${cells}</div>`);
+        sum.innerHTML=`<span class="${b===null&&!one?'':'is-set'}"><small>${words[0]}</small><b>${dateText(a)}</b></span>${one?'':`<span class="${b===null?'is-open':'is-set'}"><small>${words[1]}</small><b>${b===null?tr('Choose A Day','請選擇'):dateText(b)}</b></span>`}`;
+        ok.textContent=b!==null&&!one?`${tr('Done','完成')} · ${key==='hotels'?tr(`${b-a} ${b-a===1?'Night':'Nights'}`,`${b-a} 晚`):b===a?tr('Same Day','當天來回'):tr(`${b-a} ${b-a===1?'Day':'Days'}`,`${b-a} 天`)}`:label();
+        ok.disabled=b===null&&!one;
+        if(focus)el(`[data-day="${at}"]`,box)?.focus({preventScroll:true});
+      }
+      const turn=(by,focus)=>{
+        const m=year*12+month+by;year=Math.floor(m/12);month=m-year*12;draw(focus);
+        pulse(el('.tk-grid',box),[{opacity:.1,transform:`translateX(${by*24}px)`},{opacity:1,transform:'none'}],260);
+      };
+      box.addEventListener('click',e=>{
+        e.stopPropagation();
+        const m=e.target.closest('[data-month]'),c=e.target.closest('[data-day]');
+        if(m){const by=Number(m.dataset.month);turn(by);(el(`[data-month="${by}"]:not(:disabled)`,box)||el('[data-month]:not(:disabled)',box))?.focus({preventScroll:true});return;}
+        if(!c)return;
+        const n=Number(c.dataset.day);at=n;
+        if(one){a=n;}
+        else if(b!==null||n<a+least){a=n;b=null;}
+        else b=n;
+        draw(true);
+      });
+      box.addEventListener('keydown',e=>{
+        if(!e.target.closest('[data-day]'))return;
+        const by={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+        if(!by)return;
+        e.preventDefault();
+        at=Math.min(limit,Math.max(first,at+by));
+        const d=dateOf(at);
+        if(d.getUTCMonth()!==month||d.getUTCFullYear()!==year){year=d.getUTCFullYear();month=d.getUTCMonth();}
+        draw(true);
+      });
+      // A finger drawn sideways turns the page.
+      let x=null;
+      box.addEventListener('pointerdown',e=>{x=e.clientX;});
+      box.addEventListener('pointerup',e=>{const by=x===null?0:e.clientX-x;x=null;if(Math.abs(by)>56)el(`[data-month="${by<0?1:-1}"]:not(:disabled)`,box)?.click();});
+      draw();
+    };
+    // What the partner is asked for, in one look: the same trip as on the ticket.
+    function tripLine(key) {
+      const t=planned(),one=key==='flights'&&t.oneWay,a=cityName(fromCity()),z=cityName(cityFor(key));
+      const days=one?dateText(t.out):`${dateText(t.out)} – ${dateText(backFor(key))}`;
+      return `<div class="tk-sum" data-notr><b>${key==='flights'?tr(`${a} To ${z}`,`${a} → ${z}`):z}</b><span>${days}${key==='cars'?`, ${lengthText(key)}`:key==='hotels'?`, ${lengthText(key)}`:''}</span>${key==='cars'?'':`<span>${peopleText(key)}</span>`}</div>`;
+    }
     function timeline(rows) {
       return '<ol class="lf-path">'+rows.map(([symbol,caption])=>`<li><i>${icon(symbol)}</i><span>${caption}</span></li>`).join('')+'</ol>';
     }
@@ -6591,18 +6339,14 @@ void main(){
         <li><i>2</i><div><b>${tr(...t.step)}</b><p>${tr('Your booking shows in My Orders. It syncs every Friday.','預訂會顯示在「我的訂單」，每週五同步。')}</p></div></li>
         <li class="lp-pay"><i>${coin}</i><div><b>${tr('Receive ATOS And Force','獲得 ATOS 和原力')}</b><p>${tr(...t.timing)}</p></div></li></ol>`;
     }
-    const goOn=key=>`<span>${tr('Continue With ','前往 ')}<span data-lf-partner>${lf2.partner[key]}</span></span>${icon('arrow-right')}`;
+    const goOn=key=>`<span>${tr('Search On ','前往 ')}<span data-lf-partner>${lf2.partner[key]}</span>${tr('',' 搜尋')}</span>${icon('arrow-right')}`;
     function travelPage(key) {
-      return `<div class="lf-travel lf-trip-${key}">
-        <button class="lf-next" data-act="lGo">${goOn(key)}</button>
-        <section class="lf-book"><h3>${tr(...travel[key].action)}</h3>${partnerChoice(key)}${steps(key)}</section>
+      return `<div class="lf-travel lf-trip-${key}">${ticket(key)}
+        <section class="lf-book"><h3>${tr('How You Earn','如何賺取獎勵')}</h3>${steps(key)}</section>
         ${track()}
         <button class="lf-more-guide" data-act="lfGuide">
           ${icon('gift')}<span>${tr('When Rewards Arrive','獎勵發放時間')}</span>${icon('chev')}</button>
         </div>`;
-    }
-    function booking(key) {
-      return modal(tr(...travel[key].action),partnerChoice(key)+steps(key),[[goOn(key),'btn-primary',()=>A.lGo(),true]],'lp-see lp-trip');
     }
     function totals(atos) {
       return `<div class="lf-totals"><span><span>${tr('My Order Rewards','我的訂單獎勵')}</span><b>${whole(atos)} ATOS</b></span>
@@ -6616,8 +6360,8 @@ void main(){
     };
     A.lGo = ()=>{
       const partner=lf2.partner[lf2.tab], t=travel[lf2.tab];
-      modal(tr('Continue With ','前往 ')+partner,
-        `<div class="lf-callout">${icon('info')}<span>${tr('This is a booking preview. It won’t open the partner site or make a reservation.','這是預訂示範，不會開啟合作網站或建立預訂。')}</span></div>
+      modal(tr('Search On ','前往 ')+partner+tr('',' 搜尋'),
+        `${tripLine(lf2.tab)}<div class="lf-callout">${icon('info')}<span>${tr('This is a booking preview. It won’t open the partner site or make a reservation.','這是預訂示範，不會開啟合作網站或建立預訂。')}</span></div>
           ${timeline([['shield',tr('A private reference links eligible bookings to your ATOSHI account.','專用識別碼會將符合資格的預訂連結到您的 ATOSHI 帳戶。')],
           ['file-text',tr('Search, book and pay on ','搜尋、預訂及付款請前往 ')+partner+tr('.','。')],
           ['gift',tr(...t.when)+tr(' to qualify for rewards.','後即可取得獎勵資格。')]])}`,[['Got it','btn-primary']]);
@@ -6638,7 +6382,7 @@ void main(){
       el('.lf-clear',search).hidden=!input.value;
       clearTimeout(typing);typing=setTimeout(results,ms,true);
     }
-    // The list begins where the stage ends; the search field then stands at the top edge.
+    // The list begins below the picture and the switch; the search field then stands at the top edge.
     const toList=()=>{const y=listTop();if(Math.abs(scroller.scrollTop-y)>1&&scroller.scrollTop<y)scroller.scrollTop=y;};
     function revealSearch() {
       toList();
@@ -6659,11 +6403,10 @@ void main(){
       header(); results(); scroller.scrollTop=listTop();
     };
     A.lCat=A.shCat;
-    // Search, categories and the saved list belong to the shop: from a travel place the camera returns there first.
+    // Search, categories and the saved list belong to the shop.
     function toShop() {
       if(lf2.tab==='shop')return;
-      stage.jump(0);
-      lf2.tab='shop';state.category='All';R.life();
+      lf2.tab='shop';state.category='All';R.life();phoneHistory();
     }
     function choices(action,rows,value) {
       return `<div class="lf-options">${rows.map(([k,name,ic,desc])=>
@@ -6753,11 +6496,9 @@ void main(){
 
     // Rendered turntable frames are decoded on demand only in the viewer.
     const frames=[];
-    function viewer(panel,p,scene) {
+    function viewer(panel,p) {
       const gallery=el('.lf-gallery',panel), stand=el('.lf-view',gallery), photo=el('.lf-model',stand), turn=el('.lf-rotate',gallery);
-      let frame=0,start=null,mode=scene?'room':'close';
-      // In the room the other pictures take the room's place above the sheet; the sheet itself stays as it is.
-      if(scene)panel.insertBefore(gallery,el('.bs-panel',panel));
+      let frame=0,start=null,mode='close';
       const src=i=>assetAt('life/orbit/'+String(i).padStart(2,'0')+'.webp');
       function load(i) {
         if (!frames[i]) {
@@ -6795,8 +6536,6 @@ void main(){
       each('[data-picture]',b=>b.addEventListener('click',()=>{
         mode=b.dataset.picture;
         each('[data-picture]',s=>s.setAttribute('aria-pressed',s===b),panel);
-        gallery.hidden=mode==='room';
-        if(scene)gallery.style.bottom=el('.bs-panel',panel).offsetHeight-28+'px';
         gallery.dataset.mode=mode;
         const spin=mode==='turn';
         if(turn)turn.hidden=!spin;
@@ -6805,21 +6544,21 @@ void main(){
         stand.setAttribute('aria-label',spin?tr('Product angle','商品角度'):b.textContent.trim());
         if(spin){stand.setAttribute('aria-valuemin',0);stand.setAttribute('aria-valuemax',345);rotate(frame);for(let i=0;i<24;i++)load(i);}
         else for(const a of ['valuemin','valuemax','valuenow','valuetext'])stand.removeAttribute('aria-'+a);
-        if(mode!=='room'&&!spin)photo.src=mode==='source'?TH['l_'+p.k]:close(p);
+        if(!spin)photo.src=mode==='source'?TH['l_'+p.k]:close(p);
         pulse(photo,[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}]);
-        if(!scene)el('.bs-panel',panel).scrollTo({top:0,behavior:'instant'});
+        el('.bs-panel',panel).scrollTo({top:0,behavior:'instant'});
       }),panel);
     }
     // The close-up is square and its window is wide: it shows the part in which the thing stands.
-    const middle=k=>{const {box:[,a,,b],crop:[,c,,d]}=SPOTS[k],y=((a+b)/2-c)/(d-c);return Math.round(Math.min(1,Math.max(0,(y-.35)/.3))*100);};
-    function product(p,scene) {
+    const middle=k=>k==='p1'?37:50;
+    function product(p) {
       const offers=offersOf(p), spin=p.k==='s3';
       let pick=0;
-      const views=[scene?['room',tr('In The Room','實景')]:['close',tr('Close Up','近照')],spin&&['turn','360°'],['source',tr('Listing Photo','商品原圖')]].filter(Boolean);
+      const views=[['close',tr('Close Up','近照')],spin&&['turn','360°'],['source',tr('Listing Photo','商品原圖')]].filter(Boolean);
       const rate=o=>o.offer?[200,.56]:[175,.49];
       const html=`<div class="lf-media" role="group" aria-label="${tr('Picture','圖片')}">${views.map(([k,name],i)=>`<button type="button" data-picture="${k}" aria-pressed="${!i}">${k==='turn'?spinIcon:''}${name}</button>`).join('')}</div>
-        <div class="lf-gallery" data-mode="${views[0][0]}" ${scene?'hidden':''}>
-          <div class="lf-view" role="img" aria-label="${title(p)}"><img class="lf-model" src="${scene?'':close(p)}" style="object-position:50% ${middle(p.k)}%" alt="" draggable="false"></div>
+        <div class="lf-gallery" data-mode="close">
+          <div class="lf-view" role="img" aria-label="${title(p)}"><img class="lf-model" src="${close(p)}" style="object-position:50% ${middle(p.k)}%" alt="" draggable="false"></div>
           ${spin?`<div class="lf-rotate" hidden><button type="button" data-turn="-1" aria-label="${tr('Rotate left','向左旋轉')}">${icon('chev')}</button>
           ${spinIcon}${tr('Drag to rotate','拖曳旋轉')}<button type="button" data-turn="1" aria-label="${tr('Rotate right','向右旋轉')}">${icon('chev')}</button></div>`:''}</div>
         <p class="lp-name">${tr(p.name,chinese[p.k])}</p>
@@ -6843,7 +6582,7 @@ void main(){
         <p class="lp-why" hidden data-notr></p>
         <p>${tr('Sample order only. No payment or purchase on AliExpress.','僅為示範訂單，不會扣款或在 AliExpress 上購買。')}</p>`;
       const label=tr('Place Sample Order','建立示範訂單');
-      const panel=modal(title(p),html,[[label,'btn-earn',submit,true]],'lf-product lp-see'+(scene?'':' lp-flatsee'));
+      const panel=modal(title(p),html,[[label,'btn-earn',submit,true]],'lf-product');
       el('.bs-panel',panel).insertAdjacentHTML('beforeend',heart(p));
       paint(el('.lf-heart',panel));
       const field=el('.lf-step input',panel), less=el('[data-step="-1"]',panel), more=el('[data-step="1"]',panel);
@@ -6928,55 +6667,54 @@ void main(){
         orderReceipt(o);
       }
       update();
-      viewer(panel,p,scene);
+      viewer(panel,p);
       return panel;
     }
-    A.prod=k=>{if(products[k]) toThing(k,scene=>product(products[k],scene));};
+    A.prod=k=>{if(products[k]) product(products[k]);};
     A.lfDeal=i=>{if(HOT[i]) A.prod(SHHOT[i]);};
+    // Measured at the switch above it: once the search field sticks, its own place moves along with the page.
+    const listTop=()=>{const s=el('.ld-switch',page);return el('.ld-sheet',page).offsetTop+s.offsetTop+s.offsetHeight+4;};
     function stuck() {
-      search.classList.toggle('lf-stuck',scroller.scrollTop>listTop()-1);
+      search.classList.toggle('lf-stuck',lf2.tab==='shop'&&scroller.scrollTop>listTop()-1);
     }
     scroller.addEventListener('scroll',stuck,{passive:true});
-    // A link to one kind of service opens its first place.
-    A.lTab=key=>{
-      const i=PLACES.findIndex(p=>p.tab===key);
-      if(i<0)return;
-      if(key==='shop'&&(state.category!=='All'||lf2.q)){state.category='All';input.value=lf2.q='';header();results();}
-      scroller.scrollTop=0;
-      if(PLACES[here].tab!==key)stage.go(i);
-    };
     let stale=true,rendered='';
     R.life=()=>{
       // Account updates redraw many tabs. Defer Life assets until the tab opens.
       if(view!=='board'&&!root.matches('.is-active,.is-ahead')) {stale=true; return;}
       stale=false;
-      const key=[lf2.tab,lf2.country,ZHX.on,S.pendingAtos,S.orders.length].join('|');
+      const k=lf2.tab,service=SERVICES[k];
+      const key=[k,lf2.country,ZHX.on,S.pendingAtos,S.orders.length].join('|');
       if(key===rendered)return;
-      const first=!rendered,speech=rendered.split('|')[2]!==String(ZHX.on);
+      const speech=rendered.split('|')[2]!==String(ZHX.on);
       rendered=key;
       header();
-      if(first){measure();stage.jump(here);}
-      if(speech){drawBar();name();stage.words();}
-      drawTags();
-      search.hidden=lf2.tab!=='shop';
-      input.placeholder=tr('Search AliExpress','搜尋 AliExpress');
-      input.setAttribute('aria-label',input.placeholder);
-      if(lf2.tab==='shop') results(); else put(pane,travelPage(lf2.tab));
+      // The doors stay as they are while a page is open: the way back leads into the same picture.
+      if(!service||speech||!home.firstChild)put(home,doors());
+      home.hidden=!!service;page.hidden=!service;
+      if(service){
+        const top=el('.ld-hero',page);
+        if(top.dataset.k!==k||speech){top.dataset.k=k;put(top,hero(k));put(el('.ld-switch',page),switcher(k));}
+        search.hidden=k!=='shop';
+        input.placeholder=tr('Search AliExpress','搜尋 AliExpress');
+        input.setAttribute('aria-label',input.placeholder);
+        if(k==='shop') results(); else put(pane,travelPage(k));
+      }
       if(scrolled.get(scroller))stuck();else search.classList.remove('lf-stuck');
     };
     const onEnter=ENTER.life;
     ENTER.life=()=>{
       if(onEnter)onEnter();
       if(stale)R.life();
-      sync();
+      // Life opens: one after the other the four things rise a little out of their doors.
+      if(lf2.tab==='doors'&&!still())qsa('.ld-door>.ld-frame',home).forEach((f,i)=>f.animate?.([{transform:'translateY(24px) scale(.93)'},{transform:'none'}],{duration:620,delay:90+i*70,easing:'cubic-bezier(.2,1.25,.4,1)',fill:'backwards'}));
     };
 
     R.life();
     // Use the app's existing demo navigation only for the direct Life preview link.
     const service=new URLSearchParams(location.search).get('life');
     if (service!==null) {
-      const i=PLACES.findIndex(p=>p.k===service||p.tab===service);
-      if(i>0){here=i;lf2.tab=PLACES[i].tab;rendered='';R.life();stage.jump(i);}
+      if(SERVICES[service]){lf2.tab=service;R.life();}
       queueMicrotask(()=>{ if (view==='app') nav.jump('life'); });
     }
   });

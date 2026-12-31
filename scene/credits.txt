@@ -1,4 +1,4 @@
-Backgrounds of the Home screen: 3D models, maps and textures by others
+Backgrounds of the Home screen and pictures of ATOSHI Life: 3D models, maps and textures by others
 
 The scenes were built and drawn for this app. The works below are part of them. They were changed for it:
 new materials, colours and light, parts taken off or moved, put into new scenes.
@@ -8,6 +8,10 @@ CC Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)
   Space Station, the astronaut
     "Animated Floating Astronaut in Space Suit Loop" by LasquetiSpice
     https://sketchfab.com/3d-models/animated-floating-astronaut-in-space-suit-loop-e2c4b146e58141e4b87917456a9970b1
+
+  ATOSHI Life, the car
+    "Car Concept" by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH
+    https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
 
 Free to use, named with thanks
 
