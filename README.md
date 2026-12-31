@@ -61,9 +61,9 @@ Select a picture to open that part of the app.
       <p>The wallet keeps ATOS (Arriving), ATOS (Verifying) and ATOS (Verified) apart, with price history and Red Packet gifts. ATOS (Verified) is withdrawn 1 to 1 as ERC-20 ATOS.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://atoshi-app.vercel.app/?life"><img src="docs/features/life.jpg" width="100%" alt="ATOSHI Life with shopping, flights, hotels and car rentals"></a>
+      <a href="https://atoshi-app.vercel.app/?life"><img src="docs/features/life.jpg" width="100%" alt="ATOSHI Life: a desk with products, each with its price and the ATOS it earns"></a>
       <h3>Shop and travel</h3>
-      <p>ATOSHI Life leads to partner stores, flights, hotels and car rentals, and earns ATOS and Force on eligible orders.</p>
+      <p>Six places to walk through: Work, Relax, Fix, Drive, Fly and Stay. Everything lies where it is used, with its price and the ATOS it earns. A tap goes up to it.</p>
     </td>
   </tr>
   <tr>
@@ -158,7 +158,7 @@ Then open [127.0.0.1:3000](http://127.0.0.1:3000/) in a phone-sized window.
 | `app.js`, `app.css` | Screens, navigation, translations, demo state and styles |
 | `a/`, `intro/`, `mine/` | Shared pictures, sounds, fonts, opening film and mining artwork |
 | `hall/`, `reward/`, `offers/`, `invite/` | Rewards, offers and invitation designs |
-| `game/`, `life/` | Short films and covers of the four games, partnership videos and shopping pictures |
+| `game/`, `life/` | Short films and covers of the four games, partnership videos and the six places of ATOSHI Life |
 | `profile/`, `rights/`, `side/`, `wallet/` | Account, membership, community and wallet pictures |
 | `scene/` | The backgrounds of Home and their [credits](scene/credits.txt) |
 | `tools/` | Makes the smaller copy that Vercel serves |
