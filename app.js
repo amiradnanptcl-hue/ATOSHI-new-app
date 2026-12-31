@@ -5877,7 +5877,7 @@ const startAtoshi=(async function() {
       put(head, `${inside?tap('lTab:doors','lf-tool ld-back',tr('Back to ATOSHI Life','返回 ATOSHI 生活'),icon('chev')):''}<h2>${inside?'':coin}<span>ATOSHI <em>${tr('Life','生活')}</em></span></h2>
         <button type="button" data-act="lCountry" data-iso="${code}" class="lf-country" aria-haspopup="dialog"
           aria-label="${tr('Country or region','國家或地區')}, ${region(code)}">
-          ${flag(code)}<span data-notr>${region(code)}</span><b data-notr>${code}</b>${icon('caret-down')}</button>
+          ${flag(code)}<b data-notr>${code}</b>${icon('caret-down')}</button>
         ${tap('lfSaved','lf-tool lf-saves',tr('Saved','已收藏'),icon('heart',state.category==='Saved'&&lf2.tab==='shop')+(state.saved.size?`<b>${state.saved.size}</b>`:''))}
         <button type="button" data-act="lfGuide" class="lf-tool lf-help" aria-haspopup="dialog" aria-label="${guideTitle()}" title="${guideTitle()}">${icon('info')}</button>`);
     }
