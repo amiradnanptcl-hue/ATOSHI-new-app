@@ -5012,7 +5012,8 @@ body.is-bare .lf .lf-search.lf-stuck{top:0;padding-top:calc(10px + env(safe-area
 @media(max-height:820px){
  .ld-hello{margin-top:4px}
  .ld-doors{grid-auto-rows:minmax(186px,1fr);gap:27px 12px;margin:26px 0 12px}
- .ld-page{--tall:142px}
+ .ld-page{--tall:166px}
+ .ld-hero[data-k=cars] .ld-frame{--y:calc(var(--lp-head) - 88px)}
  .tk-top{padding-block:11px 12px}.tk-low{padding-block:12px 15px}.lf .tk .lf-next{margin-top:12px;min-height:50px}.tk-who{margin-top:9px;padding-top:9px}
  .lf .tk-mode{margin-bottom:6px}
  .tk-grid{grid-auto-rows:40px;min-height:240px}.lf .tk-grid button{height:40px}.tk-grid button span{width:37px;height:37px}
@@ -5024,6 +5025,10 @@ body.is-bare .lf .lf-search.lf-stuck{top:0;padding-top:calc(10px + env(safe-area
  .tk-days b{font-size:18px}
 }
 body:not(.is-bare) .ld-home{padding-bottom:112px}
+@media(max-height:740px){
+ .ld-page{--tall:142px}
+ .ld-hero[data-k=cars] .ld-frame{--y:calc(var(--lp-head) - 112px)}
+}
 @media(max-height:680px){.ld-home{padding-bottom:calc(82px + env(safe-area-inset-bottom))}.ld-doors{gap:24px 12px;margin:23px 0 9px}}
 /* On its side, and on a wide screen: the doors stand in one row, and a page has its picture on the left. */
 @container life (min-width:640px){

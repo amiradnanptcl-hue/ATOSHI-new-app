@@ -6706,6 +6706,8 @@ const startAtoshi=(async function() {
     ENTER.life=()=>{
       if(onEnter)onEnter();
       if(stale)R.life();
+      // What stands first in the shop is fetched while the doors are looked at: behind the door nothing is grey then.
+      if(lf2.tab==='doors'&&!navigator.connection?.saveData)setTimeout(()=>FRONT.slice(0,2).forEach(k=>{new Image().src=close(products[k]);}),900);
       // Life opens: one after the other the four things rise a little out of their doors.
       if(lf2.tab==='doors'&&!still())qsa('.ld-door>.ld-frame',home).forEach((f,i)=>f.animate?.([{transform:'translateY(24px) scale(.93)'},{transform:'none'}],{duration:620,delay:90+i*70,easing:'cubic-bezier(.2,1.25,.4,1)',fill:'backwards'}));
     };
