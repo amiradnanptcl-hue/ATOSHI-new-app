@@ -17,6 +17,9 @@ window.atoshiAfresh=why=>{
 };
 // When the connection breaks off in the middle of this page, nothing says so and the page is never complete.
 {const cut=setTimeout(atoshiAfresh,15000,'page');document.addEventListener('DOMContentLoaded',()=>clearTimeout(cut))}
+// The login pages are left out while the app is being tested: the opening goes straight to Home, with the sample account.
+// For the live version set this to true. Welcome, sign-in and sign-up then come first again.
+window.atoshiLogin=false;
 // The build adds a version to every picture, film and sound ("?v=…"), so a phone can keep a file for good and still get
 // the new one the moment it changes. A path that is put together in code goes through atoshiFile('folder/name.webp').
 window.atoshiFile=(versions=>path=>{
@@ -405,7 +408,7 @@ window.atoshiReady=(()=>{
   const parsed=new Promise(done=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',done,{once:true}):done());
   return Object.assign(Promise.resolve(document.querySelector('[data-intro]').launch?.underway).then(()=>{
     bring('script','./app.js');
-    parsed.then(()=>{for(const img of document.querySelectorAll('.is-welcome img'))img.loading='eager'});
+    if(atoshiLogin)parsed.then(()=>{for(const img of document.querySelectorAll('.is-welcome img'))img.loading='eager'});
     return Promise.all([window.GestureEvent?fetched('./app.css').then(()=>bring('link','./app.css')):bring('link','./app.css'),parsed]);
   }),{parsed});
 })();
@@ -430,7 +433,7 @@ window.atoshiSteps=page=>[
 // starts, and the rest once the styles are there, always while nothing moves (see "rest" above). The copy goes when the app
 // has started and does the same with Welcome itself (see "receive" in app.js).
 // iPhones bring their drawing programs along.
-{
+if(atoshiLogin){
   const opening=document.querySelector('[data-intro]'),launch=opening.launch;
   if(launch?.media&&!CSS.supports('-webkit-touch-callout','none')){
     const frame=launch.copy=document.createElement('div');

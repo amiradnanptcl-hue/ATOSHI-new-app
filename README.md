@@ -68,9 +68,9 @@ Select a picture to open that part of the app.
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://atoshi-app.vercel.app/?game"><img src="docs/features/game.jpg" width="100%" alt="ATOSHI Game: BlockCourt stopped just before the dunk, the Play button and the four games below"></a>
+      <a href="https://atoshi-app.vercel.app/?game"><img src="docs/features/game.jpg" width="100%" alt="ATOSHI Game: BlockCourt stopped just before the dunk, the Play button and the seven games below"></a>
       <h3>Play</h3>
-      <p>Four games have already begun and wait for your move. <a href="https://blockcourt.vercel.app/game">BlockCourt</a> and <a href="https://atoshi-overdrive.vercel.app/game">Atoshi Overdrive</a> open at once, Farm Blast and Sword Master show their covers here. Studios can apply through Game Partnership.</p>
+      <p>Seven games have already begun and wait for your move. <a href="https://blockcourt.vercel.app/game">BlockCourt</a>, <a href="https://atoshi-overdrive.vercel.app/game">Atoshi Overdrive</a>, <a href="https://atoshi-apex-rush.vercel.app/">Apex Rush</a>, <a href="https://atoshi-skybreak.vercel.app/">Skybreak</a> and <a href="https://atoshi-ludo-legends.vercel.app/">Ludo Legends</a> open at once, Farm Blast and Sword Master show their covers here. Studios can apply through Game Partnership.</p>
     </td>
     <td width="50%" valign="top">
       <a href="https://atoshi-app.vercel.app/?lang=zh"><img src="docs/features/lang.jpg" width="100%" alt="Home in English and in Traditional Chinese"></a>
@@ -128,7 +128,7 @@ Each of these links opens the app on one screen. Add `&lang=zh` to see it in Tra
 | Invitations | [Invite Friends](https://atoshi-app.vercel.app/?invite), [Invitation poster](https://atoshi-app.vercel.app/?invite=poster), [Reward rules](https://atoshi-app.vercel.app/?invite=rules) |
 | Wallet | [Balances](https://atoshi-app.vercel.app/?wallet), [ATOS price history](https://atoshi-app.vercel.app/?wallet=price), [Red Packet](https://atoshi-app.vercel.app/?gift) |
 | ATOSHI Life | [Overview](https://atoshi-app.vercel.app/?life), [Shop](https://atoshi-app.vercel.app/?life=shop), [Flights](https://atoshi-app.vercel.app/?life=flights), [Hotels](https://atoshi-app.vercel.app/?life=hotels), [Car rentals](https://atoshi-app.vercel.app/?life=cars) |
-| Games | [ATOSHI Game](https://atoshi-app.vercel.app/?game), [BlockCourt](https://blockcourt.vercel.app/game), [Atoshi Overdrive](https://atoshi-overdrive.vercel.app/game) |
+| Games | [ATOSHI Game](https://atoshi-app.vercel.app/?game), [BlockCourt](https://blockcourt.vercel.app/game), [Atoshi Overdrive](https://atoshi-overdrive.vercel.app/game), [Apex Rush](https://atoshi-apex-rush.vercel.app/), [Skybreak](https://atoshi-skybreak.vercel.app/), [Ludo Legends](https://atoshi-ludo-legends.vercel.app/) |
 | Account | [Profile](https://atoshi-app.vercel.app/?profile), [Rights Zone](https://atoshi-app.vercel.app/?rights) |
 
 ## How it is built
@@ -158,7 +158,7 @@ Then open [127.0.0.1:3000](http://127.0.0.1:3000/) in a phone-sized window.
 | `app.js`, `app.css` | Screens, navigation, translations, demo state and styles |
 | `a/`, `intro/`, `mine/` | Shared pictures, sounds, fonts, opening film and mining artwork |
 | `hall/`, `reward/`, `offers/`, `invite/` | Rewards, offers and invitation designs |
-| `game/`, `life/` | Short films and covers of the four games, partnership videos and the four doors of ATOSHI Life |
+| `game/`, `life/` | Short films and covers of the seven games, partnership videos and the four doors of ATOSHI Life |
 | `profile/`, `rights/`, `side/`, `wallet/` | Account, membership, community and wallet pictures |
 | `scene/` | The backgrounds of Home and their [credits](scene/credits.txt) |
 | `tools/` | Makes the smaller copy that Vercel serves |

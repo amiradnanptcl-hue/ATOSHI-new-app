@@ -64,6 +64,8 @@ const passed=e=>[...(e.getCoalescedEvents?.()||[]).filter(p=>p.timeStamp<e.timeS
 const startAtoshi=(async function() {
   const introState=document.querySelector('[data-intro]').launch;
   const shareFrames=!!introState?.media;
+  // Whether Welcome comes after the opening, or Home at once (one switch at the top of index.html).
+  const LOGIN_FIRST=!!window.atoshiLogin;
   let lastYield=performance.now(),booted=false,welcomeReady=false,heldTap=null;
   // Let the browser draw between two pieces of work.
   const paintBreak=async()=>{
@@ -277,9 +279,9 @@ const startAtoshi=(async function() {
   };
   var ADDED = { BR: '15 Nov', SN: '10 Nov', DO: '5 Nov' };
   var S = {
-    signedIn: false, verified: 465, verifying: 2683.497, arriving: 23000, atollar: 12, force: 100, quota: 5,
+    signedIn: !LOGIN_FIRST, verified: 465, verifying: 2683.497, arriving: 23000, atollar: 12, force: 100, quota: 5,
     streak: 0, round: 0, checked: false, boost: 0, kyc: 2, circle: ['BR', 'SN', 'DO'], hidden: false,
-    bonus: false, weekVerified: 2, reminded: false, lang: 'English', read: {}, done: {},
+    bonus: false, weekVerified: 2, reminded: false, lang: 'English', read: {}, done: { auth: !LOGIN_FIRST },
     pendingAtos: 0, pendingForce: 0, orders: [], plays: [], spun: false,
     records: [
       { id: 'r1', t: 'mining', ic: 'bolt', title: 'Mining reward', day: 'Yesterday', when: '21:40', amt: 240, kind: 'Verifying', note: 'One full 24-hour session' },
@@ -783,7 +785,8 @@ const startAtoshi=(async function() {
     // Goes through the screen in short turns and notes the steps: each brings one thing the phone has not drawn before,
     // together with everything in front of it that needs nothing new. `data-late` says what an element still waits for.
     function survey(){
-      const until=performance.now()+7;
+      // The opening plays by itself and does not mind longer turns.
+      const until=performance.now()+(Intro.busy()?60:7);
       while(job.at<job.all.length){
         if(performance.now()>until)return later(0);
         const el=job.all[job.at++],fresh=el.getClientRects().length?kinds(el).filter(k=>k[1].some(x=>!known.has(x)&&!job.due.has(x))):[];
@@ -822,7 +825,8 @@ const startAtoshi=(async function() {
       }
       if(!job.ready)return survey();
       const moving=SC.welcome.el.querySelector('.bs.is-on')?0:stillUntil-performance.now();
-      if(Intro.busy()||moving>0){look('');return later(Math.min(200,Math.max(60,moving)))}
+      const opening=Intro.busy(),left=opening?Intro.waits(job.screen):0;
+      if(opening&&!left||moving>0){look('');return later(Math.min(200,Math.max(60,moving)))}
       if(job.steps.length===1&&waiting(job.pictures))return later(120);
       const from=performance.now(),next=job.steps.shift();
       if(!next){
@@ -835,12 +839,15 @@ const startAtoshi=(async function() {
         return later(700);
       }
       next();
-      // Two light steps at a time as long as nothing is held up.
-      if(quick&&next.light&&job.steps.length>1&&job.steps[0].light)job.steps.shift()();
+      // Two light steps at a time as long as nothing is held up. While the word of the opening stands still, nobody sees
+      // that a picture comes late: then as many as it takes to be done in time. The last one waits for the pictures.
+      if(left)for(let more=Math.ceil(job.steps.length*Math.min(1,(job.turn||=50)/left));--more>0&&job.steps.length>1;)job.steps.shift()();
+      else if(quick&&next.light&&job.steps.length>1&&job.steps[0].light)job.steps.shift()();
       look(FAINT);
       shown(()=>{
         const took=performance.now()-from;
         quick=took<90;
+        if(left){job.turn=(job.turn+took)/2;return step()}
         if(took<90&&job.steps.length)return step();
         // That held the phone up, or it was the last one: the phone gets a while to itself. Not on Welcome, where nothing
         // moves at this moment and Home had better be finished before the next picture comes.
@@ -874,6 +881,8 @@ const startAtoshi=(async function() {
       hold,still,
       // How far this screen is: 1 = not begun or being built, 2 = being drawn, 3 = done, or not drawn ahead at all.
       stage:id=>failed||!plan.some(p=>p.id===id)||plan[0].id===id&&job?.posed?3:plan[0].id===id&&job?.ready?2:1,
+      // The screen is about to be seen, as it stands: whatever still waits for its turn is drawn at once.
+      all(id){if(job?.screen===SC[id].el&&!job.posed){job.all?.forEach(el=>wait(el,[]));delete job.screen.dataset.pose}return SC[id].el.classList.contains('is-ahead')},
       // `keep` leaves the screen in place, drawn and unseen, until it is opened. Otherwise only its programs stay.
       draw:(id,delay,keep)=>safely(()=>{
         if(id==='home')homePicture.bring();
@@ -1130,6 +1139,7 @@ const startAtoshi=(async function() {
     let guest=null;
     function receive(dest){
       const next=SC[dest]?.el,door=next?.querySelector('.entry-door');
+      if(dest==='home'&&ONLY){guest={next,home:true,moves:[],steps:[],later:[]};warmAccount();ahead.draw('home',0,true);return}
       if(!door)return;
       const page=door.firstElementChild;
       bringPictures(next);
@@ -1185,7 +1195,7 @@ const startAtoshi=(async function() {
     }
     // For a change to the next screen: before the coin leaves the word, or once the screen has taken over.
     function admit(change){
-      if(!guest)change();
+      if(!guest||guest.home)change();
       else if(guest.moves.length||scr.classList.contains('is-parting'))guest.later.push(change);
       else{guest.steps.push(change);if(guest.resting)drawAhead(0);}
     }
@@ -1221,10 +1231,42 @@ const startAtoshi=(async function() {
       // builds Home, so that Home can be drawn right after the landing.
       schedule(()=>{warmAccount();ahead.draw('home',0,true)},120);
     }
+    // Home is drawn while the word stands (see "ahead"). Its pictures may take a while on a weak line: then the word stands
+    // longer, but not without end.
+    function awaitHome(until,ready){
+      guest.waits=performance.now();
+      (function look(){
+        if(ahead.stage('home')<3&&performance.now()<until)return schedule(look,50);
+        guest.waits=false;ready();
+      })();
+    }
+    // Home comes in around the coin: its own starts exactly where the coin stands in the word, and glides into the mining
+    // ring. Says how long that takes.
+    function openHome(){
+      const {next}=guest,bar=clip.closest('.app-clip').querySelector(':scope > .tabbar.is-ahead');
+      if(!ahead.all('home'))return 0;
+      const dial=next.querySelector('.dial'),own=qsa('.c3-body,.c3-live',dial||next);   // the coin and the mark on it
+      const fade=[{opacity:0},{opacity:1}],gently={duration:340,easing:'ease-out',fill:'both'};
+      guest.moves=[next.animate(fade,gently)];
+      if(bar){
+        bar.style.zIndex=5;guest.later.push(()=>{bar.style.zIndex=''});   // it stands in front of Home
+        guest.moves.push(bar.animate(fade,gently));
+      }
+      if(own.length){
+        // In shares of the dial: how wide its coin is, and how far above the middle.
+        const WIDE=.618,HIGH=.016,stage=scr.getBoundingClientRect(),to=dial.getBoundingClientRect(),local=dial.offsetWidth/to.width;
+        const k=Math.max(stage.width,stage.height/atoshiOpening.tall),size=.17*k/(WIDE*to.width);
+        const dx=stage.left+stage.width/2-.036*k-to.left-to.width/2,dy=stage.top+.415*stage.height-to.top-to.height*(.5-HIGH*size);
+        for(const part of own)guest.moves.push(part.animate([{transform:`translate(${dx*local}px,${dy*local}px) scale(${size})`},{transform:'none'}],
+          {duration:700,delay:100,easing:'cubic-bezier(.45,0,.15,1)',fill:'both'}));
+      }
+      return 840;
+    }
     // The next screen has taken over, or the opening was left early: it becomes an ordinary screen again.
     function settle(){
       if(!guest)return;
       const {next,door,page,moves,steps,later}=guest;
+      if(guest.home){guest=null;moves.forEach(move=>move.cancel());later.forEach(change=>change());return}
       guest=null;
       steps.forEach(step=>attempt('Opening',step));
       qsa('[data-late]',page).forEach(n=>delete n.dataset.late);
@@ -1240,6 +1282,7 @@ const startAtoshi=(async function() {
       const launch=scr.launch;
       const land=()=>{
         scr.classList.add('is-parting');
+        if(guest?.home)return schedule(end,openHome());
         if(guest)openDoor();
         schedule(end,guest?880:0);
       };
@@ -1247,22 +1290,33 @@ const startAtoshi=(async function() {
       const depart=()=>{
         if(launch.film){
           launch.leave();
-          return reach(PART,()=>{scr.classList.add('is-parting');reach(LANDED,land)});
+          // Home takes the coin over from the word, Welcome where the film's coin has landed.
+          return reach(PART,guest?.home?land:()=>{scr.classList.add('is-parting');reach(LANDED,land)});
         }
         // Without the film: the pictures keep its times, and with reduced motion the finished word stands for a moment.
         const left=launch.since?launch.since+(calm?1500:3000)-performance.now():60;
         if(left>0)return schedule(depart,left);
         if(calm)return end();
+        if(guest?.home)return land();
         scr.classList.add('is-parting');launch.leave();schedule(land,840);
       };
       if(!launch.film&&!launch.word)schedule(launch.showWord,1100);   // a film that is only late gets this long
       if(calm)schedule(warmAccount,100);else receive(dest);
       const gone=launch.film?clip.currentTime*1000:launch.since?performance.now()-launch.since:0,time=Math.max(0,2800-gone);
-      if(guest)afterPaint(()=>drawAhead(performance.now()+time,depart));else depart();
+      if(guest?.home)awaitHome(performance.now()+Math.max(time,5000),depart);
+      else if(guest)afterPaint(()=>drawAhead(performance.now()+time,depart));else depart();
     }
     return {
       // Whether Welcome was hard work: the phone had to prepare a lot that was new to it, and Home will be the same. Asked once.
       tired(){const was=tired;tired=false;return was},
+      // How many milliseconds there are for drawing this screen now, while the opening is on: it comes next, and the word
+      // stands still, so until the coin is due to leave. An app that was late itself takes up to 0.9 seconds.
+      waits(screen){
+        const launch=scr.launch;
+        if(!guest?.waits||guest.next!==screen||launch.rest())return 0;
+        guest.from||=performance.now();
+        return Math.max(60,guest.from+900-performance.now(),launch.film?(PART-clip.currentTime)*1000-150:0);
+      },
       play:(dest,then)=>safely(()=>play(dest,then)),arm:go=>safely(()=>arm(go)),admit,skip,
       stop(){for(const part of [after&&release,clear,settle])if(part)attempt('Opening',part);after=null;},busy(){return !!after;},screen:scr};
   })();
@@ -2033,9 +2087,10 @@ const startAtoshi=(async function() {
     function afterFilm(){
       const film=SC.opening.el.querySelector('video'),got=film.buffered;
       if(film.hasAttribute('src')&&!film.error&&!(got.length&&got.end(got.length-1)>film.duration-.1))setTimeout(afterFilm,250);
-      else bringArt();
+      else if(LOGIN_FIRST)bringArt();
+      else{bringCoinSound();homePicture.bring()}
     }
-    if(SC.opening.el.launch)setTimeout(afterFilm,1150);
+    if(SC.opening.el.launch)setTimeout(afterFilm,LOGIN_FIRST?1150:0);
     function change(i){
       if(i===dots.length)firstPass=false;
       current=(i+dots.length)%dots.length;
@@ -2133,6 +2188,8 @@ const startAtoshi=(async function() {
     var scr = Intro.screen, dest = S.signedIn ? 'home' : 'welcome', gone = false;
     stack = ['opening'];
     show('opening', 'none');
+    // Without the login pages an invitation counts as soon as its link is opened.
+    if (!LOGIN_FIRST) registerReferral();
     function go() {
       if (gone) return;
       gone = true;
@@ -3070,11 +3127,14 @@ const startAtoshi=(async function() {
   // ----- Welcome: the name in the display face, with one slow shine -----
   each('.wbrand', function (el) { var t = el.lastChild; if (t && t.nodeType === 3 && t.textContent.trim()) { var b = document.createElement('b'); b.textContent = t.textContent.trim(); el.replaceChild(b, t); } });
 
-  // ----- ATOSHI Game: its four games, in the order in which the page shows them -----
+  // ----- ATOSHI Game: its seven games, in the order in which the page shows them -----
   // `stop` is the second in which a game's film waits for the player, `sky` the colour of the picture's upper edge.
   var GLIST = [
     { k: 'court', name: 'BlockCourt', url: 'https://blockcourt.vercel.app/game', stop: 2.267, sky: '#4b4a86' },
     { k: 'drive', name: 'Atoshi Overdrive', url: 'https://atoshi-overdrive.vercel.app/game', stop: 2.8, sky: '#1a1246' },
+    { k: 'apex', name: 'Apex Rush', url: 'https://atoshi-apex-rush.vercel.app/', stop: 2.267, sky: '#0d1730' },
+    { k: 'sky', name: 'Skybreak', url: 'https://atoshi-skybreak.vercel.app/', stop: 2.333, sky: '#2aaffd' },
+    { k: 'ludo', name: 'Ludo Legends', url: 'https://atoshi-ludo-legends.vercel.app/', stop: 2.333, sky: '#3f9dfb' },
     { k: 'farm', name: 'Farm Blast', pay: true, stop: 2.467, sky: '#1f6fd8' },
     { k: 'sword', name: 'Sword Master', pay: true, stop: 2.467, sky: '#3b2f5e' }
   ];
@@ -4834,7 +4894,7 @@ const startAtoshi=(async function() {
   var BRAND = ['telegram', 'telegram', 'x', 'x', 'whatsapp', 'facebook', 'instagram', 'instagram', 'tiktok'];
   function brand(k) { return '<span class="brandic is-' + k + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + SI[k] + '"/></svg></span>'; }
 
-  welcomeReady=ONLY&&shareFrames;
+  welcomeReady=ONLY&&shareFrames&&LOGIN_FIRST;
   if(shareFrames)await paintBreak();
 
   // ----- While mining, the rate sits in its own capsule under the ring, so it never covers a coin -----
@@ -6724,7 +6784,7 @@ const startAtoshi=(async function() {
 
   // =====================================================================
   // ATOSHI Game. The head of the page is a game that has already begun: a short film that stops in the moment in which only
-  // the player's move is missing. Under it stand the four games. Until somebody chooses one, they follow one another.
+  // the player's move is missing. Under it stand the seven games. Until somebody chooses one, they follow one another.
   attempt('Games',function installGameCenter(){
     const root=SC.game.el, scroll=root.querySelector('.scroll'), head=root.querySelector('.titlebar'), body=bodyOf('game');
     const el=(s,scope=root)=>scope.querySelector(s), all=(s,scope=root)=>Array.from(scope.querySelectorAll(s));
@@ -6737,6 +6797,9 @@ const startAtoshi=(async function() {
     const words=g=>({
       court:[tr('Your<br>Shot','該你<br>投籃'),tr('Dunk, block and shoot in 3D.','3D 籃球，灌籃對決。'),tr('Free, right in your browser.','免費，瀏覽器直接玩。')],
       drive:[tr('Your<br>Turn','該你<br>上路'),tr('Street racing and car combat.','街頭競速與賽車對戰。'),tr('40 missions in four worlds.','四個世界，40 項任務。')],
+      apex:[tr('Your<br>Race','該你<br>開賽'),tr('Superbikes in rainy Tokyo.','雨夜東京，超級摩托競速。'),tr('Touch, tilt or keyboard.','觸控、傾斜或鍵盤操控。')],
+      sky:[tr('Your<br>Flight','該你<br>起飛'),tr('Launch birds, topple castles.','發射小鳥，推倒城堡。'),tr('24 worlds, 120 levels.','24 個世界，120 個關卡。')],
+      ludo:[tr('Your<br>Roll','該你<br>擲骰'),tr('Ludo on a bright 3D board.','3D 棋盤上的飛行棋。'),tr('Play solo or with friends.','單人或與好友同樂。')],
       farm:[tr('Your<br>Move','該你<br>出手'),tr('Clear levels, collect crowns.','闖關並收集皇冠。'),tr('Top-ups earn ATOS and Force.','儲值可獲得 ATOS 與原力。')],
       sword:[tr('Your<br>Strike','該你<br>出劍'),tr('Draw your blade at sunrise.','旭日初升，拔劍出鞘。'),tr('Top-ups earn ATOS and Force.','儲值可獲得 ATOS 與原力。')]
     })[g.k];
@@ -10777,7 +10840,7 @@ function installAssistSheetB49(I) {
     if(!ONLY)R.gift();
     const incoming=readLink();
     if(new URLSearchParams(location.search).has('gift'))queueMicrotask(()=>{
-      if(view==='app'){nav.jump('gift');if(incoming!==undefined)openGift(incoming,true)}
+      if(view==='app'){nav.jump('gift');if(incoming!==undefined)openGift(incoming,!S.signedIn)}
     });
   }
 
