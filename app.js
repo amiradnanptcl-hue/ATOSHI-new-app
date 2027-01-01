@@ -910,7 +910,8 @@ const startAtoshi=(async function() {
         // A very busy phone can be late with that picture: a press does not wait for it longer than a moment.
         const free=()=>{if(!screen.classList.contains('is-ahead'))screen.inert=false};
         requestAnimationFrame(()=>setTimeout(free));setTimeout(free,250);
-        setTimeout(()=>screen.classList.remove('was-ahead'),3000);
+        // Home soon: as a layer of its own, some phones let its glass (the side panel) flicker over the moving clouds.
+        setTimeout(()=>screen.classList.remove('was-ahead'),screen===SC.home.el?700:3000);
       })
     };
   })();
@@ -7285,6 +7286,7 @@ const startAtoshi=(async function() {
     function paint() {
       lay(id);
       if (home && (id !== 'photo' || photo)) dress(home, id);
+      if (home) SC.home.el.classList.toggle('on-sky', !home.dataset.scene);   // its glass is painted there, see app.css
       roll();
     }
     const keep = () => { try { localStorage.setItem(PICK, id); } catch {} };
