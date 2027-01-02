@@ -3128,16 +3128,17 @@ const startAtoshi=(async function() {
   // ----- Welcome: the name in the display face, with one slow shine -----
   each('.wbrand', function (el) { var t = el.lastChild; if (t && t.nodeType === 3 && t.textContent.trim()) { var b = document.createElement('b'); b.textContent = t.textContent.trim(); el.replaceChild(b, t); } });
 
-  // ----- ATOSHI Game: its seven games, in the order in which the page shows them -----
-  // `stop` is the second in which a game's film waits for the player, `sky` the colour of the picture's upper edge.
+  // ----- ATOSHI Game: its eight games, in the order in which the page shows them -----
+  // `stop` is the second in which a game's film waits for the player, `sky` the colour of the picture's upper edge as the page shows it.
   var GLIST = [
-    { k: 'court', name: 'BlockCourt', url: 'https://blockcourt.vercel.app/game', stop: 2.267, sky: '#4b4a86' },
-    { k: 'drive', name: 'Atoshi Overdrive', url: 'https://atoshi-overdrive.vercel.app/game', stop: 2.8, sky: '#1a1246' },
-    { k: 'apex', name: 'Apex Rush', url: 'https://atoshi-apex-rush.vercel.app/', stop: 2.267, sky: '#0d1730' },
-    { k: 'sky', name: 'Skybreak', url: 'https://atoshi-skybreak.vercel.app/', stop: 2.333, sky: '#2aaffd' },
-    { k: 'ludo', name: 'Ludo Legends', url: 'https://atoshi-ludo-legends.vercel.app/', stop: 2.333, sky: '#3f9dfb' },
-    { k: 'farm', name: 'Farm Blast', pay: true, stop: 2.467, sky: '#1f6fd8' },
-    { k: 'sword', name: 'Sword Master', pay: true, stop: 2.467, sky: '#3b2f5e' }
+    { k: 'court', name: 'Block Court', url: 'https://blockcourt.vercel.app/game', stop: 2.267, sky: '#513977' },
+    { k: 'drive', name: 'Atoshi Over Drive', url: 'https://atoshi-overdrive.vercel.app/game', stop: 2.8, sky: '#1d0f5b' },
+    { k: 'apex', name: 'Apex Rush', url: 'https://atoshi-apex-rush.vercel.app/', stop: 2.267, sky: '#0f1626' },
+    { k: 'candy', name: 'Candy Burst', url: 'https://atoshi-candy-burst.vercel.app/', stop: 2.333, sky: '#2a5098' },
+    { k: 'sky', name: 'Sky Break', url: 'https://atoshi-skybreak.vercel.app/', stop: 2.333, sky: '#2272bb' },
+    { k: 'ludo', name: 'Ludo Legends', url: 'https://atoshi-ludo-legends.vercel.app/', stop: 2.333, sky: '#457ab3' },
+    { k: 'farm', name: 'Farm Blast', pay: true, stop: 2.467, sky: '#1757ad' },
+    { k: 'sword', name: 'Sword Master', pay: true, stop: 2.467, sky: '#4b365a' }
   ];
   S.plays = [];
 
@@ -6785,7 +6786,7 @@ const startAtoshi=(async function() {
 
   // =====================================================================
   // ATOSHI Game. The head of the page is a game that has already begun: a short film that stops in the moment in which only
-  // the player's move is missing. Under it stand the seven games. Until somebody chooses one, they follow one another.
+  // the player's move is missing. Under it stand what to do, the Play button and the eight games. Until somebody chooses one, they follow one another.
   attempt('Games',function installGameCenter(){
     const root=SC.game.el, scroll=root.querySelector('.scroll'), head=root.querySelector('.titlebar'), body=bodyOf('game');
     const el=(s,scope=root)=>scope.querySelector(s), all=(s,scope=root)=>Array.from(scope.querySelectorAll(s));
@@ -6796,15 +6797,16 @@ const startAtoshi=(async function() {
     const file=(g,part='',type='webp')=>assetAt('game/'+g.k+(part&&'-'+part)+'.'+type);
     // What the frozen moment asks for, and two short lines about the game.
     const words=g=>({
-      court:[tr('Your<br>Shot','該你<br>投籃'),tr('Dunk, block and shoot in 3D.','3D 籃球，灌籃對決。'),tr('Free, right in your browser.','免費，瀏覽器直接玩。')],
-      drive:[tr('Your<br>Turn','該你<br>上路'),tr('Street racing and car combat.','街頭競速與賽車對戰。'),tr('40 missions in four worlds.','四個世界，40 項任務。')],
-      apex:[tr('Your<br>Race','該你<br>開賽'),tr('Superbikes in rainy Tokyo.','雨夜東京，超級摩托競速。'),tr('Touch, tilt or keyboard.','觸控、傾斜或鍵盤操控。')],
-      sky:[tr('Your<br>Flight','該你<br>起飛'),tr('Launch birds, topple castles.','發射小鳥，推倒城堡。'),tr('24 worlds, 120 levels.','24 個世界，120 個關卡。')],
-      ludo:[tr('Your<br>Roll','該你<br>擲骰'),tr('Ludo on a bright 3D board.','3D 棋盤上的飛行棋。'),tr('Play solo or with friends.','單人或與好友同樂。')],
-      farm:[tr('Your<br>Move','該你<br>出手'),tr('Clear levels, collect crowns.','闖關並收集皇冠。'),tr('Top-ups earn ATOS and Force.','儲值可獲得 ATOS 與原力。')],
-      sword:[tr('Your<br>Strike','該你<br>出劍'),tr('Draw your blade at sunrise.','旭日初升，拔劍出鞘。'),tr('Top-ups earn ATOS and Force.','儲值可獲得 ATOS 與原力。')]
+      court:[tr('Your Shot','該你投籃'),tr('Dunk, block and shoot in 3D.','3D 籃球，灌籃對決。'),tr('Free, right in your browser.','免費，瀏覽器直接玩。')],
+      drive:[tr('Your Turn','該你上路'),tr('Street racing and car combat.','街頭競速與賽車對戰。'),tr('40 missions in four worlds.','四個世界，40 項任務。')],
+      apex:[tr('Your Race','該你開賽'),tr('Superbikes in rainy Tokyo.','雨夜東京，超級摩托競速。'),tr('Touch, tilt or keyboard.','觸控、傾斜或鍵盤操控。')],
+      candy:[tr('Your Match','該你配對'),tr('Swap sweets, set off cascades.','交換糖果，引爆連鎖。'),tr('12 sky islands, 60 levels.','12 座天空島，60 個關卡。')],
+      sky:[tr('Your Flight','該你起飛'),tr('Launch birds, topple castles.','發射小鳥，推倒城堡。'),tr('24 worlds, 120 levels.','24 個世界，120 個關卡。')],
+      ludo:[tr('Your Roll','該你擲骰'),tr('Ludo on a bright 3D board.','3D 棋盤上的飛行棋。'),tr('Play solo or with friends.','單人或與好友同樂。')],
+      farm:[tr('Your Move','該你出手'),tr('Clear levels, collect crowns.','闖關並收集皇冠。'),tr('Top-ups earn ATOS and Force.','儲值可獲得 ATOS 與原力。')],
+      sword:[tr('Your Strike','該你出劍'),tr('Draw your blade at sunrise.','旭日初升，拔劍出鞘。'),tr('Top-ups earn ATOS and Force.','儲值可獲得 ATOS 與原力。')]
     })[g.k];
-    const again=()=>tr('One More<br>Game','再來<br>一局');
+    const again=()=>tr('One More Game','再來一局');
     // Pictures only, and no game that follows by itself: with less motion, data saving or a very slow line.
     const line=navigator.connection, still=()=>calm||!!line?.saveData||/2g/.test(line?.effectiveType||'');
 
@@ -6929,6 +6931,7 @@ const startAtoshi=(async function() {
       lead.setAttribute('aria-label',tr('Play ','開始遊戲：')+g.name+tr('. ','。')+lines.join(tr(' ','')));
       shots.forEach((shot,i)=>{shot.el.classList.toggle('is-now',i===at);shot.pick.setAttribute('aria-pressed',i===at)});
       if(root.classList.contains('is-active'))barColour.content=g.sky;
+      follow();
     }
     const EASE='cubic-bezier(.2,.8,.2,1)';
     function land(from,to){
@@ -6964,7 +6967,7 @@ const startAtoshi=(async function() {
       i=Number(i);
       // A second tap on the game in front starts it.
       if(i===at){A.play(GLIST[i].k);return}
-      tour=refused=false;turn(i,i>at?1:-1);
+      tour=refused=false;turn(i,i>at?1:-1);follow(true);
     };
 
     // ----- Whether anything may move at all -----
@@ -7126,7 +7129,7 @@ const startAtoshi=(async function() {
         if(!S.plays.includes(k))S.plays.push(k);
         tour=false;
         const shot=shots[GLIST.indexOf(g)];
-        if(shot)el('.ag-call strong',shot.el).innerHTML=again();
+        if(shot)el('.ag-call strong',shot.el).textContent=again();
         return;
       }
       dialog(g.name,`<div class="ag-pic" data-cover="${g.k}"><img class="ag-pic-back" src="${file(g,'still')}" alt="" draggable="false" decoding="async"><img class="ag-pic-name" src="${file(g,'title')}" alt="" draggable="false" decoding="async"></div>
@@ -7145,11 +7148,24 @@ const startAtoshi=(async function() {
           <span class="ag-go" data-notr><b>${tr('Play','馬上玩')}</b><span class="ag-orb"><i class="ag-time"><i></i><i></i><i></i></i><span><img alt="" draggable="false" decoding="async"></span></span></span></div>
       </div>`;
     };
+    // The film gets whatever the words, the games and the bar leave free, up to its whole height. Where two rows of games
+    // would cost it too much, they stand in one.
     function fit(){
-      const bar=ONLY?tbShared:el('.tabbar'),page=el('.ag-page'),dock=el('.ag-dock');
-      if(!stage||!scroll.clientHeight)return;
-      const room=scroll.clientHeight-(bar?.offsetHeight||60)-dock.offsetTop-dock.offsetHeight+parseFloat(getComputedStyle(page).marginTop)*-1;
-      stage.style.height=Math.round(Math.max(440,Math.min(room,780)))+'px';
+      const bar=ONLY?tbShared:el('.tabbar'),dock=el('.ag-dock'),wide=stage?.offsetWidth;
+      if(!wide||!scroll.clientHeight)return;
+      const words=el('.ag-foot').offsetHeight-20,at=dock.scrollLeft;
+      const room=()=>scroll.clientHeight-(bar?.offsetHeight||60)-words-(dock.offsetTop+dock.offsetHeight);
+      dock.classList.remove('is-row');
+      let pic=room();
+      if(pic<wide*1.28){dock.classList.add('is-row');dock.scrollLeft=at;pic=room()}
+      stage.style.setProperty('--pic',Math.round(Math.max(300,Math.min(pic,wide*5/3)))+'px');
+    }
+    // One row of games: the one in front comes to the middle, unless a finger is just looking through them.
+    let browsing=-1e4;
+    function follow(asked=false){
+      const dock=el('.ag-dock'),pick=shots[at].pick;
+      if(!dock.classList.contains('is-row')||!asked&&performance.now()-browsing<4000)return;
+      dock.scrollTo({left:pick.offsetLeft-(dock.clientWidth-pick.offsetWidth)/2,behavior:calm?'auto':'smooth'});
     }
     const sizes='ResizeObserver' in window?new ResizeObserver(fit):null;
     function build(){
@@ -7178,6 +7194,7 @@ const startAtoshi=(async function() {
       // The bar at the bottom lets a little shine through. What lies under it shows itself when the page is pulled up.
       const page=el('.ag-page'),up=()=>page.classList.toggle('is-up',scroll.scrollTop>4);
       scroll.onscroll=up;up();
+      for(const type of ['pointerdown','scroll','wheel'])el('.ag-dock').addEventListener(type,e=>{if(type!=='scroll'||performance.now()-browsing<4000)browsing=performance.now()},{passive:true});
       gestures();fit();
       sizes?.disconnect();sizes?.observe(scroll);sizes?.observe(el('.ag-dock'));
       phase='';mark();look(shots[at],'high');
